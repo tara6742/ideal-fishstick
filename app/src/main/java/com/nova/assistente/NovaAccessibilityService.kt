@@ -1,0 +1,127 @@
+package com.nova.assistente
+
+import android.accessibilityservice.AccessibilityService
+import android.os.Bundle
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import java.text.Normalizer
+
+/**
+ * É o que permite à Nova "mexer" no celular: voltar, ir ao início, abrir notificações,
+ * clicar em botões pelo nome, rolar, digitar e ler a tela. Só age quando você pede por voz.
+ */
+class NovaAccessibilityService : AccessibilityService() {
+
+    companion object {
+        @Volatile
+        var instance: NovaAccessibilityService? = null
+
+        fun norm(s: String): String =
+            Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD)
+                .replace(Regex("\\p{Mn}+"), "")
+                .trim()
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+    }
+
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        instance = null
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        instance = null
+        super.onDestroy()
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+
+    override fun onInterrupt() {}
+
+    fun global(action: Int): Boolean = performGlobalAction(action)
+
+    private fun walk(node: AccessibilityNodeInfo?, depth: Int = 0, visit: (AccessibilityNodeInfo) -> Unit) {
+        if (node == null || depth > 60) return
+        visit(node)
+        for (i in 0 until node.childCount) walk(node.getChild(i), depth + 1, visit)
+    }
+
+    /** Clica no elemento da tela cujo texto (ou descrição) bate com [query]. */
+    fun clickByText(query: String): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val q = norm(query)
+        var exact: AccessibilityNodeInfo? = null
+        var partial: AccessibilityNodeInfo? = null
+        walk(root) { node ->
+            if (node.isVisibleToUser) {
+                val labels = listOfNotNull(node.text?.toString(), node.contentDescription?.toString())
+                    .map { norm(it) }
+                if (labels.any { it == q }) {
+                    if (exact == null) exact = node
+                } else if (labels.any { it.contains(q) }) {
+                    if (partial == null) partial = node
+                }
+            }
+        }
+        val target = exact ?: partial ?: return false
+        return clickNodeOrParent(target)
+    }
+
+    private fun clickNodeOrParent(start: AccessibilityNodeInfo): Boolean {
+        var cur: AccessibilityNodeInfo? = start
+        var hops = 0
+        while (cur != null && hops < 8) {
+            if (cur.isClickable && cur.isEnabled) {
+                return cur.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+            cur = cur.parent
+            hops++
+        }
+        return false
+    }
+
+    /** Digita no campo de texto em foco (ou no primeiro campo editável visível). */
+    fun typeText(text: String): Boolean {
+        val root = rootInActiveWindow ?: return false
+        var found: AccessibilityNodeInfo? =
+            root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }
+        if (found == null) {
+            walk(root) { if (found == null && it.isEditable && it.isVisibleToUser) found = it }
+        }
+        val field = found ?: return false
+        val current = if (field.isShowingHintText) "" else field.text?.toString().orEmpty()
+        val newText = if (current.isEmpty()) text else "$current $text"
+        val args = Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, newText)
+        }
+        return field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    }
+
+    fun scroll(forward: Boolean): Boolean {
+        val root = rootInActiveWindow ?: return false
+        var best: AccessibilityNodeInfo? = null
+        walk(root) { if (best == null && it.isScrollable && it.isVisibleToUser) best = it }
+        val action = if (forward) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        } else {
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        }
+        return best?.performAction(action) ?: false
+    }
+
+    /** Junta os textos visíveis na tela (ignora campos de senha). */
+    fun readScreen(): String {
+        val root = rootInActiveWindow ?: return ""
+        val parts = LinkedHashSet<String>()
+        walk(root) { node ->
+            if (node.isVisibleToUser && !node.isPassword) {
+                val s = (node.text ?: node.contentDescription)?.toString()?.trim().orEmpty()
+                if (s.isNotEmpty()) parts.add(s)
+            }
+        }
+        return parts.joinToString(". ").take(600)
+    }
+}

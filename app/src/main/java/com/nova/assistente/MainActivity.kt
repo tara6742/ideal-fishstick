@@ -1,0 +1,515 @@
+package com.nova.assistente
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.widget.HorizontalScrollView
+import android.widget.Toast
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Switch
+import android.widget.TextView
+
+class MainActivity : Activity() {
+
+    private val bg = Color.parseColor("#05080F")
+    private val cyan = Color.parseColor("#00E5FF")
+    private val dim = Color.parseColor("#7A8CA3")
+    private val soft = Color.parseColor("#CFE8F0")
+
+    private lateinit var prefs: SharedPreferences
+    private lateinit var orb: OrbView
+    private lateinit var titleView: TextView
+
+    private fun assistantName(): String =
+        (prefs.getString("assistant_name", "Nova") ?: "Nova").ifBlank { "Nova" }
+    private lateinit var statusView: TextView
+    private lateinit var logView: TextView
+    private lateinit var logScroll: ScrollView
+    private lateinit var speaker: Speaker
+    private lateinit var commands: CommandProcessor
+    private lateinit var claude: ClaudeClient
+
+    private var recognizer: SpeechRecognizer? = null
+    private var state = OrbView.State.IDLE
+    private var resumed = false
+    private var continuous = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val log = ArrayDeque<String>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = getSharedPreferences("nova", MODE_PRIVATE)
+        continuous = prefs.getBoolean("continuous", false)
+        commands = CommandProcessor(this)
+        claude = ClaudeClient(
+            { prefs.getString("api_key", "") ?: "" },
+            {
+                val p = prefs.getString("personality", "").orEmpty().trim()
+                "Seu nome é ${assistantName()}." + (if (p.isNotEmpty()) " Personalidade e estilo: $p" else "")
+            },
+            { prefs.getBoolean("websearch", true) }
+        )
+        commands.onAsync = { msg -> runOnUiThread { if (!isDestroyed) say(msg) } }
+        commands.onCode = { req -> runOnUiThread { if (!isDestroyed) coding(req) } }
+
+        setContentView(buildUi())
+        setState(OrbView.State.IDLE)
+
+        val firstLaunch = savedInstanceState == null
+        speaker = Speaker(this) {
+            runOnUiThread {
+                if (firstLaunch && !isFinishing) {
+                    say("Olá! Eu sou ${assistantName()}. Toque no círculo e fale comigo.")
+                }
+            }
+        }
+
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ensurePermissions()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        if (continuous && state == OrbView.State.IDLE) {
+            handler.postDelayed({
+                if (resumed && continuous && state == OrbView.State.IDLE) startListening()
+            }, 500)
+        }
+    }
+
+    override fun onPause() {
+        resumed = false
+        if (state == OrbView.State.LISTENING) {
+            recognizer?.cancel()
+            setState(OrbView.State.IDLE)
+        }
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        recognizer?.destroy()
+        recognizer = null
+        speaker.shutdown()
+        super.onDestroy()
+    }
+
+    // ------------------------------------------------------------------
+    // Interface
+    // ------------------------------------------------------------------
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun buildUi(): View {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(bg)
+            setPadding(dp(20), dp(36), dp(20), dp(20))
+        }
+
+        titleView = TextView(this).apply {
+            text = assistantName().uppercase()
+            setTextColor(cyan)
+            textSize = 26f
+            letterSpacing = 0.5f
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+        }
+
+        statusView = TextView(this).apply {
+            setTextColor(dim)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, 0)
+        }
+
+        orb = OrbView(this)
+        orb.setOnClickListener { onOrbTapped() }
+
+        logView = TextView(this).apply {
+            setTextColor(soft)
+            textSize = 15f
+        }
+        logScroll = ScrollView(this).apply { addView(logView) }
+
+        val contSwitch = Switch(this).apply {
+            text = "Contínuo"
+            setTextColor(dim)
+            isChecked = continuous
+            setOnCheckedChangeListener { _, on -> onContinuousChanged(on) }
+        }
+        val settingsBtn = Button(this).apply {
+            text = "Ajustes"
+            setOnClickListener { showSettings() }
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(contSwitch, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(settingsBtn)
+        }
+
+        root.addView(titleView)
+        root.addView(statusView)
+        root.addView(orb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(logScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150)))
+        root.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        return root
+    }
+
+    private fun setState(s: OrbView.State) {
+        state = s
+        orb.state = s
+        statusView.text = when (s) {
+            OrbView.State.IDLE -> "Toque no círculo e fale"
+            OrbView.State.LISTENING -> "Ouvindo…"
+            OrbView.State.THINKING -> "Pensando…"
+            OrbView.State.SPEAKING -> "Falando… (toque para calar)"
+        }
+    }
+
+    private fun addLog(who: String, text: String) {
+        log.addLast("$who: $text")
+        while (log.size > 6) log.removeFirst()
+        logView.text = log.joinToString("\n\n")
+        logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun onOrbTapped() {
+        when (state) {
+            OrbView.State.SPEAKING -> {
+                speaker.stop()
+                setState(OrbView.State.IDLE)
+            }
+            OrbView.State.LISTENING -> recognizer?.stopListening()
+            OrbView.State.THINKING -> {}
+            OrbView.State.IDLE -> startListening()
+        }
+    }
+
+    private fun onContinuousChanged(on: Boolean) {
+        continuous = on
+        prefs.edit().putBoolean("continuous", on).apply()
+        if (on) {
+            if (state == OrbView.State.IDLE && resumed) startListening()
+        } else if (state == OrbView.State.LISTENING) {
+            recognizer?.cancel()
+            setState(OrbView.State.IDLE)
+        }
+    }
+
+    private fun showSettings() {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), 0)
+        }
+        val keyInput = EditText(this).apply {
+            hint = "Chave da API da Claude (opcional)"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine()
+            setText(prefs.getString("api_key", ""))
+        }
+        val nameInput = EditText(this).apply {
+            hint = "Nome da assistente (padrão: Nova)"
+            setSingleLine()
+            setText(prefs.getString("assistant_name", "Nova"))
+        }
+        val personaInput = EditText(this).apply {
+            hint = "Personalidade. Ex.: você é um chef italiano animado e fala com carinho."
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 3
+            setText(prefs.getString("personality", ""))
+        }
+        val webSwitch = Switch(this).apply {
+            text = "Pesquisar na internet quando precisar"
+            isChecked = prefs.getBoolean("websearch", true)
+        }
+        val auto = Switch(this).apply {
+            text = "Enviar mensagens do WhatsApp sem confirmar"
+            isChecked = prefs.getBoolean("autosend", false)
+        }
+        val accState = TextView(this).apply {
+            text = if (NovaAccessibilityService.instance != null) {
+                "Acessibilidade: ativa"
+            } else {
+                "Acessibilidade: desativada"
+            }
+            setPadding(0, dp(12), 0, 0)
+        }
+        val accBtn = Button(this).apply {
+            text = "Ativar controle do celular"
+            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        }
+        val permBtn = Button(this).apply {
+            text = "Conceder permissões"
+            setOnClickListener { ensurePermissions() }
+        }
+        box.addView(keyInput)
+        box.addView(nameInput)
+        box.addView(personaInput)
+        box.addView(webSwitch)
+        box.addView(auto)
+        box.addView(accState)
+        box.addView(accBtn)
+        box.addView(permBtn)
+
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Ajustes da Nova")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton("Salvar") { _, _ ->
+                prefs.edit()
+                    .putString("api_key", keyInput.text.toString().trim())
+                    .putBoolean("autosend", auto.isChecked)
+                    .putString("assistant_name", nameInput.text.toString().trim().ifEmpty { "Nova" })
+                    .putString("personality", personaInput.text.toString().trim())
+                    .putBoolean("websearch", webSwitch.isChecked)
+                    .apply()
+                titleView.text = assistantName().uppercase()
+            }
+            .setNegativeButton("Fechar", null)
+            .show()
+    }
+
+    private fun ensurePermissions() {
+        val all = mutableListOf(
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.CALL_PHONE
+        )
+        if (Build.VERSION.SDK_INT >= 31) all.add(Manifest.permission.BLUETOOTH_CONNECT)
+        val wanted = all.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), 10)
+    }
+
+    // ------------------------------------------------------------------
+    // Voz: ouvir -> entender -> executar/conversar -> falar
+    // ------------------------------------------------------------------
+
+    private val listener = object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onBeginningOfSpeech() {}
+        override fun onRmsChanged(rmsdB: Float) {}
+        override fun onBufferReceived(buffer: ByteArray?) {}
+        override fun onEndOfSpeech() {}
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            val partial = partialResults
+                ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull()
+            if (!partial.isNullOrBlank() && state == OrbView.State.LISTENING) statusView.text = partial
+        }
+
+        override fun onResults(results: Bundle?) {
+            val text = results
+                ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull()?.trim().orEmpty()
+            if (text.isEmpty()) onNothingHeard() else process(text)
+        }
+
+        override fun onError(error: Int) {
+            when (error) {
+                SpeechRecognizer.ERROR_NO_MATCH,
+                SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> onNothingHeard()
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
+                    setState(OrbView.State.IDLE)
+                    ensurePermissions()
+                }
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
+                    recognizer?.cancel()
+                    setState(OrbView.State.IDLE)
+                }
+                else -> {
+                    setState(OrbView.State.IDLE)
+                    statusView.text = "Não consegui ouvir (erro $error). Verifique a internet."
+                }
+            }
+        }
+    }
+
+    private fun startListening() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 10)
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            statusView.text = "Reconhecimento de voz indisponível neste aparelho."
+            return
+        }
+        speaker.stop()
+        val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(this).also {
+            it.setRecognitionListener(listener)
+            recognizer = it
+        }
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        }
+        setState(OrbView.State.LISTENING)
+        r.startListening(intent)
+    }
+
+    private fun onNothingHeard() {
+        setState(OrbView.State.IDLE)
+        if (continuous && resumed) {
+            handler.postDelayed({
+                if (continuous && resumed && state == OrbView.State.IDLE) startListening()
+            }, 300)
+        }
+    }
+
+    private fun process(text: String) {
+        addLog("Você", text)
+        setState(OrbView.State.THINKING)
+
+        val local = try {
+            commands.handle(text)
+        } catch (e: Exception) {
+            "Tive um problema ao executar isso."
+        }
+        if (local == CommandProcessor.ASYNC) return // a resposta chega depois, por onAsync/onCode
+        if (local != null) {
+            say(local)
+            return
+        }
+
+        Thread {
+            val reply = try {
+                claude.ask(text)
+            } catch (e: Exception) {
+                "Não consegui falar com a Claude agora. Verifique sua internet."
+            }
+            runOnUiThread { if (!isDestroyed) say(reply) }
+        }.start()
+    }
+
+    // ------------------------------------------------------------------
+    // Programar: pede o código para a Claude, mostra na tela e, se for HTML, vira mini app
+    // ------------------------------------------------------------------
+
+    private fun coding(request: String) {
+        setState(OrbView.State.THINKING)
+        statusView.text = "Programando…"
+        Thread {
+            val reply = try {
+                claude.code(request)
+            } catch (e: Exception) {
+                "Não consegui programar agora."
+            }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                val block = extractCode(reply)
+                if (block == null) {
+                    say(reply.take(300))
+                } else {
+                    say("Pronto, o código está na tela.")
+                    showCode(block.first, block.second)
+                }
+            }
+        }.start()
+    }
+
+    private fun extractCode(reply: String): Pair<String, String>? {
+        val m = Regex("```([a-zA-Z0-9+#]*)\\s*\\n([\\s\\S]*?)```").find(reply) ?: return null
+        return m.groupValues[1].lowercase() to m.groupValues[2].trimEnd()
+    }
+
+    private fun isHtml(lang: String, code: String): Boolean =
+        lang == "html" || code.contains("<html", ignoreCase = true) ||
+            code.trimStart().startsWith("<!doctype html", ignoreCase = true)
+
+    private fun showCode(lang: String, code: String) {
+        val tv = TextView(this).apply {
+            text = code
+            typeface = Typeface.MONOSPACE
+            textSize = 12f
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setTextIsSelectable(true)
+        }
+        val h = HorizontalScrollView(this).apply { addView(tv) }
+        val sv = ScrollView(this).apply { addView(h) }
+
+        val b = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Código da Nova")
+            .setView(sv)
+            .setNeutralButton("Copiar") { _, _ ->
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("código", code))
+                Toast.makeText(this, "Código copiado", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Compartilhar") { _, _ ->
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, code)
+                startActivity(Intent.createChooser(send, "Compartilhar código"))
+            }
+        if (isHtml(lang, code)) {
+            b.setPositiveButton("Transformar em app") { _, _ -> makeApp(code) }
+        } else {
+            b.setPositiveButton("Fechar", null)
+        }
+        b.show()
+    }
+
+    private fun makeApp(html: String) {
+        val title = Regex("<title>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+            .find(html)?.groupValues?.get(1)?.trim().orEmpty()
+            .ifEmpty { "app " + System.currentTimeMillis() / 1000 }
+        val input = EditText(this).apply {
+            setText(title)
+            setSingleLine()
+        }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Nome do app")
+            .setView(input)
+            .setPositiveButton("Salvar e abrir") { _, _ ->
+                val saved = MiniApps.save(this, input.text.toString(), html)
+                startActivity(Intent(this, MiniAppActivity::class.java).putExtra("name", saved))
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun say(text: String) {
+        recognizer?.cancel()
+        addLog("Nova", text)
+        setState(OrbView.State.SPEAKING)
+        speaker.speak(text) {
+            handler.post {
+                if (state == OrbView.State.SPEAKING) {
+                    setState(OrbView.State.IDLE)
+                    if (continuous && resumed) {
+                        handler.postDelayed({
+                            if (continuous && resumed && state == OrbView.State.IDLE) startListening()
+                        }, 400)
+                    }
+                }
+            }
+        }
+    }
+}

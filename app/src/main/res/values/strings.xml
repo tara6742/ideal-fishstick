@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nova</string>
+    <string name="acc_description">Permite que a Nova toque na tela, role, volte, abra notificações, digite e leia o que está na tela quando você pedir por voz.</string>
+</resources>
