@@ -51,6 +51,18 @@ Se a execução ficar vermelha, copie o erro e peça a correção.
 3. Comandos: "voltar", "tela inicial", "apps recentes", "abrir notificações", "tirar print",
    "rolar para baixo", "subir", "clicar em Enviar", "digitar olá tudo bem", "ler a tela".
 
+## Conversar sem chave da API (IA do próprio celular)
+
+Se você **não** colocar a chave nos Ajustes, a Nova tenta conversar com o **Gemini Nano**, a IA que já vem
+em alguns celulares (pelo app AICore do Google). Funciona sem internet e sem custo.
+
+- Só funciona em **celulares compatíveis** (modelos recentes, como linhas Pixel e Galaxy topo de linha) e com
+  o bootloader bloqueado. No resto, ela avisa que o celular não tem a IA e os comandos seguem funcionando.
+- Na primeira vez o celular pode baixar o modelo (precisa de internet e espaço).
+- O modelo é pequeno: serve para conversa simples. **Não pesquisa na internet nem programa**; para isso
+  ainda é preciso a chave.
+- Se você colocar a chave, a Nova passa a usar a Claude, que é muito mais capaz.
+
 ## Nome e personalidade
 
 Em **Ajustes** você troca o **nome** da assistente e escreve uma **personalidade**

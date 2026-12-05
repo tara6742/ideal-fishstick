@@ -51,6 +51,18 @@ class MainActivity : Activity() {
     private lateinit var speaker: Speaker
     private lateinit var commands: CommandProcessor
     private lateinit var claude: ClaudeClient
+    private val localAi = LocalAi()
+
+    private fun personaText(): String {
+        val p = prefs.getString("personality", "").orEmpty().trim()
+        return "Seu nome é ${assistantName()}." + (if (p.isNotEmpty()) " Personalidade e estilo: $p" else "")
+    }
+
+    /** Com chave da API usa a Claude; sem chave usa a IA embutida do celular, se ele tiver. */
+    private fun askBrain(text: String): String {
+        val key = prefs.getString("api_key", "").orEmpty().trim()
+        return if (key.isNotEmpty()) claude.ask(text) else localAi.ask(text, personaText())
+    }
 
     private var recognizer: SpeechRecognizer? = null
     private var state = OrbView.State.IDLE
@@ -402,7 +414,7 @@ class MainActivity : Activity() {
 
         Thread {
             val reply = try {
-                claude.ask(text)
+                askBrain(text)
             } catch (e: Exception) {
                 "Não consegui falar com a Claude agora. Verifique sua internet."
             }

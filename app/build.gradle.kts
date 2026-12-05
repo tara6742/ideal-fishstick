@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "com.nova.assistente"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nova.assistente"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     buildTypes {
@@ -31,4 +31,8 @@ android {
     }
 }
 
-// Sem dependências externas de propósito: o app usa só o que já vem no Android.
+dependencies {
+    // IA que roda dentro do celular (Gemini Nano, via ML Kit GenAI). Só funciona em celulares compatíveis.
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+}
