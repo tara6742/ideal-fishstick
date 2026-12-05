@@ -38,7 +38,12 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          tail -n 160 build.log > /tmp/erro.txt || echo "sem log" > /tmp/erro.txt
+          {
+            echo "=== linhas de erro ==="
+            grep -n -E "^e: |What went wrong|Execution failed|Internal compiler|Caused by|incompatible|requires|minCompileSdk|AAR metadata" build.log | head -80
+            echo "=== final do log ==="
+            tail -n 40 build.log | grep -v "^\s*at "
+          } > /tmp/erro.txt || echo "sem log" > /tmp/erro.txt
           git config user.name "build-bot"
           git config user.email "build-bot@users.noreply.github.com"
           git checkout --orphan buildlog
