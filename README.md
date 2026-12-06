@@ -75,6 +75,10 @@ Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. E
 - capitais do Brasil e do mundo, tradução de palavras comuns para inglês e espanhol;
 - receitas simples, ciência, história, geografia, tecnologia e dicas do dia a dia.
 
+**Marvel:** a Nova sabe cerca de 70 personagens (ator, poderes, identidade, estreia nos quadrinhos, grupo) e os 37 filmes do MCU
+(ano, diretor, vilão, resumo, fase), além de séries, Joias do Infinito, lugares, quiz ("quiz da Marvel") e curiosidades.
+Exemplos: "quem interpreta o Thor", "poderes da Feiticeira Escarlate", "quem dirigiu Guerra Infinita", "filmes da fase 3".
+
 **Internet sem chave:** quando o cérebro não sabe, a Nova consulta fontes públicas gratuitas:
 
 - **Wikipédia** para "o que é...", "quem foi...", "pesquise sobre...", "me fale sobre...";
