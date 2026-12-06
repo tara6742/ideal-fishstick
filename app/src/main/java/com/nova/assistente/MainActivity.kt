@@ -53,6 +53,7 @@ class MainActivity : Activity() {
     private lateinit var claude: ClaudeClient
     private val localAi = LocalAi()
     private val freeAi = FreeAi()
+    private lateinit var brain: NovaBrain
 
     private fun personaText(): String {
         val p = prefs.getString("personality", "").orEmpty().trim()
@@ -64,13 +65,15 @@ class MainActivity : Activity() {
         val key = prefs.getString("api_key", "").orEmpty().trim()
         if (key.isNotEmpty()) return claude.ask(text)
 
+        // 1) Cérebro próprio da Nova: roda no celular, sem internet e sem terceiros.
+        brain.answer(text)?.let { return it }
+
+        // 2) IA embutida do Google, nos celulares que têm.
         val local = localAi.ask(text, personaText())
         if (local != LocalAi.UNSUPPORTED) return local
 
-        // Celular sem IA embutida (como o Moto G34): usa o serviço gratuito de terceiros, se estiver ligado.
-        if (!prefs.getBoolean("free_ai", true)) {
-            return "Sem a chave da API e sem a IA do celular, não consigo conversar. Os comandos continuam funcionando."
-        }
+        // 3) Serviço gratuito de terceiros, só se você ligar nos Ajustes (vem desligado).
+        if (!prefs.getBoolean("free_ai", false)) return brain.unknown()
         val reply = freeAi.ask(text, personaText())
         if (!prefs.getBoolean("free_notice", false)) {
             prefs.edit().putBoolean("free_notice", true).apply()
@@ -90,6 +93,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("nova", MODE_PRIVATE)
+        brain = NovaBrain(prefs) { assistantName() }
         continuous = prefs.getBoolean("continuous", false)
         commands = CommandProcessor(this)
         claude = ClaudeClient(
@@ -274,8 +278,8 @@ class MainActivity : Activity() {
             setText(prefs.getString("personality", ""))
         }
         val freeSwitch = Switch(this).apply {
-            text = "Sem chave: usar IA gratuita de terceiros"
-            isChecked = prefs.getBoolean("free_ai", true)
+            text = "Se eu não souber: perguntar a uma IA gratuita de terceiros"
+            isChecked = prefs.getBoolean("free_ai", false)
         }
         val webSwitch = Switch(this).apply {
             text = "Pesquisar na internet quando precisar"

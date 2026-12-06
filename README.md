@@ -63,16 +63,27 @@ em alguns celulares (pelo app AICore do Google). Funciona sem internet e sem cus
   ainda é preciso a chave.
 - Se você colocar a chave, a Nova passa a usar a Claude, que é muito mais capaz.
 
-### Celular sem a IA embutida (ex.: Moto G34)
+### Cérebro próprio da Nova (funciona em qualquer celular, sem internet)
 
-Sem chave e sem a IA do celular, a Nova usa um **serviço gratuito de terceiros** (Pollinations, API de texto,
-sem cadastro). Pontos importantes:
+A Nova tem um cérebro próprio, feito para ela, que roda dentro do app. Não usa internet, chave nem terceiros.
+Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. Ela sabe:
 
-- **Privacidade:** suas perguntas e o seu nome/personalidade vão para esse serviço. Na primeira vez a Nova avisa
-  por voz. Dá para desligar em **Ajustes > "Sem chave: usar IA gratuita de terceiros"**.
-- **Limites:** o serviço aceita **uma pergunta a cada ~30 segundos** sem chave, não tem garantia de funcionar e pode
-  mudar ou sair do ar. As respostas são mais simples do que as da Claude.
-- Não pesquisa na internet nem programa. Para isso, a chave da API.
+- conversar (cumprimentos, como você está, quem é ela, apoio quando você está triste ou ansioso);
+- piadas, charadas (com resposta), curiosidades, trava-línguas, histórias curtas, frases de motivação, dicas;
+- contas ("quanto é 15 vezes 4", "20 por cento de 150", "raiz quadrada de 144"), tabuada, dado, cara ou coroa, sorteio;
+- conversões (km, metros, quilos, litros, horas, graus Celsius e Fahrenheit);
+- capitais do Brasil e do mundo, tradução de palavras comuns para inglês e espanhol;
+- receitas simples, ciência, história, geografia, tecnologia e dicas do dia a dia.
+
+**Treinando a Nova:** ela aprende o que você ensinar e guarda no celular.
+
+- "Quando eu disser bom dia amigo, responda oi chefe."
+- "Aprenda que meu cachorro é o Rex." (depois: "quem é meu cachorro?")
+- "Meu nome é Ana" (ela lembra), "o que você aprendeu?", "esqueça tudo que eu ensinei".
+
+Quando não sabe, ela diz que não sabe. Para conversa livre de verdade, pesquisa e programação, use a chave da Claude.
+Ainda existe, desligada, a opção em Ajustes de perguntar a uma **IA gratuita de terceiros** quando ela não souber
+(limite de uma pergunta a cada ~30 s; suas perguntas vão para esse serviço).
 
 ## Nome e personalidade
 
