@@ -75,6 +75,15 @@ Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. E
 - capitais do Brasil e do mundo, tradução de palavras comuns para inglês e espanhol;
 - receitas simples, ciência, história, geografia, tecnologia e dicas do dia a dia.
 
+**Internet sem chave:** quando o cérebro não sabe, a Nova consulta fontes públicas gratuitas:
+
+- **Wikipédia** para "o que é...", "quem foi...", "pesquise sobre...", "me fale sobre...";
+- **Open-Meteo** para "previsão do tempo em Recife", "vai chover hoje?" (diga "eu moro em ..." para ela guardar sua cidade).
+
+Só o assunto da busca ou a cidade é enviado. A Nova avisa na primeira vez e dá para desligar em
+**Ajustes > "Sem chave: buscar na Wikipédia e previsão do tempo"**. Sem internet, ela avisa que não conseguiu.
+Ela também tem quiz ("me faça uma pergunta"), símbolos químicos, números romanos e signos.
+
 **Treinando a Nova:** ela aprende o que você ensinar e guarda no celular.
 
 - "Quando eu disser bom dia amigo, responda oi chefe."

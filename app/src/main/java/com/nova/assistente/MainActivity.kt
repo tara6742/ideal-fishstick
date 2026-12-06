@@ -54,6 +54,7 @@ class MainActivity : Activity() {
     private val localAi = LocalAi()
     private val freeAi = FreeAi()
     private lateinit var brain: NovaBrain
+    private val novaWeb = NovaWeb()
 
     private fun personaText(): String {
         val p = prefs.getString("personality", "").orEmpty().trim()
@@ -67,6 +68,19 @@ class MainActivity : Activity() {
 
         // 1) Cérebro próprio da Nova: roda no celular, sem internet e sem terceiros.
         brain.answer(text)?.let { return it }
+
+        // 1b) Internet pública sem chave: Wikipédia e previsão do tempo (Open-Meteo).
+        if (prefs.getBoolean("web_free", true)) {
+            val web = novaWeb.answer(text, prefs.getString("user_city", "").orEmpty())
+            if (web != null) {
+                if (!prefs.getBoolean("web_notice", false)) {
+                    prefs.edit().putBoolean("web_notice", true).apply()
+                    return "Aviso: para isso consultei a internet, na Wikipédia ou no Open-Meteo. Só o assunto da busca é enviado. " +
+                        "Dá para desligar nos Ajustes. $web"
+                }
+                return web
+            }
+        }
 
         // 2) IA embutida do Google, nos celulares que têm.
         val local = localAi.ask(text, personaText())
@@ -277,6 +291,10 @@ class MainActivity : Activity() {
             minLines = 3
             setText(prefs.getString("personality", ""))
         }
+        val webFreeSwitch = Switch(this).apply {
+            text = "Sem chave: buscar na Wikipédia e previsão do tempo"
+            isChecked = prefs.getBoolean("web_free", true)
+        }
         val freeSwitch = Switch(this).apply {
             text = "Se eu não souber: perguntar a uma IA gratuita de terceiros"
             isChecked = prefs.getBoolean("free_ai", false)
@@ -308,6 +326,7 @@ class MainActivity : Activity() {
         box.addView(keyInput)
         box.addView(nameInput)
         box.addView(personaInput)
+        box.addView(webFreeSwitch)
         box.addView(freeSwitch)
         box.addView(webSwitch)
         box.addView(auto)
@@ -326,6 +345,7 @@ class MainActivity : Activity() {
                     .putString("personality", personaInput.text.toString().trim())
                     .putBoolean("websearch", webSwitch.isChecked)
                     .putBoolean("free_ai", freeSwitch.isChecked)
+                    .putBoolean("web_free", webFreeSwitch.isChecked)
                     .apply()
                 titleView.text = assistantName().uppercase()
             }

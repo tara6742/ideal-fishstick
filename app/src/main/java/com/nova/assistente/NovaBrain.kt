@@ -32,6 +32,8 @@ class NovaBrain(
         m
     }
 
+    private val allIntents: List<Intent> by lazy { NovaIntents.ALL + NovaMore.ALL }
+
     @Synchronized
     fun answer(raw: String): String? {
         val reply = try {
@@ -99,7 +101,7 @@ class NovaBrain(
         daysUntil(n)?.let { return it }
 
         // 10. assuntos
-        for (intent in NovaIntents.ALL) {
+        for (intent in allIntents) {
             if (intent.pattern.containsMatchIn(n)) return fill(pick(intent.answers))
         }
         return null
@@ -209,6 +211,13 @@ class NovaBrain(
             val u = userName()
             return if (u.isEmpty()) "Ainda não sei. Diga: meu nome é, e o seu nome." else "Você é $u!"
         }
+        Regex("(?:eu moro em|moro em|minha cidade (?:é|e))\\s+([\\p{L} ]+)", RegexOption.IGNORE_CASE).find(raw)?.let {
+            val city = it.groupValues[1].trim().trimEnd('.', '!', '?')
+            if (city.isNotEmpty()) {
+                prefs.edit().putString("user_city", city).apply()
+                return "Anotado, você mora em $city. Agora posso dizer a previsão do tempo de lá."
+            }
+        }
         if (Regex("\\b(esqueca meu nome|apague meu nome)\\b").containsMatchIn(n)) {
             prefs.edit().remove("user_name").apply()
             return "Pronto, esqueci seu nome."
@@ -275,6 +284,40 @@ class NovaBrain(
             if (y in 1900..now) return "Quem nasceu em $y tem ${now - y - 1} ou ${now - y} anos, dependendo se já fez aniversário este ano."
         }
 
+        // quiz
+        if (Regex("\\b(quiz|me faca uma pergunta|me pergunte alguma coisa|jogo de perguntas|perguntas e respostas|vamos jogar|me teste)\\b").containsMatchIn(n)) {
+            val p = NovaMore.QUIZ[rnd.nextInt(NovaMore.QUIZ.size)].split("#")
+            pendingRiddle = listOf(p[0], p[1], p[2])
+            return "Pergunta: " + p[0] + " Diga sua resposta, ou desisto."
+        }
+
+        // símbolo químico
+        Regex("simbolo (?:quimico )?(?:do|da|de) ([a-z]+)").find(n)?.let { m ->
+            for (e in NovaMore.ELEMENTS) {
+                val p = e.split("|")
+                if (p[0] == m.groupValues[1]) return "O símbolo do elemento ${p[2]} é ${p[1]}."
+            }
+        }
+
+        // números romanos
+        Regex("(?:numero romano|em romano|algarismo romano)(?: de| do| para)? (\\d{1,4})|(\\d{1,4}) em (?:numero )?romano").find(n)?.let { m ->
+            val v = (m.groupValues[1].ifEmpty { m.groupValues[2] }).toInt()
+            if (v in 1..3999) return "$v em números romanos é ${roman(v)}."
+        }
+
+        // signo
+        Regex("signo.*?(\\d{1,2}) de ([a-z]+)|(\\d{1,2}) de ([a-z]+).*signo").find(n)?.let { m ->
+            val day = (m.groupValues[1].ifEmpty { m.groupValues[3] }).toIntOrNull()
+            val month = NovaMore.MONTHS[m.groupValues[2].ifEmpty { m.groupValues[4] }]
+            if (day != null && month != null && day in 1..31) {
+                var name = NovaMore.SIGNS[0].third
+                for (s in NovaMore.SIGNS) {
+                    if (month > s.first || (month == s.first && day >= s.second)) name = s.third
+                }
+                return "Quem nasce em $day de ${m.groupValues[2].ifEmpty { m.groupValues[4] }} é do signo de $name."
+            }
+        }
+
         // charada
         if (Regex("\\b(charada|charadas|adivinha|adivinhacao|enigma)\\b").containsMatchIn(n)) {
             val line = NovaKnowledge.RIDDLES[rnd.nextInt(NovaKnowledge.RIDDLES.size)]
@@ -285,13 +328,24 @@ class NovaBrain(
         return null
     }
 
+    private fun roman(v: Int): String {
+        val vals = intArrayOf(1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1)
+        val syms = arrayOf("M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I")
+        var x = v
+        val sb = StringBuilder()
+        for (i in vals.indices) {
+            while (x >= vals[i]) { sb.append(syms[i]); x -= vals[i] }
+        }
+        return sb.toString()
+    }
+
     private fun riddleTurn(n: String): String? {
         val r = pendingRiddle ?: return null
         if (Regex("\\b(desisto|nao sei|qual (e )?a resposta|me diz|me conta|revela)\\b").containsMatchIn(n)) {
             pendingRiddle = null
             return "A resposta é: " + r[1]
         }
-        if (Regex("\\b" + Regex.escape(r[2]) + "\\b").containsMatchIn(n)) {
+        if (Regex("\\b(" + r[2] + ")\\b").containsMatchIn(n)) {
             pendingRiddle = null
             return "Acertou! " + r[1] + " Quer outra charada?"
         }
