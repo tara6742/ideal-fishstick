@@ -98,6 +98,19 @@ Quando não sabe, ela diz que não sabe. Para conversa livre de verdade, pesquis
 Ainda existe, desligada, a opção em Ajustes de perguntar a uma **IA gratuita de terceiros** quando ela não souber
 (limite de uma pergunta a cada ~30 s; suas perguntas vão para esse serviço).
 
+## Bolha sobre outros apps
+
+Em **Ajustes > Ligar bolha sobre outros apps**, a Nova vira uma bolha flutuante que fica por cima dos outros apps.
+
+1. Na primeira vez, o Android abre a tela de **Exibir sobre outros apps**. Ative para a Nova e volte.
+2. Conceda o microfone (e as notificações, se pedir) e toque em ligar de novo.
+3. **Toque** na bolha para falar, **arraste** para mover e **segure** por quase um segundo para fechar.
+   Também dá para dizer "fechar a bolha" ou tocar em Fechar na notificação.
+4. Ela aceita os mesmos comandos e perguntas do app. Para programar, abra o app principal.
+
+Se o celular pedir, deixe a Nova fora da economia de bateria para a bolha não ser fechada pelo sistema.
+A bolha só ouve quando você toca nela.
+
 ## Nome e personalidade
 
 Em **Ajustes** você troca o **nome** da assistente e escreve uma **personalidade**

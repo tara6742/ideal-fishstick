@@ -32,7 +32,7 @@ class NovaBrain(
         m
     }
 
-    private val allIntents: List<Intent> by lazy { NovaIntents.ALL + NovaMore.ALL + NovaMarvel.CATCH_ALL }
+    private val allIntents: List<Intent> by lazy { NovaIntents.ALL + NovaMore.ALL + NovaWorld.INTENTS + NovaMarvel.CATCH_ALL }
 
     @Synchronized
     fun answer(raw: String): String? {
@@ -106,6 +106,7 @@ class NovaBrain(
         for (intent in allIntents) {
             if (intent.pattern.containsMatchIn(n)) return fill(pick(intent.answers))
         }
+        NovaWorld.answer(n)?.let { return it }
         return null
     }
 
@@ -288,7 +289,7 @@ class NovaBrain(
 
         // quiz
         if (Regex("\\b(quiz|me faca uma pergunta|me pergunte alguma coisa|jogo de perguntas|perguntas e respostas|vamos jogar|me teste|quiz da marvel)\\b").containsMatchIn(n)) {
-            val pool = if (Regex("\\b(marvel|vingadores|herois|heroi)\\b").containsMatchIn(n)) NovaMarvel.QUIZ else NovaMore.QUIZ
+            val pool = if (Regex("\\b(marvel|vingadores|herois|heroi)\\b").containsMatchIn(n)) NovaMarvel.QUIZ else (NovaMore.QUIZ + NovaWorld.QUIZ)
             val p = pool[rnd.nextInt(pool.size)].split("#")
             pendingRiddle = listOf(p[0], p[1], p[2])
             return "Pergunta: " + p[0] + " Diga sua resposta, ou desisto."

@@ -32,7 +32,7 @@ import java.util.Locale
  * [handle] devolve o texto que a Nova deve falar, ou null se não for um comando
  * (aí a frase vai para a conversa livre com a Claude).
  */
-class CommandProcessor(private val ctx: Activity) {
+class CommandProcessor(private val ctx: Context) {
 
     companion object {
         /** handle() devolve isto quando a resposta vem depois (Bluetooth, programação). */
@@ -150,7 +150,7 @@ class CommandProcessor(private val ctx: Activity) {
             !has("""\b(ligar|liga|ligue|desligar|desliga|desligue|ativar|ativa|ative|desativar|desativa|desative)\b""")
         ) {
             if (!bt.hasPermission()) {
-                ctx.requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 11)
+                (ctx as? Activity)?.requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 11)
                 return "Preciso da permissão de Bluetooth. Conceda e peça de novo."
             }
             if (!bt.isOn()) return "O Bluetooth está desligado."

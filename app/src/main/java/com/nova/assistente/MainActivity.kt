@@ -323,6 +323,10 @@ class MainActivity : Activity() {
             text = "Conceder permissões"
             setOnClickListener { ensurePermissions() }
         }
+        val bubbleBtn = Button(this).apply {
+            text = if (OverlayService.running) "Desligar bolha sobre outros apps" else "Ligar bolha sobre outros apps"
+            setOnClickListener { toggleBubble() }
+        }
         box.addView(keyInput)
         box.addView(nameInput)
         box.addView(personaInput)
@@ -333,6 +337,7 @@ class MainActivity : Activity() {
         box.addView(accState)
         box.addView(accBtn)
         box.addView(permBtn)
+        box.addView(bubbleBtn)
 
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Ajustes da Nova")
@@ -351,6 +356,42 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Fechar", null)
             .show()
+    }
+
+    /** Liga ou desliga a bolha flutuante da Nova, que fica sobre os outros apps. */
+    private fun toggleBubble() {
+        if (OverlayService.running) {
+            OverlayService.stop(this)
+            Toast.makeText(this, "Bolha desligada.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(
+                this,
+                "Ative a opção para a Nova aparecer sobre outros apps, depois volte e toque de novo.",
+                Toast.LENGTH_LONG
+            ).show()
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName"))
+            )
+            return
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ensurePermissions()
+            Toast.makeText(this, "Conceda o microfone e toque de novo.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 21)
+        }
+        try {
+            OverlayService.start(this)
+            Toast.makeText(this, "Bolha ligada. Toque nela para falar e segure para fechar.", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Não consegui ligar a bolha neste celular.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun ensurePermissions() {
