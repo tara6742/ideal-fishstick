@@ -52,6 +52,7 @@ class MainActivity : Activity() {
     private lateinit var commands: CommandProcessor
     private lateinit var claude: ClaudeClient
     private val localAi = LocalAi()
+    private val freeAi = FreeAi()
 
     private fun personaText(): String {
         val p = prefs.getString("personality", "").orEmpty().trim()
@@ -61,7 +62,22 @@ class MainActivity : Activity() {
     /** Com chave da API usa a Claude; sem chave usa a IA embutida do celular, se ele tiver. */
     private fun askBrain(text: String): String {
         val key = prefs.getString("api_key", "").orEmpty().trim()
-        return if (key.isNotEmpty()) claude.ask(text) else localAi.ask(text, personaText())
+        if (key.isNotEmpty()) return claude.ask(text)
+
+        val local = localAi.ask(text, personaText())
+        if (local != LocalAi.UNSUPPORTED) return local
+
+        // Celular sem IA embutida (como o Moto G34): usa o serviço gratuito de terceiros, se estiver ligado.
+        if (!prefs.getBoolean("free_ai", true)) {
+            return "Sem a chave da API e sem a IA do celular, não consigo conversar. Os comandos continuam funcionando."
+        }
+        val reply = freeAi.ask(text, personaText())
+        if (!prefs.getBoolean("free_notice", false)) {
+            prefs.edit().putBoolean("free_notice", true).apply()
+            return "Aviso: sem chave, uso um serviço gratuito de terceiros, e suas perguntas vão para ele. " +
+                "Você pode desligar isso nos Ajustes. $reply"
+        }
+        return reply
     }
 
     private var recognizer: SpeechRecognizer? = null
@@ -257,6 +273,10 @@ class MainActivity : Activity() {
             minLines = 3
             setText(prefs.getString("personality", ""))
         }
+        val freeSwitch = Switch(this).apply {
+            text = "Sem chave: usar IA gratuita de terceiros"
+            isChecked = prefs.getBoolean("free_ai", true)
+        }
         val webSwitch = Switch(this).apply {
             text = "Pesquisar na internet quando precisar"
             isChecked = prefs.getBoolean("websearch", true)
@@ -284,6 +304,7 @@ class MainActivity : Activity() {
         box.addView(keyInput)
         box.addView(nameInput)
         box.addView(personaInput)
+        box.addView(freeSwitch)
         box.addView(webSwitch)
         box.addView(auto)
         box.addView(accState)
@@ -300,6 +321,7 @@ class MainActivity : Activity() {
                     .putString("assistant_name", nameInput.text.toString().trim().ifEmpty { "Nova" })
                     .putString("personality", personaInput.text.toString().trim())
                     .putBoolean("websearch", webSwitch.isChecked)
+                    .putBoolean("free_ai", freeSwitch.isChecked)
                     .apply()
                 titleView.text = assistantName().uppercase()
             }

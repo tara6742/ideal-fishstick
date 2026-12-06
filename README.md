@@ -63,6 +63,17 @@ em alguns celulares (pelo app AICore do Google). Funciona sem internet e sem cus
   ainda é preciso a chave.
 - Se você colocar a chave, a Nova passa a usar a Claude, que é muito mais capaz.
 
+### Celular sem a IA embutida (ex.: Moto G34)
+
+Sem chave e sem a IA do celular, a Nova usa um **serviço gratuito de terceiros** (Pollinations, API de texto,
+sem cadastro). Pontos importantes:
+
+- **Privacidade:** suas perguntas e o seu nome/personalidade vão para esse serviço. Na primeira vez a Nova avisa
+  por voz. Dá para desligar em **Ajustes > "Sem chave: usar IA gratuita de terceiros"**.
+- **Limites:** o serviço aceita **uma pergunta a cada ~30 segundos** sem chave, não tem garantia de funcionar e pode
+  mudar ou sair do ar. As respostas são mais simples do que as da Claude.
+- Não pesquisa na internet nem programa. Para isso, a chave da API.
+
 ## Nome e personalidade
 
 Em **Ajustes** você troca o **nome** da assistente e escreve uma **personalidade**
