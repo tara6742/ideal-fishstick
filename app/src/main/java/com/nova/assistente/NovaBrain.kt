@@ -101,6 +101,7 @@ class NovaBrain(
         daysUntil(n)?.let { return it }
 
         // 10. assuntos
+        NovaHq.answer(n)?.let { return fill(it) }
         NovaMarvel.specific(n)?.let { return fill(it) }
         NovaMarvel.answer(n)?.let { return it }
         for (intent in allIntents) {

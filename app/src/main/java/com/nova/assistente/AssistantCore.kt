@@ -132,6 +132,58 @@ class AssistantCore(private val prefs: SharedPreferences) {
         return ScreenResult("$intro Não achei na Wikipédia, então abri a pesquisa na internet.", subject)
     }
 
+    /**
+     * Analisa uma foto enviada pelo usuário. Com chave da Claude, a foto vai para a Claude (visão).
+     * Sem chave: reconhecimento de objetos e de texto do próprio celular, depois Marvel e Wikipédia.
+     */
+    fun analyzeImage(bmp: Bitmap): ScreenResult {
+        val key = prefs.getString("api_key", "").orEmpty().trim()
+        if (key.isNotEmpty()) {
+            val reply = claude.describeImage(
+                encode(bmp),
+                "Esta é uma foto que enviei. Diga, em português e em no máximo cinco frases curtas, o que aparece nela. " +
+                    "Se for capa ou página de HQ, personagem de ficção, brinquedo, objeto, bicho, planta, comida ou lugar, " +
+                    "explique o que é. Se tiver texto, leia o principal. Não identifique pessoas reais pelo rosto."
+            )
+            return ScreenResult(reply, null)
+        }
+
+        val labels = labels(bmp)
+        val usable = labels.filter { it.lowercase() !in STOP && it.lowercase() !in PERSON }
+        val personish = labels.any { it.lowercase() in PERSON }
+        val lines = ocr(bmp).lines().map { it.trim() }.filter { candidate(it) }
+
+        val out = StringBuilder()
+        var subject: String? = null
+        if (usable.isNotEmpty()) {
+            val names = usable.take(3).map { EN_PT[it.lowercase()] ?: it }
+            out.append("Pelo que vejo na foto: ").append(names.joinToString(", ")).append(". ")
+            subject = names[0]
+        } else if (personish) {
+            out.append("Vejo uma pessoa na foto, mas eu não identifico pessoas. ")
+        }
+
+        if (lines.isNotEmpty()) {
+            out.append("Texto na foto: ").append(lines.take(6).joinToString(". ").take(250)).append(". ")
+            for (l in lines.take(6)) {
+                val m = NovaMarvel.answer("o que e " + NovaBrain.norm(l))
+                if (m != null) return ScreenResult(out.append(m).toString().trim(), null)
+            }
+            if (subject == null) subject = lines[0]
+        }
+
+        if (subject == null) {
+            val t = out.toString().trim()
+            return ScreenResult(if (t.isEmpty()) "Não consegui identificar o que tem na foto." else t, null)
+        }
+
+        val w = if (prefs.getBoolean("web_free", true)) {
+            web.answer("o que é $subject", prefs.getString("user_city", "").orEmpty())
+        } else null
+        if (w != null && BAD.none { w.startsWith(it) }) return ScreenResult(out.append(w).toString().trim(), null)
+        return ScreenResult(out.append("Não achei na Wikipédia, então abri a pesquisa na internet.").toString().trim(), subject)
+    }
+
     /** "O que está escrito na tela?": lê o texto da tela (reconhecimento de texto do próprio celular). */
     fun readScreenText(setBubble: (Boolean) -> Unit): String {
         val svc = NovaAccessibilityService.instance

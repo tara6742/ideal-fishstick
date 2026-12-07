@@ -12,7 +12,13 @@ import android.widget.HorizontalScrollView
 import android.widget.Toast
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.net.Uri
+import android.app.SearchManager
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
@@ -213,10 +219,15 @@ class MainActivity : Activity() {
             text = "Ajustes"
             setOnClickListener { showSettings() }
         }
+        val photoBtn = Button(this).apply {
+            text = "Foto"
+            setOnClickListener { pickPhoto() }
+        }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(contSwitch, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(photoBtn)
             addView(settingsBtn)
         }
 
@@ -595,6 +606,86 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Cancelar", null)
             .show()
+    }
+
+    // ------------------------------------------------------------------
+    // Enviar foto para a Nova analisar
+    // ------------------------------------------------------------------
+
+    private val pickImageCode = 4711
+
+    private fun pickPhoto() {
+        try {
+            val i = Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
+            startActivityForResult(Intent.createChooser(i, "Escolha a foto"), pickImageCode)
+        } catch (e: Exception) {
+            say("Não consegui abrir a galeria.")
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == pickImageCode && resultCode == RESULT_OK) {
+            val uri = data?.data
+            if (uri != null) analyzePhoto(uri) else say("Não recebi a foto.")
+        }
+    }
+
+    private fun analyzePhoto(uri: Uri) {
+        setState(OrbView.State.THINKING)
+        statusView.text = "Olhando a foto…"
+        addLog("Você", "[enviou uma foto]")
+        Thread {
+            val res = try {
+                val bmp = loadBitmap(uri)
+                if (bmp == null) ScreenResult("Não consegui abrir essa foto.", null)
+                else AssistantCore(prefs).analyzeImage(bmp)
+            } catch (e: Throwable) {
+                ScreenResult("Não consegui analisar a foto agora.", null)
+            }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                say(res.text)
+                res.query?.let { openSearch(it) }
+            }
+        }.start()
+    }
+
+    /** Abre a foto reduzida (para não gastar memória) e já girada do jeito certo. */
+    private fun loadBitmap(uri: Uri): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (Math.max(bounds.outWidth, bounds.outHeight) / sample > 2000) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        val bmp = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) } ?: return null
+        val degrees = try {
+            contentResolver.openInputStream(uri)?.use {
+                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                    ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                    ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                    ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                    else -> 0f
+                }
+            } ?: 0f
+        } catch (e: Exception) {
+            0f
+        }
+        if (degrees == 0f) return bmp
+        return Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(degrees) }, true)
+    }
+
+    private fun openSearch(q: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q))
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(q))))
+            } catch (e2: Exception) {
+                // sem navegador: só a fala
+            }
+        }
     }
 
     private fun say(text: String) {

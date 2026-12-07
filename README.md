@@ -79,6 +79,15 @@ Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. E
 (ano, diretor, vilão, resumo, fase), além de séries, Joias do Infinito, lugares (Knowhere, Sakaar, Kamar-Taj...), sagas dos quadrinhos, organizações (TVA, Dez Anéis...), quiz ("quiz da Marvel") e curiosidades.
 Exemplos: "quem interpreta o Thor", "poderes da Feiticeira Escarlate", "quem dirigiu Guerra Infinita", "filmes da fase 3".
 
+**HQs (quadrinhos):** além do cinema, a Nova conhece os quadrinhos: criadores e primeira aparição dos heróis (Marvel e DC),
+sagas famosas (Morte da Gwen Stacy, Um Dia a Mais, Crise nas Infinitas Terras, Watchmen, Cavaleiro das Trevas, Sandman...),
+as eras dos quadrinhos, Terra-616 e Universo Ultimate, Image Comics, mangás, Turma da Mônica e indicações do que ler.
+Exemplos: "quem criou o Homem-Aranha", "o que é Watchmen", "o que é a Terra 616", "por onde começo a ler HQ".
+
+**Enviar foto:** na tela principal, toque em **Foto**, escolha uma imagem da galeria e a Nova analisa.
+Sem chave, o celular reconhece objetos e lê o texto da foto (por exemplo, o título de uma capa de HQ), responde sobre Marvel se reconhecer,
+ou procura na Wikipédia. Com chave da Claude, a foto é enviada à Claude, que descreve e explica. Ela não identifica pessoas pelo rosto.
+
 **Internet sem chave:** quando o cérebro não sabe, a Nova consulta fontes públicas gratuitas:
 
 - **Wikipédia** para "o que é...", "quem foi...", "pesquise sobre...", "me fale sobre...";
