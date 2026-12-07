@@ -326,6 +326,14 @@ class OverlayService : Service() {
         show("Você: $text")
         orb.state = OrbView.State.THINKING
 
+        NovaLink.matchRemote(text)?.let { (type, cmd) ->
+            Thread {
+                val r = try { NovaLink.send(prefs, type, cmd) } catch (e: Exception) { "Não consegui falar com o outro celular." }
+                main.post { if (alive) say(r) }
+            }.start()
+            return
+        }
+
         val n = NovaBrain.norm(text)
         if (Regex("\\b(fechar|fecha|esconder|esconde|desativar|desativa|sumir|some)\\b.*\\bbolha\\b").containsMatchIn(n)) {
             say("Fechando a bolha.")

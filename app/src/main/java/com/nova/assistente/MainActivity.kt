@@ -121,6 +121,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        if (prefs.getString("link_role", "") == "host" && !LinkService.running) {
+            try { LinkService.start(this) } catch (e: Exception) { }
+        }
         if (continuous && state == OrbView.State.IDLE) {
             handler.postDelayed({
                 if (resumed && continuous && state == OrbView.State.IDLE) startListening()
@@ -312,6 +315,10 @@ class MainActivity : Activity() {
             text = if (OverlayService.running) "Desligar bolha sobre outros apps" else "Ligar bolha sobre outros apps"
             setOnClickListener { toggleBubble() }
         }
+        val linkBtn = Button(this).apply {
+            text = "Vincular celulares"
+            setOnClickListener { showLinkDialog() }
+        }
         box.addView(keyInput)
         box.addView(nameInput)
         box.addView(personaInput)
@@ -323,6 +330,7 @@ class MainActivity : Activity() {
         box.addView(accBtn)
         box.addView(permBtn)
         box.addView(bubbleBtn)
+        box.addView(linkBtn)
 
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Ajustes da Nova")
@@ -473,6 +481,15 @@ class MainActivity : Activity() {
         addLog("Você", text)
         setState(OrbView.State.THINKING)
 
+        NovaLink.matchRemote(text)?.let { (type, cmd) ->
+            statusView.text = "Falando com o outro celular…"
+            Thread {
+                val r = try { NovaLink.send(prefs, type, cmd) } catch (e: Exception) { "Não consegui falar com o outro celular." }
+                runOnUiThread { if (!isDestroyed) say(r) }
+            }.start()
+            return
+        }
+
         val local = try {
             commands.handle(text)
         } catch (e: Exception) {
@@ -579,6 +596,117 @@ class MainActivity : Activity() {
                 startActivity(Intent(this, MiniAppActivity::class.java).putExtra("name", saved))
             }
             .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    // ------------------------------------------------------------------
+    // Vincular dois celulares (um controla o outro)
+    // ------------------------------------------------------------------
+
+    private fun showLinkDialog() {
+        val role = prefs.getString("link_role", "").orEmpty()
+        val code = prefs.getString("link_code", "").orEmpty()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(4))
+        }
+        fun label(t: String) = TextView(this).apply {
+            text = t
+            textSize = 15f
+            setPadding(0, dp(6), 0, dp(6))
+        }
+        lateinit var dialog: AlertDialog
+        fun reopen() {
+            dialog.dismiss()
+            showLinkDialog()
+        }
+        fun button(t: String, onClick: () -> Unit) = Button(this).apply {
+            text = t
+            setOnClickListener { onClick() }
+        }
+
+        when (role) {
+            "host" -> {
+                box.addView(label(
+                    "Este celular pode ser controlado por outro com a Nova.\n\nCódigo secreto:\n\n$code\n\n" +
+                        "No outro celular, abra Ajustes, Vincular celulares, Controlar outro celular, e digite esse código. " +
+                        "Quem tiver o código controla este aparelho, então não mostre a ninguém. " +
+                        "Ligações, mensagens, pagamentos e apagar coisas nunca são feitos de longe. " +
+                        "Uma notificação fica sempre visível, com o botão Desvincular. " +
+                        "Para abrir apps de longe, deixe ligada a bolha sobre outros apps."
+                ))
+                box.addView(button("Desvincular") {
+                    prefs.edit().remove("link_role").remove("link_code").apply()
+                    LinkService.stop(this)
+                    Toast.makeText(this, "Desvinculado.", Toast.LENGTH_SHORT).show()
+                    reopen()
+                })
+            }
+            "controller" -> {
+                box.addView(label("Este celular controla o outro. Código: $code"))
+                val cmd = EditText(this).apply { hint = "Comando, ex.: abrir o YouTube" }
+                val result = label("")
+                fun run(type: String, text: String) {
+                    result.text = "Enviando…"
+                    Thread {
+                        val r = try { NovaLink.send(prefs, type, text) } catch (e: Exception) { "Não consegui falar com o outro celular." }
+                        runOnUiThread { result.text = r }
+                    }.start()
+                }
+                box.addView(cmd)
+                box.addView(button("Enviar comando") { run("cmd", cmd.text.toString()) })
+                box.addView(button("Achar o outro celular (tocar alarme)") { run("ring", "") })
+                box.addView(button("Parar o alarme") { run("stopring", "") })
+                box.addView(button("Ver o texto da tela dele") { run("screen", "") })
+                box.addView(button("Testar conexão") { run("ping", "") })
+                box.addView(result)
+                box.addView(label("Por voz: diga, por exemplo, no outro celular, abrir o YouTube."))
+                box.addView(button("Desvincular") {
+                    prefs.edit().remove("link_role").remove("link_code").apply()
+                    Toast.makeText(this, "Desvinculado.", Toast.LENGTH_SHORT).show()
+                    reopen()
+                })
+            }
+            else -> {
+                box.addView(label(
+                    "Ligue dois celulares com a Nova para um controlar o outro. Funciona pela internet, sem chave. " +
+                        "Escolha o papel deste celular:"
+                ))
+                box.addView(button("Este celular será controlado") {
+                    if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 5)
+                    }
+                    prefs.edit().putString("link_role", "host").putString("link_code", NovaLink.newCode()).apply()
+                    LinkService.start(this)
+                    reopen()
+                })
+                box.addView(button("Controlar outro celular") {
+                    val input = EditText(this).apply { hint = "Código do outro celular" }
+                    AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("Digite o código")
+                        .setView(input)
+                        .setPositiveButton("Vincular") { _, _ ->
+                            val c = input.text.toString()
+                            if (!NovaLink.valid(c)) {
+                                Toast.makeText(this, "Código inválido. São 20 letras e números.", Toast.LENGTH_LONG).show()
+                            } else {
+                                val clean = NovaLink.clean(c).chunked(5).joinToString("-")
+                                prefs.edit().putString("link_role", "controller").putString("link_code", clean).apply()
+                                showLinkDialog()
+                            }
+                        }
+                        .setNegativeButton("Cancelar", null)
+                        .show()
+                })
+            }
+        }
+
+        dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Vincular celulares")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("Fechar", null)
             .show()
     }
 

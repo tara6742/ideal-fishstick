@@ -79,6 +79,16 @@ Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. E
 (ano, diretor, vilão, resumo, fase), além de séries, Joias do Infinito, lugares (Knowhere, Sakaar, Kamar-Taj...), sagas dos quadrinhos, organizações (TVA, Dez Anéis...), quiz ("quiz da Marvel") e curiosidades.
 Exemplos: "quem interpreta o Thor", "poderes da Feiticeira Escarlate", "quem dirigiu Guerra Infinita", "filmes da fase 3".
 
+**Vincular dois celulares (um controla o outro):** em Ajustes, toque em Vincular celulares. No celular que será controlado,
+escolha "Este celular será controlado": aparece um código secreto de 20 letras e números. No outro, escolha "Controlar outro celular"
+e digite o código. Depois, por voz ou pelo botão: "no outro celular, abrir o YouTube", "achar o outro celular" (toca um alarme),
+"ver a tela do outro celular" (lê o texto) ou "no outro celular, que horas são". Não precisa de chave de API.
+As mensagens passam pelo serviço público ntfy.sh, sempre criptografadas (AES-256) com uma chave tirada do código: sem o código
+ninguém lê nem manda comandos. Ligações, mensagens, pagamentos e apagar coisas nunca são feitos de longe. O celular controlado mostra
+sempre uma notificação, com o botão Desvincular. Limites: os dois precisam de internet, o celular controlado precisa estar com a
+Nova aberta ao menos uma vez depois de reiniciar, e abrir apps de longe funciona melhor com a bolha (sobrepor a outros apps) ligada.
+É de um sentido só: quem tem o código de controle manda; para os dois se controlarem, faça dois vínculos.
+
 **Conversa e aprendizado:** a Nova lembra do assunto por uns 10 minutos. Depois de "quem foi Santos Dumont", dá para dizer
 "fale mais", "onde ele nasceu?", "e o Einstein?" ou "o que eu perguntei antes?". Ela também compara ("diferença entre gato e cachorro")
 e responde "como funciona", "para que serve", "quem inventou", "por que". Tudo que ela busca na internet (Wikipédia, e DuckDuckGo se
