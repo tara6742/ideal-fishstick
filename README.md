@@ -79,6 +79,14 @@ Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. E
 (ano, diretor, vilão, resumo, fase), além de séries, Joias do Infinito, lugares (Knowhere, Sakaar, Kamar-Taj...), sagas dos quadrinhos, organizações (TVA, Dez Anéis...), quiz ("quiz da Marvel") e curiosidades.
 Exemplos: "quem interpreta o Thor", "poderes da Feiticeira Escarlate", "quem dirigiu Guerra Infinita", "filmes da fase 3".
 
+**Pesquisa e estudo (um "mini ChatGPT" sem chave):** quando a Nova não sabe uma pergunta, ela pesquisa de verdade: busca vários
+artigos da Wikipédia (e o DuckDuckGo se precisar), lê o texto, escolhe as frases que respondem à pergunta e guarda tudo numa base de
+conhecimento no próprio celular (até ~3 MB). Na próxima vez ela responde pelo que guardou, até sem internet. Diga "aprenda sobre
+buracos negros" ou "estude os assuntos: dinossauros, Roma, vulcões" para ela estudar de propósito, "o que você aprendeu na internet"
+para ver quantos trechos tem guardados, e "esqueça o que você aprendeu da internet" para apagar.
+Importante: isso não é uma rede neural como o ChatGPT. Ela acha e junta frases de fontes reais, não inventa texto novo.
+Para conversa livre de verdade, use a chave da Claude.
+
 **Vincular dois celulares (um controla o outro):** em Ajustes, toque em Vincular celulares. No celular que será controlado,
 escolha "Este celular será controlado": aparece um código secreto de 20 letras e números. No outro, escolha "Controlar outro celular"
 e digite o código. Depois, por voz ou pelo botão: "no outro celular, abrir o YouTube", "achar o outro celular" (toca um alarme),

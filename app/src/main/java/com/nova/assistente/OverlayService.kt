@@ -99,6 +99,7 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         prefs = getSharedPreferences("nova", MODE_PRIVATE)
+        NovaKb.init(this)
         core = AssistantCore(prefs)
         commands = CommandProcessor(this)
         commands.onAsync = { msg -> main.post { if (alive) say(msg) } }

@@ -67,6 +67,7 @@ class LinkService : Service() {
     override fun onCreate() {
         super.onCreate()
         prefs = getSharedPreferences("nova", Context.MODE_PRIVATE)
+        NovaKb.init(this)
         core = AssistantCore(prefs)
         commands = CommandProcessor(this)
         commands.onAsync = { msg -> reply(currentId, msg) }

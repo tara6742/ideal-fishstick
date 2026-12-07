@@ -86,6 +86,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NovaKb.init(this)
         prefs = getSharedPreferences("nova", MODE_PRIVATE)
         brain = NovaBrain(prefs) { assistantName() }
         continuous = prefs.getBoolean("continuous", false)

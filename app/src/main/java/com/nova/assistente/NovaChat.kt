@@ -19,6 +19,7 @@ class NovaChat(
     private val learn = NovaLearn(prefs)
 
     private val LEARN = Regex("^(?:aprenda|aprende|estude|estuda)\\s+(?:sobre|a respeito de|tudo sobre)\\s+(.+)$", RegexOption.IGNORE_CASE)
+    private val STUDY_MANY = Regex("^(?:estude|estuda|aprenda|aprende)\\s+(?:os |esses |estes )?(?:assuntos|temas|topicos|tópicos)[:\\s]+(.+)$", RegexOption.IGNORE_CASE)
 
     fun ask(raw: String): String {
         val n = NovaBrain.norm(raw)
@@ -42,24 +43,40 @@ class NovaChat(
     }
 
     private fun command(raw: String, n: String): String? {
+        STUDY_MANY.find(raw.trim().trimEnd('?', '.', '!'))?.let { m ->
+            if (!prefs.getBoolean("web_free", true)) return "A internet está desligada nos Ajustes."
+            val list = m.groupValues[1].split(Regex(",|;| e ")).map { it.trim() }.filter { it.length >= 2 }.take(8)
+            if (list.isEmpty()) return null
+            val done = ArrayList<String>()
+            var trechos = 0
+            for (item in list) {
+                val r = NovaResearch.study(item)
+                if (r != null) { done.add(r.first); trechos += r.second }
+            }
+            return if (done.isEmpty()) "Não consegui estudar esses assuntos agora. Pode ser falta de internet."
+            else "Estudei " + done.joinToString(", ") + ". Guardei $trechos trechos novos no celular."
+        }
         LEARN.find(raw.trim().trimEnd('?', '.', '!'))?.let { m ->
             val subject = m.groupValues[1].trim()
             if (subject.length < 2) return null
             if (!prefs.getBoolean("web_free", true)) return "A internet está desligada nos Ajustes."
+            val studied = NovaResearch.study(subject)
             val f = web.learn(subject)
                 ?: return "Não consegui aprender sobre $subject agora. Pode ser falta de internet ou não achei nada."
             learn.save(NovaContext.guess(subject).ifBlank { subject }, f.title, f.text)
             NovaContext.remember(subject, f.title)
             val resumo = f.text.take(260).let { t -> t.substring(0, (t.lastIndexOf('.') + 1).takeIf { it > 60 } ?: t.length) }
-            return "Aprendi sobre ${f.title}. Guardei no celular e agora respondo até sem internet. Resumo: $resumo"
+            val extra = if (studied != null) " Li o artigo e guardei ${studied.second} trechos novos." else ""
+            return "Aprendi sobre ${f.title}.$extra Agora respondo até sem internet. Resumo: $resumo"
         }
         if (Regex("\\bo que (voce )?(ja )?aprendeu\\b.*\\b(internet|sozinha)\\b|\\bo que voce sabe da internet\\b").containsMatchIn(n)) {
-            val t = learn.titles()
+            val t = (learn.titles() + NovaKb.topics()).distinct()
             return if (t.isEmpty()) "Ainda não aprendi nada novo da internet. Diga: aprenda sobre, e o assunto."
-            else "Aprendi com a internet: " + t.takeLast(15).joinToString(", ") + "."
+            else "Tenho " + NovaKb.size() + " trechos guardados. Assuntos: " + t.takeLast(15).joinToString(", ") + "."
         }
         if (Regex("\\besqueca\\b.*\\baprendeu\\b.*\\binternet\\b|\\blimpe (a )?(sua )?memoria da internet\\b").containsMatchIn(n)) {
             learn.clear()
+            NovaKb.clear()
             return "Pronto, apaguei o que aprendi da internet."
         }
         return null
@@ -83,6 +100,17 @@ class NovaChat(
             }
         }
 
+        // 1c) base de conhecimento do celular (tudo que já estudou)
+        val question = NovaContext.looksLikeQuestion(q) || q.trim().endsWith("?")
+        if (question) {
+            val hits = NovaKb.search(q, 2)
+            val h = hits.firstOrNull()
+            if (h != null && h.coverage >= 0.6) {
+                NovaContext.remember(q, h.title)
+                return "Do que estudei, em ${h.title}: " + h.text.take(480)
+            }
+        }
+
         // 2) internet pública, sem chave
         if (prefs.getBoolean("web_free", true)) {
             val w = web.answer(q, prefs.getString("user_city", "").orEmpty())
@@ -98,6 +126,15 @@ class NovaChat(
                         "Só o assunto da busca é enviado. Dá para desligar nos Ajustes. $w"
                 }
                 return w
+            }
+        }
+
+        // 2b) pesquisa livre: vários artigos, escolhe as frases que respondem e guarda
+        if (question && prefs.getBoolean("web_free", true) && !Regex("\\b(voce|você|vc|eu|meu|minha|me)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q)) {
+            val r = try { NovaResearch.answer(q) } catch (e: Exception) { null }
+            if (r != null) {
+                NovaContext.remember(q, r.title)
+                return r.text
             }
         }
 
