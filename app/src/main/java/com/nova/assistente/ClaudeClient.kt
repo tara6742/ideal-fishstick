@@ -93,6 +93,18 @@ class ClaudeClient(
         return r.text
     }
 
+    /** Manda uma captura de tela (JPEG em base64) e pergunta o que é. */
+    fun describeImage(jpegBase64: String, question: String): String {
+        val image = JSONObject().put("type", "image").put(
+            "source",
+            JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", jpegBase64)
+        )
+        val content = JSONArray().put(image).put(JSONObject().put("type", "text").put("text", question))
+        val messages = JSONArray().put(JSONObject().put("role", "user").put("content", content))
+        val searching = webSearch()
+        return post(system(), messages, if (searching) 700 else 500, 90000, searchTools()).text
+    }
+
     /** Pede código para a Claude. Devolve a resposta inteira (com o bloco de código). */
     fun code(request: String): String {
         val messages = JSONArray().put(JSONObject().put("role", "user").put("content", request))

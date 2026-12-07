@@ -1,7 +1,10 @@
 package com.nova.assistente
 
 import android.accessibilityservice.AccessibilityService
+import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
+import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.text.Normalizer
@@ -123,5 +126,47 @@ class NovaAccessibilityService : AccessibilityService() {
             }
         }
         return parts.joinToString(". ").take(600)
+    }
+
+    /** Textos visíveis na tela, um por item (ignora campos de senha). */
+    fun screenParts(): List<String> {
+        val root = rootInActiveWindow ?: return emptyList()
+        val parts = LinkedHashSet<String>()
+        walk(root) { node ->
+            if (node.isVisibleToUser && !node.isPassword) {
+                val s = (node.text ?: node.contentDescription)?.toString()?.trim().orEmpty()
+                if (s.isNotEmpty()) parts.add(s)
+            }
+        }
+        return parts.take(40)
+    }
+
+    /** Tira uma captura da tela (Android 11 ou mais novo). Devolve null se não conseguir. */
+    fun screenshot(callback: (Bitmap?) -> Unit) {
+        if (Build.VERSION.SDK_INT < 30) {
+            callback(null)
+            return
+        }
+        try {
+            takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+                override fun onSuccess(screenshot: ScreenshotResult) {
+                    val bmp = try {
+                        val hw = screenshot.hardwareBuffer
+                        val b = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)
+                        hw.close()
+                        b
+                    } catch (e: Exception) {
+                        null
+                    }
+                    callback(bmp)
+                }
+
+                override fun onFailure(errorCode: Int) {
+                    callback(null)
+                }
+            })
+        } catch (e: Exception) {
+            callback(null)
+        }
     }
 }

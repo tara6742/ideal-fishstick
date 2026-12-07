@@ -2,6 +2,7 @@ package com.nova.assistente
 
 import android.Manifest
 import android.app.Notification
+import android.app.SearchManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,6 +13,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.Color
+import android.net.Uri
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
@@ -41,6 +43,11 @@ class OverlayService : Service() {
         const val ACTION_STOP = "com.nova.assistente.STOP_BUBBLE"
         private const val CHANNEL = "nova_bubble"
         private const val NOTIF_ID = 77
+
+        private val SCREEN_Q = Regex(
+            "\\b(o que e (isso|isto|aquilo)|que e isso|que (coisa|objeto|animal|planta|fruta|comida|lugar|bicho|flor) e (essa|esse|isso|isto|aquele|aquela)|" +
+                "o que (tem|aparece|ha) aqui|me explic\\w+ isso|explique isso|identifique isso|pesquis\\w+ isso|o que significa isso|o que e essa (coisa|imagem|foto)|o que e esse (objeto|bicho))\\b"
+        )
 
         @Volatile
         var running = false
@@ -313,6 +320,11 @@ class OverlayService : Service() {
             return
         }
 
+        if (SCREEN_Q.containsMatchIn(n)) {
+            askScreen()
+            return
+        }
+
         val local = try {
             commands.handle(text)
         } catch (e: Exception) {
@@ -331,6 +343,44 @@ class OverlayService : Service() {
             }
             main.post { if (alive) say(reply) }
         }.start()
+    }
+
+    /** "O que é isso na tela?": olha a tela, descobre e, se precisar, pesquisa na internet. */
+    private fun askScreen() {
+        show("Olhando a tela…")
+        orb.state = OrbView.State.THINKING
+        Thread {
+            val res = try {
+                core.askScreen { visible ->
+                    main.post { root?.visibility = if (visible) View.VISIBLE else View.INVISIBLE }
+                }
+            } catch (e: Exception) {
+                ScreenResult("Não consegui olhar a tela agora.", null)
+            }
+            main.post {
+                if (alive) {
+                    say(res.text)
+                    res.query?.let { openSearch(it) }
+                }
+            }
+        }.start()
+    }
+
+    private fun openSearch(q: String) {
+        try {
+            startActivity(
+                Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: Exception) {
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(q)))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (e2: Exception) {
+                // sem navegador: só a fala
+            }
+        }
     }
 
     private fun say(text: String) {

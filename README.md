@@ -111,6 +111,20 @@ Em **Ajustes > Ligar bolha sobre outros apps**, a Nova vira uma bolha flutuante 
 Se o celular pedir, deixe a Nova fora da economia de bateria para a bolha não ser fechada pelo sistema.
 A bolha só ouve quando você toca nela.
 
+### "O que é isso?" na tela
+
+Com a bolha ligada e o controle do celular (acessibilidade) ativo, toque na bolha, em qualquer app, e pergunte:
+"o que é isso", "o que é isso na tela", "pesquise isso", "me explica isso".
+
+- A Nova tira uma captura da tela (a bolha some por um instante para não sair na imagem).
+- **Sem chave:** o próprio celular reconhece objetos na imagem (bicho, comida, planta, lugar...), a Nova pesquisa o
+  resultado na Wikipédia e, se não achar, abre a pesquisa na internet. Se a tela só tem texto, ela usa o texto.
+  Ela não identifica pessoas.
+- **Com chave da Claude:** a captura é enviada à Claude, que descreve e explica o que vê, pesquisando na web se precisar.
+- **Privacidade:** a captura fica só no celular, a não ser que você tenha a chave da Claude, e aí ela é enviada à Anthropic.
+  Sem chave, só o nome do objeto ou o texto pesquisado sai do celular. Apps que bloqueiam capturas (bancos, por exemplo) não aparecem.
+- Depois de atualizar o app, desligue e ligue de novo a acessibilidade da Nova, para liberar a captura de tela.
+
 ## Nome e personalidade
 
 Em **Ajustes** você troca o **nome** da assistente e escreve uma **personalidade**

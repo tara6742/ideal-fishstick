@@ -52,6 +52,9 @@ object NovaMore {
 
     val ALL: List<Intent> = listOf(
 
+        r("\\b(o que e (isso|isto|aquilo)|que e isso)\\b",
+            "Para eu olhar a tela, ligue a bolha em Ajustes e toque nela quando estiver no outro app. Depois diga: o que é isso na tela."),
+
         // ---------------- Mais conversa ----------------
         r("\\b(que dia da semana|que horas) (voce )?(nasceu|foi criada)\\b", "Fui criada para você, então meu aniversário é o dia em que me instalou."),
         r("\\b(voce gosta de|voce curte) (musica|futebol|filme|series|dancar|cantar)\\b",
