@@ -7,12 +7,17 @@ import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /** Resultado de "o que é isso na tela": o que falar e, se for o caso, o que pesquisar no navegador. */
 class ScreenResult(val text: String, val query: String?)
+
+/** Resultado de um olhar do modo observar. */
+class WatchResult(val subject: String, val text: String)
 
 /**
  * Cérebro de respostas usado pela bolha flutuante (mesma ordem do app principal):
@@ -125,6 +130,53 @@ class AssistantCore(private val prefs: SharedPreferences) {
         } else null
         if (w != null && BAD.none { w.startsWith(it) }) return ScreenResult("$intro $w", null)
         return ScreenResult("$intro Não achei na Wikipédia, então abri a pesquisa na internet.", subject)
+    }
+
+    /** "O que está escrito na tela?": lê o texto da tela (reconhecimento de texto do próprio celular). */
+    fun readScreenText(setBubble: (Boolean) -> Unit): String {
+        val svc = NovaAccessibilityService.instance
+            ?: return "Para ler a tela, ative o controle do celular da Nova, em Ajustes, Acessibilidade."
+        val parts = svc.screenParts()
+        setBubble(false)
+        try { Thread.sleep(300) } catch (e: InterruptedException) { }
+        val bmp = grab(svc)
+        setBubble(true)
+        val ocr = if (bmp != null) ocr(bmp) else ""
+        val nodes = parts.joinToString(". ")
+        val text = (if (ocr.length > nodes.length) ocr else nodes).replace(Regex("\\s+"), " ").trim()
+        if (text.isEmpty()) return "Não achei texto na tela."
+        return "Na tela está escrito: " + text.take(450)
+    }
+
+    /** Um olhar rápido para o modo observar. Devolve o assunto principal ou null. Não esconde a bolha. */
+    fun watchTick(explain: Boolean): WatchResult? {
+        val svc = NovaAccessibilityService.instance ?: return null
+        val bmp = grab(svc) ?: return null
+        val usable = labels(bmp).filter { it.lowercase() !in STOP && it.lowercase() !in PERSON }
+        if (usable.isEmpty()) return null
+        val subject = EN_PT[usable[0].lowercase()] ?: usable[0]
+        var text = "Agora vejo: $subject."
+        if (explain && prefs.getBoolean("web_free", true)) {
+            val w = web.answer("o que é $subject", prefs.getString("user_city", "").orEmpty())
+            if (w != null && BAD.none { w.startsWith(it) }) text += " " + shorten(w)
+        }
+        return WatchResult(subject, text)
+    }
+
+    private fun shorten(s: String): String {
+        if (s.length <= 220) return s
+        val cut = s.take(220)
+        val i = cut.lastIndexOf(". ")
+        return if (i > 60) cut.take(i + 1) else cut
+    }
+
+    private fun ocr(bmp: Bitmap): String = try {
+        val rec = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        val res = Tasks.await(rec.process(InputImage.fromBitmap(bmp, 0)), 10, TimeUnit.SECONDS)
+        rec.close()
+        res.text
+    } catch (e: Throwable) {
+        ""
     }
 
     private fun grab(svc: NovaAccessibilityService): Bitmap? {

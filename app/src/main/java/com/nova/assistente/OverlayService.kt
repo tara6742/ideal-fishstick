@@ -49,6 +49,19 @@ class OverlayService : Service() {
                 "o que (tem|aparece|ha) aqui|me explic\\w+ isso|explique isso|identifique isso|pesquis\\w+ isso|o que significa isso|o que e essa (coisa|imagem|foto)|o que e esse (objeto|bicho))\\b"
         )
 
+        private val WATCH_OFF = Regex(
+            "\\b(para|pare|parar|chega|encerr\\w+|desativ\\w+)\\b.*\\b(observ\\w+|acompanh\\w+|monitor\\w+)\\b"
+        )
+        private val WATCH_ON = Regex(
+            "\\b(observ\\w+|acompanh\\w+|monitor\\w+)\\b.*\\b(tela)\\b|\\btela em tempo real\\b"
+        )
+        private val READ_Q = Regex(
+            "\\b(le|leia|ler)\\b.*\\b(tela|aqui)\\b|\\bo que (esta|ta) escrito\\b|\\btexto da tela\\b"
+        )
+
+        private const val WATCH_EVERY_MS = 6000L
+        private const val WATCH_MAX_MS = 5 * 60 * 1000L
+
         @Volatile
         var running = false
 
@@ -320,6 +333,18 @@ class OverlayService : Service() {
             return
         }
 
+        if (WATCH_OFF.containsMatchIn(n)) {
+            if (watching) stopWatch("Parei de observar a tela.") else say("Eu não estava observando.")
+            return
+        }
+        if (WATCH_ON.containsMatchIn(n)) {
+            startWatch(n.contains("explic"))
+            return
+        }
+        if (READ_Q.containsMatchIn(n)) {
+            readScreen()
+            return
+        }
         if (SCREEN_Q.containsMatchIn(n)) {
             askScreen()
             return
@@ -366,6 +391,89 @@ class OverlayService : Service() {
         }.start()
     }
 
+    /** "Leia a tela": lê em voz alta o texto que aparece. */
+    private fun readScreen() {
+        show("Lendo a tela…")
+        orb.state = OrbView.State.THINKING
+        Thread {
+            val text = try {
+                core.readScreenText { visible ->
+                    main.post { root?.visibility = if (visible) View.VISIBLE else View.INVISIBLE }
+                }
+            } catch (e: Exception) {
+                "Não consegui ler a tela agora."
+            }
+            main.post { if (alive) say(text) }
+        }.start()
+    }
+
+    // ------------------------------------------------------------------
+    // Modo observar: olha a tela de tempos em tempos e avisa quando o assunto muda
+    // ------------------------------------------------------------------
+
+    private var watching = false
+    private var watchExplain = false
+    private var watchEnd = 0L
+    private var lastSubject = ""
+    private var pendingSubject = ""
+    private var tickRunning = false
+    private var talking = false
+
+    private fun startWatch(explain: Boolean) {
+        if (NovaAccessibilityService.instance == null) {
+            say("Para observar a tela, ative o controle do celular da Nova, em Ajustes, Acessibilidade.")
+            return
+        }
+        watching = true
+        watchExplain = explain
+        lastSubject = ""
+        pendingSubject = ""
+        watchEnd = System.currentTimeMillis() + WATCH_MAX_MS
+        say("Certo, vou observar a tela por até cinco minutos e avisar quando mudar. Diga parar de observar quando quiser.")
+        main.postDelayed({ watchTick() }, 8000)
+    }
+
+    private fun stopWatch(msg: String) {
+        watching = false
+        main.removeCallbacks(watchRunner)
+        say(msg)
+    }
+
+    private val watchRunner = Runnable { watchTick() }
+
+    private fun watchTick() {
+        if (!alive || !watching) return
+        if (System.currentTimeMillis() > watchEnd) {
+            stopWatch("Parei de observar a tela para poupar bateria. Peça de novo se quiser.")
+            return
+        }
+        if (listening || talking || tickRunning) {
+            main.postDelayed(watchRunner, 2000)
+            return
+        }
+        tickRunning = true
+        Thread {
+            val r = try { core.watchTick(watchExplain) } catch (e: Throwable) { null }
+            main.post {
+                tickRunning = false
+                if (alive && watching) {
+                    if (r == null) {
+                        // nada reconhecido agora: segue observando
+                    } else if (r.subject == lastSubject) {
+                        pendingSubject = ""
+                    } else if (r.subject == pendingSubject) {
+                        lastSubject = r.subject
+                        pendingSubject = ""
+                        say(r.text)
+                    } else {
+                        pendingSubject = r.subject
+                    }
+                    main.postDelayed(watchRunner, WATCH_EVERY_MS)
+                }
+            }
+        }.start()
+    }
+
     private fun openSearch(q: String) {
         try {
             startActivity(
@@ -386,8 +494,10 @@ class OverlayService : Service() {
     private fun say(text: String) {
         show(text)
         orb.state = OrbView.State.SPEAKING
+        talking = true
         speaker.speak(text) {
             main.post {
+                talking = false
                 if (alive) {
                     orb.state = OrbView.State.IDLE
                     hideLater()
@@ -409,6 +519,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         alive = false
+        watching = false
         running = false
         main.removeCallbacksAndMessages(null)
         try { recognizer?.destroy() } catch (e: Exception) { }

@@ -75,8 +75,8 @@ Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. E
 - capitais do Brasil e do mundo, tradução de palavras comuns para inglês e espanhol;
 - receitas simples, ciência, história, geografia, tecnologia e dicas do dia a dia.
 
-**Marvel:** a Nova sabe cerca de 70 personagens (ator, poderes, identidade, estreia nos quadrinhos, grupo) e os 37 filmes do MCU
-(ano, diretor, vilão, resumo, fase), além de séries, Joias do Infinito, lugares, quiz ("quiz da Marvel") e curiosidades.
+**Marvel:** a Nova sabe cerca de 130 personagens (Eternos, Wakanda, Asgard, Guardiões, X-Men, vilões e mais) (ator, poderes, identidade, estreia nos quadrinhos, grupo) e os 37 filmes do MCU
+(ano, diretor, vilão, resumo, fase), além de séries, Joias do Infinito, lugares (Knowhere, Sakaar, Kamar-Taj...), sagas dos quadrinhos, organizações (TVA, Dez Anéis...), quiz ("quiz da Marvel") e curiosidades.
 Exemplos: "quem interpreta o Thor", "poderes da Feiticeira Escarlate", "quem dirigiu Guerra Infinita", "filmes da fase 3".
 
 **Internet sem chave:** quando o cérebro não sabe, a Nova consulta fontes públicas gratuitas:
@@ -94,7 +94,12 @@ Ela também tem quiz ("me faça uma pergunta"), símbolos químicos, números ro
 - "Aprenda que meu cachorro é o Rex." (depois: "quem é meu cachorro?")
 - "Meu nome é Ana" (ela lembra), "o que você aprendeu?", "esqueça tudo que eu ensinei".
 
-Quando não sabe, ela diz que não sabe. Para conversa livre de verdade, pesquisa e programação, use a chave da Claude.
+Quando não sabe, ela diz que não sabe. Para conversa livre de verdade e pesquisa na web, use a chave da Claude.
+
+**Programar sem chave:** peça "criar um app de cronômetro" (ou calculadora, jogo da velha, timer, lista de tarefas,
+lista de compras, contador, sorteador, jogo da memória, pedra papel e tesoura, adivinhe o número, IMC, gerador de senha,
+jogo da cobrinha, bloco de notas, desenho, conversor, relógio, lanterna ou tabuada). A Nova monta o app pronto no celular,
+mostra o código e dá para transformar em mini app. Ideias diferentes dessas precisam da chave da Claude.
 Ainda existe, desligada, a opção em Ajustes de perguntar a uma **IA gratuita de terceiros** quando ela não souber
 (limite de uma pergunta a cada ~30 s; suas perguntas vão para esse serviço).
 
@@ -110,6 +115,12 @@ Em **Ajustes > Ligar bolha sobre outros apps**, a Nova vira uma bolha flutuante 
 
 Se o celular pedir, deixe a Nova fora da economia de bateria para a bolha não ser fechada pelo sistema.
 A bolha só ouve quando você toca nela.
+
+### Ler e observar a tela
+
+- **"Leia a tela"** ou **"o que está escrito na tela"**: a Nova lê em voz alta o texto que aparece (reconhecimento de texto do celular).
+- **"Observe a tela"** (ou "observe a tela e explique"): por até 5 minutos ela olha a tela a cada ~6 segundos e avisa quando o assunto
+  principal muda ("Agora vejo: cachorro"). Diga **"parar de observar"** para encerrar. Não é tempo real de verdade: é uma olhada a cada poucos segundos, para poupar bateria. Só reconhece objetos e cenas, não pessoas.
 
 ### "O que é isso?" na tela
 

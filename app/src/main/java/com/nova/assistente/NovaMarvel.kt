@@ -82,6 +82,67 @@ Phil Coulson|phil coulson;agente coulson|Phil Coulson|Clark Gregg|Agente da S.H.
 Agatha Harkness|agatha harkness|Agatha Harkness|Kathryn Hahn|Bruxaria e feitiços.|Agatha é uma bruxa centenária que protagoniza Agatha desde Sempre.|Fantastic Four número 94, de 1970|Bruxas
 Sentinela|sentinela marvel|Robert Reynolds, o Bob|Lewis Pullman, em Thunderbolts*|Poder quase sem limite e instabilidade mental.|Bob Reynolds é o Sentinela e se torna o centro de Thunderbolts*.|Sentry número 1, de 2000|Thunderbolts
 John Walker|john walker|John Walker|Wyatt Russell|Força de super-soldado.|John Walker foi o Capitão América do governo e depois o Agente Americano.|Captain America número 323, de 1986|Thunderbolts
+Mercúrio|mercurio marvel;quicksilver;pietro maximoff|Pietro Maximoff|Aaron Taylor-Johnson, em Vingadores: Era de Ultron. Evan Peters, em WandaVision|Supervelocidade.|Pietro é o irmão gêmeo de Wanda. No cinema, morreu em Era de Ultron ao proteger o Gavião Arqueiro. Em WandaVision aparece um falso Pietro, controlado por Agatha.|X-Men número 4, de 1964|Vingadores
+Luke Cage|luke cage;power man|Carl Lucas|Mike Colter|Super força e pele inquebrável.|Luke Cage é um ex-presidiário do Harlem que ganhou pele impenetrável num experimento. Estrela a série Luke Cage, da Netflix, e integra os Defensores.|Hero for Hire número 1, de 1972|Defensores
+Jessica Jones|jessica jones;jewel marvel|Jessica Campbell Jones|Krysten Ritter|Super força, salto e ótimo faro de detetive.|Jessica é uma detetive particular de Nova York, com poderes e traumas causados pelo vilão Kilgrave. Estrela a série Jessica Jones, da Netflix, e integra os Defensores.|Alias número 1, de 2001|Defensores
+Punho de Ferro|punho de ferro;iron fist;danny rand|Daniel Rand|Finn Jones|Artes marciais e o Punho de Ferro, que concentra energia na mão.|Danny Rand é herdeiro de uma empresa e guerreiro de K'un-Lun. Aparece em Punho de Ferro e em Os Defensores, da Netflix.|Marvel Premiere número 15, de 1974|Defensores
+Elektra|elektra;elektra natchios|Elektra Natchios|Jennifer Garner, no filme de 2005. Élodie Yung, nas séries da Netflix|Artes marciais e agilidade de assassina.|Elektra é uma assassina treinada e ex-namorada de Matt Murdock, o Demolidor.|Daredevil número 168, de 1981|Demolidor
+Okoye|okoye|Okoye|Danai Gurira|Combate com lança e liderança.|Okoye é a general das Dora Milaje, a guarda de elite de Wakanda, e é fiel ao trono.|Black Panther número 1, de 1998|Wakanda
+Nakia|nakia|Nakia|Lupita Nyong'o|Espionagem e combate.|Nakia é uma espiã wakandana e interesse romântico de T'Challa no filme Pantera Negra.|os quadrinhos do Pantera Negra|Wakanda
+M'Baku|mbaku;m baku;homem macaco marvel|M'Baku|Winston Duke|Força física enorme.|M'Baku é o líder da tribo Jabari, de Wakanda, que vive nas montanhas e a princípio desafia T'Challa, mas depois vira aliado.|Avengers número 62, de 1969|Wakanda
+Ramonda|ramonda|Ramonda|Angela Bassett|Liderança e sabedoria.|Ramonda é a rainha de Wakanda, mãe de T'Challa e Shuri.|os quadrinhos do Pantera Negra|Wakanda
+Peggy Carter|peggy carter;agente carter|Margaret Carter|Hayley Atwell|Combate corpo a corpo e estratégia.|Peggy Carter é uma agente britânica que ajudou Steve Rogers na Segunda Guerra, cofundou a S.H.I.E.L.D. e tem a série Agente Carter. Steve volta ao passado no final de Ultimato para viver com ela.|os quadrinhos do Capitão América|S.H.I.E.L.D.
+Hank Pym|hank pym;pym|Henry Pym|Michael Douglas|Gênio da ciência e criador das partículas Pym.|Hank Pym foi o primeiro Homem-Formiga, criou o traje e as partículas Pym, e é pai da Hope.|Tales to Astonish número 27, de 1962|Vingadores
+Janet van Dyne|janet van dyne;vespa original|Janet van Dyne|Michelle Pfeiffer|Encolher, voar e disparar raios.|Janet foi a primeira Vespa e ficou presa durante décadas no Reino Quântico, até ser resgatada.|Tales to Astonish número 44, de 1963|Vingadores
+Odin|odin;pai de todos|Odin Borson|Anthony Hopkins|Poder imenso e a Força de Odin.|Odin é o Pai de Todos, rei de Asgard, pai de Thor e Hela e pai adotivo de Loki.|Journey into Mystery número 85, de 1962|Asgard
+Heimdall|heimdall|Heimdall|Idris Elba|Visão de todos os reinos e guardião da Bifrost.|Heimdall é o guardião da Bifrost, a ponte arco-íris de Asgard. Morreu em Guerra Infinita, defendendo os asgardianos.|Journey into Mystery número 85, de 1962|Asgard
+Valquíria|valquiria;valkyrie marvel;brunnhilde|Brunnhilde|Tessa Thompson|Força, voo e combate de guerreira asgardiana.|Valquíria é a última das valquírias, guerreiras de Asgard. Ajuda Thor em Ragnarok e vira a rainha de Nova Asgard.|Avengers número 83, de 1970|Asgard
+Korg|korg|Korg|Taika Waititi|Força de kronano e muito bom humor.|Korg é um gladiador kronano que Thor e Hulk conhecem em Sakaar. É gentil e vira amigo e aliado de Thor.|Planeta Hulk|Asgard
+Colecionador|colecionador marvel;taneleer tivan;o colecionador da marvel|Taneleer Tivan|Benicio del Toro|Longevidade e riqueza.|O Colecionador é um dos anciões do universo e coleciona criaturas e artefatos raros.|Avengers número 28, de 1966|Anciões do Universo
+Grão-Mestre|grao mestre;grandmaster;grande mestre marvel|Grão-Mestre|Jeff Goldblum|Imortalidade e jogos de poder.|O Grão-Mestre governa o planeta Sakaar e organiza combates de gladiadores. É irmão do Colecionador.|Contest of Champions número 1, de 1982|Anciões do Universo
+Ancião|anciao marvel;anciao do doutor estranho;the ancient one;mestre anciao|Ancião, o Mestre das Artes Místicas|Tilda Swinton|Magia, manipulação do tempo e dimensões.|A Ancião é a Mestra das Artes Místicas que ensina Stephen Strange em Kamar-Taj. Morre enfrentando Dormammu, deixando o legado para Strange.|Strange Tales número 110, de 1963|Mestres das Artes Místicas
+Barão Mordo|mordo;baron mordo;barao mordo|Karl Mordo|Chiwetel Ejiofor|Magia e combate místico.|Mordo é um mago que treina com Strange e depois se volta contra feiticeiros que quebram as leis da natureza.|Strange Tales número 111, de 1963|Mestres das Artes Místicas
+Ronan|ronan;ronan o acusador|Ronan|Lee Pace|Força de kree e o martelo cósmico.|Ronan é um fanático kree que tenta usar a Joia do Poder em Guardiões da Galáxia.|Fantastic Four número 65, de 1967|Kree
+Yondu|yondu;yondu udonta|Yondu Udonta|Michael Rooker|Flecha controlada por assobio e combate.|Yondu é o líder dos Ravagers que criou Peter Quill. Se sacrifica para salvar Peter, em Guardiões da Galáxia Vol. 2.|Marvel Super-Heroes número 18, de 1968|Ravagers
+Alto Evolucionário|alto evolucionario;high evolutionary|Herbert Wyndham|Chukwudi Iwuji|Genética e tecnologia avançada.|O Alto Evolucionário é um cientista obcecado em criar a espécie perfeita. É o vilão de Guardiões da Galáxia Vol. 3.|Thor número 134, de 1966|Vilões
+Adam Warlock|adam warlock|Adam Warlock|Will Poulter|Força, voo e energia cósmica.|Adam Warlock é um ser artificial criado pelos Soberanos para destruir os Guardiões. Aparece em Guardiões da Galáxia Vol. 3.|Fantastic Four número 66, de 1967|Guardiões da Galáxia
+Surfista Prateado|surfista prateado;silver surfer|Norrin Radd|Doug Jones, com a voz de Laurence Fishburne, no filme de 2007. No MCU, Julia Garner interpreta a Surfista Prateada, Shalla-Bal|Poder cósmico e viagens pelo espaço numa prancha.|O Surfista Prateado é o arauto de Galactus. Aparece em Quarteto Fantástico: Primeiros Passos.|Fantastic Four número 48, de 1966|Quarteto Fantástico
+Hércules|hercules marvel;hercules thor|Hércules|Brett Goldstein|Força quase ilimitada.|Hércules é um deus grego forte e festeiro. Aparece numa cena pós-créditos de Thor: Amor e Trovão.|Journey into Mystery Annual número 1, de 1965|Olimpo
+Guardião Vermelho|guardiao vermelho;red guardian;alexei shostakov|Alexei Shostakov|David Harbour|Força de super-soldado soviético.|O Guardião Vermelho é o pai de Yelena e Natasha na família falsa de Viúva Negra e depois entra para os Thunderbolts.|Avengers número 43, de 1967|Thunderbolts
+Barão Zemo|zemo;helmut zemo;barao zemo|Helmut Zemo|Daniel Brühl|Gênio estratégico, sem superpoderes.|Zemo é um ex-soldado de Sokovia que causa a Guerra Civil dos Vingadores. Reaparece em Falcão e o Soldado Invernal.|Captain America número 168, de 1973|Vilões
+Thaddeus Ross|thaddeus ross;general ross;hulk vermelho;secretario ross|Thaddeus Ross|William Hurt. Depois, Harrison Ford|Como Hulk Vermelho, enorme força.|Ross é um general que persegue o Hulk. Vira presidente dos Estados Unidos e depois o Hulk Vermelho, em Capitão América: Admirável Mundo Novo.|The Incredible Hulk número 1, de 1962|Governo
+Líder|lider marvel;samuel sterns;o lider|Samuel Sterns|Tim Blake Nelson|Inteligência gigantesca.|Sterns é um cientista que vira o Líder, depois de ser exposto a sangue do Hulk. Reaparece em Admirável Mundo Novo.|Tales to Astonish número 62, de 1964|Vilões
+Abominável|abominavel;emil blonsky|Emil Blonsky|Tim Roth|Força quase igual à do Hulk.|Blonsky é um soldado que vira o Abominável, no filme O Incrível Hulk, e reaparece em Mulher-Hulk.|Tales to Astonish número 90, de 1967|Vilões
+Obadiah Stane|obadiah stane;monge de ferro|Obadiah Stane|Jeff Bridges|Armadura gigante.|Stane é sócio de Howard Stark que trai Tony e vira o Monge de Ferro, no primeiro Homem de Ferro.|Iron Man número 163, de 1982|Vilões
+Mandarim|mandarim;trevor slattery;wenwu|Wenwu, o verdadeiro Mandarim. Trevor Slattery, o falso|Tony Leung, como Wenwu. Ben Kingsley, como Trevor Slattery|Os Dez Anéis, com poderes e longevidade.|No cinema há duas versões: o falso Mandarim, um ator em Homem de Ferro 3, e Wenwu, o verdadeiro líder dos Dez Anéis, em Shang-Chi.|Tales of Suspense número 50, de 1964|Dez Anéis
+Chicote Negro|chicote negro;whiplash marvel;ivan vanko|Ivan Vanko|Mickey Rourke|Chicotes elétricos.|Ivan Vanko é um gênio russo que enfrenta Tony em Homem de Ferro 2, a mando de Justin Hammer.|Iron Man, nos anos 1960|Vilões
+Malekith|malekith|Malekith|Christopher Eccleston|Magia e o Éter.|Malekith é o líder dos elfos negros e quer mergulhar o universo na escuridão com o Éter, em Thor: O Mundo Sombrio.|Thor número 344, de 1984|Vilões
+Gorr|gorr;carniceiro dos deuses|Gorr|Christian Bale|Necroespada, que mata deuses.|Gorr é um alienígena que perde a fé nos deuses e se vinga deles, em Thor: Amor e Trovão.|Thor: God of Thunder número 2, de 2012|Vilões
+Electro|electro;max dillon|Max Dillon|Jamie Foxx|Controle de eletricidade.|Max Dillon é um engenheiro que vira o Electro. Reaparece em Homem-Aranha: Sem Volta para Casa.|Amazing Spider-Man número 9, de 1964|Vilões do Aranha
+Homem-Areia|homem areia;sandman marvel;flint marko|Flint Marko|Thomas Haden Church|Corpo de areia que muda de forma.|Flint Marko é o Homem-Areia, inimigo do Homem-Aranha, que reaparece em Sem Volta para Casa.|Amazing Spider-Man número 4, de 1963|Vilões do Aranha
+Lagarto|lagarto marvel;curt connors;the lizard|Curt Connors|Rhys Ifans|Regeneração e força reptiliana.|Curt Connors é um cientista que vira o Lagarto ao tentar curar a perda de seu braço.|Amazing Spider-Man número 6, de 1963|Vilões do Aranha
+Cassandra Nova|cassandra nova|Cassandra Nova|Emma Corrin|Poderes psíquicos e controle do tempo.|Cassandra é a irmã gêmea do professor Xavier e vilã de Deadpool & Wolverine.|New X-Men número 114, de 2001|Vilões
+América Chavez|america chavez;miss america|América Chavez|Xochitl Gomez|Abrir portais entre universos com socos estrelados.|América Chavez é uma jovem que viaja pelo multiverso e se une a Doutor Estranho no Multiverso da Loucura.|Vengeance número 1, de 2011|Jovens Vingadores
+Kate Bishop|kate bishop|Katherine Bishop|Hailee Steinfeld|Arqueira habilidosa.|Kate Bishop é a nova Gavião Arqueiro, aprendiz de Clint Barton, na série Gavião Arqueiro.|Young Avengers número 1, de 2005|Jovens Vingadores
+Eco|eco marvel;echo marvel;maya lopez|Maya Lopez|Alaqua Cox|Copia movimentos e habilidades de combate; é surda.|Maya Lopez é uma lutadora surda, criada pelo Rei do Crime, e tem a própria série Eco.|Daredevil número 9, de 1999|Demolidor
+Monica Rambeau|monica rambeau|Monica Rambeau|Teyonah Parris|Transformação em energia.|Monica é a filha de Maria Rambeau, amiga de Carol. Ganha poderes em WandaVision e é uma das Marvels.|Amazing Spider-Man Annual número 16, de 1982|Marvels
+Sersi|sersi|Sersi|Gemma Chan|Transmutação da matéria.|Sersi é uma eterna que vive entre humanos e lidera o grupo no filme Eternos.|Eternals número 1, de 1976|Eternos
+Ikaris|ikaris|Ikaris|Richard Madden|Voo, força e raios dos olhos.|Ikaris é um dos Eternos mais poderosos, e se envolve com Sersi.|Eternals número 1, de 1976|Eternos
+Thena|thena|Thena|Angelina Jolie|Armas de energia cósmica e combate.|Thena é uma eterna guerreira que sofre de Mahd Wy'ry, a perda de memória.|Eternals número 1, de 1976|Eternos
+Makkari|makkari|Makkari|Lauren Ridloff|Supervelocidade.|Makkari é uma eterna surda e a mais veloz do grupo.|Eternals número 1, de 1976|Eternos
+Kingo|kingo|Kingo|Kumail Nanjiani|Disparos de energia cósmica.|Kingo é um eterno que virou astro de Bollywood.|Eternals número 1, de 1976|Eternos
+Druig|druig|Druig|Barry Keoghan|Controle mental.|Druig é um eterno que controla mentes e quer interferir nos conflitos humanos.|Eternals número 1, de 1976|Eternos
+Phastos|phastos|Phastos|Brian Tyree Henry|Invenção de tecnologia.|Phastos é o inventor dos Eternos e tem uma família na Terra.|Eternals número 1, de 1976|Eternos
+Ajak|ajak;ajaq|Ajak|Salma Hayek|Cura e conexão com os Celestiais.|Ajak é a líder dos Eternos e se comunica com os Celestiais.|Eternals número 1, de 1976|Eternos
+Sprite|sprite marvel;sprite eternos|Sprite|Lia McHugh|Ilusões.|Sprite é uma eterna eternamente criança, que cria ilusões.|Eternals número 1, de 1976|Eternos
+Gilgamesh|gilgamesh|Gilgamesh|Don Lee|Força imensa.|Gilgamesh é um eterno muito forte, o Esquecido.|Eternals número 1, de 1976|Eternos
+Jarvis|jarvis|Edwin Jarvis|Paul Bettany, na voz do computador. James D'Arcy, como o mordomo Edwin Jarvis|Inteligência artificial que ajuda Tony Stark.|Jarvis é a inteligência artificial de Tony, que se transforma no Visão. Nos quadrinhos, é o mordomo dos Vingadores.|Avengers número 7, de 1964|Stark
+Fera|fera x men;hank mccoy;beast marvel|Henry McCoy|Kelsey Grammer|Força, agilidade e inteligência de cientista.|Hank McCoy é um mutante cientista, com aparência azul e peluda, e um dos fundadores dos X-Men.|X-Men número 1, de 1963|X-Men
+Vampira|vampira x men;rogue marvel|Anna Marie|Anna Paquin|Absorve poderes e memórias com o toque.|Vampira é uma mutante que absorve poderes e a vida de quem toca.|Avengers Annual número 10, de 1981|X-Men
+Noturno|noturno x men;nightcrawler|Kurt Wagner|Alan Cumming. Kodi Smit-McPhee, nos filmes mais recentes|Teletransporte e agilidade.|Kurt Wagner é um mutante de pele azul e cauda, que se teletransporta.|Giant-Size X-Men número 1, de 1975|X-Men
+Mística|mistica x men;mystique|Raven Darkholme|Rebecca Romijn e Jennifer Lawrence|Muda de forma.|Mística é uma mutante que muda de forma e se aliou a Magneto.|Ms. Marvel número 16, de 1978|Irmandade de Mutantes
+Dentes de Sabre|dentes de sabre;sabretooth|Victor Creed|Liev Schreiber|Garras, força e cura acelerada.|Dentes de Sabre é um mutante violento, inimigo do Wolverine.|Iron Fist número 14, de 1977|Vilões
+Sharon Carter|sharon carter;agente 13|Sharon Carter|Emily VanCamp|Espionagem e combate.|Sharon é uma agente da S.H.I.E.L.D., sobrinha de Peggy Carter e interesse romântico de Steve Rogers.|Tales of Suspense número 75, de 1966|S.H.I.E.L.D.
 """.trim().lines()
 
     private val FILMS = """
@@ -187,7 +248,18 @@ Quarteto Fantástico: Primeiros Passos|primeiros passos;quarteto fantastico film
         "Quem interpreta Wolverine nos filmes dos X-Men?#Hugh Jackman.#jackman",
         "Quem é o Soldado Invernal?#Bucky Barnes.#bucky|barnes",
         "Quem fez o papel da Viúva Negra?#Scarlett Johansson.#scarlett|johansson",
-        "De qual planeta Thanos vem?#De Titã.#tita|titan"
+        "De qual planeta Thanos vem?#De Titã.#tita|titan",
+        "Quem é a general das Dora Milaje?#Okoye.#okoye",
+        "Quem interpreta Okoye?#Danai Gurira.#gurira|danai",
+        "Quem é o guardião da Bifrost?#Heimdall.#heimdall",
+        "Qual planeta é governado pelo Grão-Mestre?#Sakaar.#sakaar",
+        "Quem interpreta o Loki no cinema?#Tom Hiddleston.#hiddleston",
+        "Quem interpreta o Kingpin nas séries da Netflix?#Vincent D'Onofrio.#onofrio|donofrio",
+        "Qual dimensão é governada por Dormammu?#A Dimensão Sombria.#sombria|dark",
+        "Em qual saga Thanos usa a Manopla do Infinito nos quadrinhos?#A Manopla do Infinito, de 1991.#manopla|gauntlet|infinito",
+        "Quem interpreta a Vespa, Hope van Dyne?#Evangeline Lilly.#lilly|evangeline",
+        "Quem interpreta o Doutor Estranho?#Benedict Cumberbatch.#cumberbatch",
+        "Qual é o vilão de Thor: Amor e Trovão?#Gorr, o Carniceiro dos Deuses.#gorr"
     )
 
     private val ACTOR = Regex("\\b(quem (interpreta|faz|vive|da vida|atua|e o ator|e a atriz|foi o ator|foi a atriz|interpretou)|ator|atriz|interpretado|interpretada|interprete|dublador|dubla)\\b")
@@ -330,6 +402,88 @@ Quarteto Fantástico: Primeiros Passos|primeiros passos;quarteto fantastico film
             "É uma briga boa! Muita gente diz que a Capitã Marvel ou a Feiticeira Escarlate são as mais poderosas, e o Homem de Ferro e o Capitão América são os mais queridos. E você, quem escolhe?"),
         r("\\b(qual e )?(seu|sua) (heroi|vilao|personagem) (favorito|favorita)\\b",
             "Eu gosto do Homem de Ferro, pela inteligência e pelo humor. E você?"),
+        r("\\b(o que e|o que foi) (a )?knowhere\\b",
+            "Knowhere é uma colônia espacial construída dentro da cabeça gigante de um Celestial morto. Aparece em Guardiões da Galáxia e abrigava a coleção do Colecionador."),
+        r("\\b(o que e|onde fica) sakaar\\b|\\bplaneta do grao mestre\\b",
+            "Sakaar é um planeta de lixo cósmico, governado pelo Grão-Mestre. Foi lá que Hulk virou gladiador e encontrou Thor, em Thor: Ragnarok."),
+        r("\\b(o que e|onde fica) (a )?kamar taj\\b",
+            "Kamar-Taj é o complexo no Nepal onde se estudam as artes místicas. Doutor Estranho aprendeu magia lá com a Ancião e com Wong."),
+        r("\\b(o que e|onde fica) (o )?(sanctum sanctorum|santuario do doutor estranho)\\b|\\bcasa do doutor estranho\\b",
+            "O Sanctum Sanctorum é a casa e o templo do Doutor Estranho, em Nova York, na Bleecker Street 177A."),
+        r("\\b(o que e|onde fica|quem sao) (os )?(talokan|talokanil)\\b|\\breino do namor\\b",
+            "Talokan é o reino submarino de Namor, escondido no oceano, de um povo inspirado nas civilizações mesoamericanas. Aparece em Pantera Negra: Wakanda para Sempre."),
+        r("\\b(o que e|onde fica) madripoor\\b",
+            "Madripoor é uma ilha fictícia do Sudeste Asiático, cheia de crimes e contrabando. Aparece em Falcão e o Soldado Invernal."),
+        r("\\b(o que e|onde fica) (a )?(tita|titan)\\b|\\bplaneta do thanos\\b",
+            "Titã é o planeta natal de Thanos. Lá os heróis o enfrentaram em Guerra Infinita."),
+        r("\\b(o que e|onde fica) (o )?(planeta )?xandar\\b|\\bcorpo nova\\b|\\bnova corps\\b",
+            "Xandar é o planeta do Corpo Nova, a polícia intergaláctica que aparece em Guardiões da Galáxia."),
+        r("\\b(o que e|onde fica) (o )?reino quantico\\b|\\bdimensao quantica\\b",
+            "O Reino Quântico é uma dimensão subatômica onde o tempo e o espaço funcionam diferente. Janet van Dyne ficou presa lá por décadas, e Kang foi exilado lá."),
+        r("\\b(o que e|como funciona) (a )?bifrost\\b|\\bponte arco iris\\b",
+            "A Bifrost é a ponte arco-íris que liga Asgard aos outros reinos. Quem a guardava era Heimdall."),
+        r("\\b(quem sao|o que sao) (as )?dora milaje\\b",
+            "As Dora Milaje são a guarda de elite feminina de Wakanda. Okoye é a general delas."),
+        r("\\b(quem sao|o que sao) (os )?celestiais\\b|\\barishem\\b",
+            "Os Celestiais são seres cósmicos gigantes que criaram vidas inteligentes no universo. No filme Eternos, Arishem é o Celestial que dá ordens aos Eternos."),
+        r("\\b(quem sao|o que sao) (os )?deviantes\\b",
+            "Os Deviantes são criaturas monstruosas que atacam a vida na Terra. Os Eternos foram enviados para combatê-los, no filme Eternos."),
+        r("\\b(o que e|como funciona) (a )?tva\\b|\\bautoridade de variancia temporal\\b",
+            "A TVA, Autoridade de Variância Temporal, é a organização da série Loki que protege a Linha do Tempo Sagrada e prende os Variantes."),
+        r("\\b(o que e|o que sao) (a )?linha do tempo sagrada\\b|\\bsacred timeline\\b|\\bo que e (um )?variante\\b",
+            "A Linha do Tempo Sagrada é a linha de eventos que a TVA protege. Um Variante é uma versão alternativa de alguém, que se desvia do que estava previsto."),
+        r("\\b(o que e|quem sao) (a )?sala vermelha\\b",
+            "A Sala Vermelha é o programa russo que treina as Viúvas Negras, e foi destruída em Viúva Negra, por Natasha e Yelena."),
+        r("\\b(quem sao|o que sao) (os )?dez aneis\\b",
+            "Os Dez Anéis são uma organização milenar, liderada por Wenwu, que usa dez anéis de poder. Em Shang-Chi, o filho enfrenta o pai."),
+        r("\\b(o que e|quem e) (a )?(aim|a i m)\\b|\\bideias mecanicas avancadas\\b",
+            "A A.I.M., Ideias Mecânicas Avançadas, é uma organização científica. No cinema, o Aldrich Killian a usa em Homem de Ferro 3."),
+        r("\\bcapa da levitacao\\b",
+            "A Capa da Levitação é uma relíquia mística que escolheu Doutor Estranho como dono e o ajuda a voar."),
+        r("\\b(o que e|como funciona) (o )?reator arc\\b|\\breator do tony\\b",
+            "O reator Arc é a fonte de energia que Tony Stark criou e colocou no peito, para manter o coração vivo e alimentar a armadura."),
+        r("\\b(o que e|como funciona) (a )?extremis\\b",
+            "A Extremis é um vírus experimental que regenera o corpo e dá poderes de calor. Aparece em Homem de Ferro 3."),
+        r("\\bsoro do super soldado\\b|\\bsuper soldado\\b|\\babraham erskine\\b",
+            "O soro do super-soldado foi criado pelo cientista Abraham Erskine e transformou Steve Rogers no Capitão América."),
+        r("\\b(o que sao|o que foram) (os )?acordos de sokovia\\b|\\bacordos de sokovia\\b",
+            "Os Acordos de Sokovia são um tratado da ONU que controla os heróis. Dividiu os Vingadores entre Tony e Steve, em Guerra Civil."),
+        r("\\bhulkbuster\\b|\\banti hulk\\b",
+            "A Hulkbuster é a armadura gigante que Tony Stark criou para conter o Hulk."),
+        r("\\b(o que e|onde fica) (a )?dimensao sombria\\b|\\bdark dimension\\b",
+            "A Dimensão Sombria é o reino de Dormammu, onde o tempo é infinito. Strange o vence ali com um laço do tempo."),
+        r("\\b(quem e|o que e) (o )?(aquele que permanece|he who remains)\\b",
+            "Aquele Que Permanece é o criador da Linha do Tempo Sagrada, na série Loki, uma variante de Kang."),
+        r("\\b(quem sao|o que e) (os )?(illuminati|iluminados)\\b",
+            "Os Illuminati são um grupo secreto de heróis geniais. Em Doutor Estranho no Multiverso da Loucura, aparecem Mordo, Capitã Carter, Reed Richards, Professor X, Raio Negro e Capitã Marvel de outro universo."),
+        r("\\b(o que e|quem sao) (os )?mutantes\\b|\\bgene x\\b",
+            "Mutantes são pessoas que nascem com o gene X e desenvolvem poderes. Os X-Men são os mutantes mais famosos da Marvel."),
+        r("\\b(quem sao|o que sao) (os )?inumanos\\b|\\braio negro\\b",
+            "Os Inumanos são uma raça com poderes que se manifestam depois da exposição à Névoa Terrígena. Raio Negro é o rei deles."),
+        r("\\bsaga (da )?(fenix negra)\\b|\\bfenix negra\\b",
+            "A Saga da Fênix Negra, de 1980, mostra Jean Grey possuída pela Força Fênix, uma energia cósmica que a enlouquece."),
+        r("\\bdias de um futuro esquecido\\b",
+            "Dias de um Futuro Esquecido é uma saga dos X-Men, de 1981, em que um futuro com Sentinelas domina os mutantes. O filme de 2014 se inspira nela."),
+        r("\\b(dinastia m|house of m)\\b",
+            "Dinastia M é uma saga de 2005 em que Wanda, desesperada, altera a realidade e diz: chega de mutantes."),
+        r("\\b(guerra civil (dos )?quadrinhos|civil war quadrinhos|saga guerra civil)\\b",
+            "Nos quadrinhos, a Guerra Civil, de 2006, divide os heróis entre Tony Stark e Capitão América por causa do registro de super-humanos."),
+        r("\\b(planeta hulk|saga planeta hulk)\\b",
+            "Planeta Hulk é uma saga em que os heróis exilam o Hulk no espaço e ele vai parar no planeta Sakaar. Inspirou o filme Thor: Ragnarok."),
+        r("\\b(guerras? secretas?|secret wars)\\b",
+            "Guerras Secretas é uma saga em que universos colidem e o Doutor Destino cria um mundo, o Mundo Batalha. Vingadores: Guerras Secretas é o próximo filme depois de Doomsday."),
+        r("\\b(vingadores )?doomsday\\b",
+            "Vingadores: Doomsday, dos irmãos Russo, traz Robert Downey Jr. como Doutor Destino. Confira a data de estreia no cinema."),
+        r("\\bguerra kree skrull\\b",
+            "A Guerra Kree-Skrull é uma saga clássica dos Vingadores, de 1971, em que os dois impérios alienígenas disputam a Terra."),
+        r("\\bsaga (da )?(manopla do infinito|infinity gauntlet)\\b|\\binfinity gauntlet\\b",
+            "A Manopla do Infinito, de 1991, é a saga dos quadrinhos em que Thanos usa as joias e elimina metade do universo. Inspirou Guerra Infinita."),
+        r("\\bhomem aranha no aranhaverso\\b|\\baranhaverso\\b|\\bspider verse\\b",
+            "O Aranhaverso é o multiverso de versões do Homem-Aranha, como Miles Morales e Gwen Stacy, nos filmes animados da Sony."),
+        r("\\b(quantos|quais) (cameos|aparicoes) (do )?stan lee\\b|\\bcameo do stan lee\\b",
+            "Stan Lee fez pontas em quase todos os filmes do MCU. As últimas foram em Capitã Marvel e Vingadores: Ultimato, em 2019."),
+        r("\\b(o que e|quem e) (o )?mephisto\\b",
+            "Mephisto é o demônio da Marvel, que negocia almas. Aparece nos quadrinhos como inimigo do Surfista Prateado e do Doutor Estranho."),
         r("\\bnunca vi nada igual\\b", "Marvel é assim mesmo!")
     )
 

@@ -517,10 +517,13 @@ class MainActivity : Activity() {
         setState(OrbView.State.THINKING)
         statusView.text = "Programando…"
         Thread {
-            val reply = try {
+            val hasKey = prefs.getString("api_key", "").orEmpty().trim().isNotEmpty()
+            val reply = if (!hasKey) {
+                OfflineCoder.generate(request) ?: OfflineCoder.unavailable()
+            } else try {
                 claude.code(request)
             } catch (e: Exception) {
-                "Não consegui programar agora."
+                OfflineCoder.generate(request) ?: "Não consegui programar agora."
             }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread

@@ -128,7 +128,7 @@ class CommandProcessor(private val ctx: Context) {
 
         // ---- programar (a resposta vem depois, pela Claude) ----
         if (has("""^(?:programar|programa|programe)\b""") ||
-            has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|desenvolver|desenvolva)\s+(?:um |uma |o |a )?(?:codigo|script|programa|app|aplicativo|site|pagina|jogo|funcao|calculadora|bot)\b""")
+            has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|desenvolver|desenvolva)\s+(?:um |uma |o |a )?(?:codigo|script|programa|app|aplicativo|site|pagina|jogo|funcao|calculadora|bot|cronometro|timer|lista|contador|sorteador|conversor|gerador|relogio|tabuada|bloco|lanterna|desenho)\b""")
         ) {
             onCode?.invoke(spoken)
             return ASYNC
