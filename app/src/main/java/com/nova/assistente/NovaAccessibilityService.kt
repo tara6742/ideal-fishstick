@@ -141,6 +141,32 @@ class NovaAccessibilityService : AccessibilityService() {
         return parts.take(40)
     }
 
+    /** Pacote do app que está na frente agora. */
+    fun frontPackage(): String? = rootInActiveWindow?.packageName?.toString()
+
+    /** Todos os textos visíveis na tela (sem campos de senha nem campos de digitação), para a Nova estudar. */
+    fun visibleLines(): List<String> {
+        val root = rootInActiveWindow ?: return emptyList()
+        val parts = LinkedHashSet<String>()
+        walk(root) { node ->
+            if (node.isVisibleToUser && !node.isPassword && !node.isEditable) {
+                val s = (node.text ?: node.contentDescription)?.toString()?.trim().orEmpty()
+                if (s.isNotEmpty() && parts.size < 400) parts.add(s)
+            }
+        }
+        return parts.toList()
+    }
+
+    /** Rola a tela para baixo (só rola, não clica em nada). Devolve falso se não tem o que rolar. */
+    fun scrollDown(): Boolean {
+        val root = rootInActiveWindow ?: return false
+        var target: AccessibilityNodeInfo? = null
+        walk(root) { node ->
+            if (target == null && node.isScrollable && node.isVisibleToUser) target = node
+        }
+        return target?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) ?: false
+    }
+
     /** Tira uma captura da tela (Android 11 ou mais novo). Devolve null se não conseguir. */
     fun screenshot(callback: (Bitmap?) -> Unit) {
         if (Build.VERSION.SDK_INT < 30) {

@@ -316,6 +316,10 @@ class MainActivity : Activity() {
             text = if (OverlayService.running) "Desligar bolha sobre outros apps" else "Ligar bolha sobre outros apps"
             setOnClickListener { toggleBubble() }
         }
+        val exploreBtn = Button(this).apply {
+            text = "Apps para a Nova explorar"
+            setOnClickListener { showExploreDialog() }
+        }
         val linkBtn = Button(this).apply {
             text = "Vincular celulares"
             setOnClickListener { showLinkDialog() }
@@ -331,6 +335,7 @@ class MainActivity : Activity() {
         box.addView(accBtn)
         box.addView(permBtn)
         box.addView(bubbleBtn)
+        box.addView(exploreBtn)
         box.addView(linkBtn)
 
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
@@ -482,6 +487,8 @@ class MainActivity : Activity() {
         addLog("Você", text)
         setState(OrbView.State.THINKING)
 
+        if (NovaExplore.handle(this, prefs, text) { msg -> runOnUiThread { if (!isDestroyed) say(msg) } }) return
+
         NovaLink.matchRemote(text)?.let { (type, cmd) ->
             statusView.text = "Falando com o outro celular…"
             Thread {
@@ -595,6 +602,42 @@ class MainActivity : Activity() {
             .setPositiveButton("Salvar e abrir") { _, _ ->
                 val saved = MiniApps.save(this, input.text.toString(), html)
                 startActivity(Intent(this, MiniAppActivity::class.java).putExtra("name", saved))
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    // ------------------------------------------------------------------
+    // Apps que a Nova pode explorar para aprender
+    // ------------------------------------------------------------------
+
+    private fun showExploreDialog() {
+        val pm = packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = pm.queryIntentActivities(launcher, 0)
+            .map { Pair(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+            .filter { it.first != packageName && !NovaExplore.isBlocked(it.first, it.second) }
+            .distinctBy { it.first }
+            .sortedBy { it.second.lowercase() }
+        if (apps.isEmpty()) {
+            Toast.makeText(this, "Não achei apps para listar.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val chosen = NovaExplore.selected(prefs).toMutableSet()
+        val names = apps.map { it.second }.toTypedArray()
+        val checked = BooleanArray(apps.size) { apps[it].first in chosen }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Escolha os apps")
+            .setMultiChoiceItems(names, checked) { _, i, on ->
+                if (on) chosen.add(apps[i].first) else chosen.remove(apps[i].first)
+            }
+            .setPositiveButton("Salvar") { _, _ ->
+                prefs.edit().putStringSet("explore_apps", HashSet(chosen)).apply()
+                Toast.makeText(
+                    this,
+                    "Salvo. Diga: explorar os apps selecionados. A Nova só lê e rola a tela, não clica em nada. Bancos, mensagens, e-mail e senhas ficam fora da lista.",
+                    Toast.LENGTH_LONG
+                ).show()
             }
             .setNegativeButton("Cancelar", null)
             .show()

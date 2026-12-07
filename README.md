@@ -87,6 +87,12 @@ para ver quantos trechos tem guardados, e "esqueça o que você aprendeu da inte
 Importante: isso não é uma rede neural como o ChatGPT. Ela acha e junta frases de fontes reais, não inventa texto novo.
 Para conversa livre de verdade, use a chave da Claude.
 
+**Explorar apps para aprender:** em Ajustes, toque em "Apps para a Nova explorar" e marque os apps que ela pode ler (jornais, Wikipédia,
+receitas, jogos...). Depois diga "explorar os apps selecionados" ou "explore o app Wikipédia". A Nova abre o app, lê o que aparece,
+rola a tela umas 10 vezes e guarda o texto na base de conhecimento do celular. Ela só lê e rola: não clica, não digita, não compra,
+não curte e não envia nada. Campos de senha são ignorados. Bancos, mensagens, e-mail, senhas, galeria e ajustes ficam bloqueados e nem
+aparecem na lista. Precisa do controle do celular (acessibilidade) ligado e da tela desbloqueada. "Parar de explorar" cancela.
+
 **Vincular dois celulares (um controla o outro):** em Ajustes, toque em Vincular celulares. No celular que será controlado,
 escolha "Este celular será controlado": aparece um código secreto de 20 letras e números. No outro, escolha "Controlar outro celular"
 e digite o código. Depois, por voz ou pelo botão: "no outro celular, abrir o YouTube", "achar o outro celular" (toca um alarme),

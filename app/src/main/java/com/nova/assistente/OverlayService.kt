@@ -327,6 +327,8 @@ class OverlayService : Service() {
         show("Você: $text")
         orb.state = OrbView.State.THINKING
 
+        if (NovaExplore.handle(this, prefs, text) { msg -> main.post { if (alive) say(msg) } }) return
+
         NovaLink.matchRemote(text)?.let { (type, cmd) ->
             Thread {
                 val r = try { NovaLink.send(prefs, type, cmd) } catch (e: Exception) { "Não consegui falar com o outro celular." }
