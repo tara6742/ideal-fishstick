@@ -61,6 +61,7 @@ class MainActivity : Activity() {
     private val freeAi = FreeAi()
     private lateinit var brain: NovaBrain
     private val novaWeb = NovaWeb()
+    private val chat by lazy { NovaChat(prefs, brain, novaWeb, localAi, freeAi) { personaText() } }
 
     private fun personaText(): String {
         val p = prefs.getString("personality", "").orEmpty().trim()
@@ -72,35 +73,8 @@ class MainActivity : Activity() {
         val key = prefs.getString("api_key", "").orEmpty().trim()
         if (key.isNotEmpty()) return claude.ask(text)
 
-        // 1) Cérebro próprio da Nova: roda no celular, sem internet e sem terceiros.
-        brain.answer(text)?.let { return it }
-
-        // 1b) Internet pública sem chave: Wikipédia e previsão do tempo (Open-Meteo).
-        if (prefs.getBoolean("web_free", true)) {
-            val web = novaWeb.answer(text, prefs.getString("user_city", "").orEmpty())
-            if (web != null) {
-                if (!prefs.getBoolean("web_notice", false)) {
-                    prefs.edit().putBoolean("web_notice", true).apply()
-                    return "Aviso: para isso consultei a internet, na Wikipédia ou no Open-Meteo. Só o assunto da busca é enviado. " +
-                        "Dá para desligar nos Ajustes. $web"
-                }
-                return web
-            }
-        }
-
-        // 2) IA embutida do Google, nos celulares que têm.
-        val local = localAi.ask(text, personaText())
-        if (local != LocalAi.UNSUPPORTED) return local
-
-        // 3) Serviço gratuito de terceiros, só se você ligar nos Ajustes (vem desligado).
-        if (!prefs.getBoolean("free_ai", false)) return brain.unknown()
-        val reply = freeAi.ask(text, personaText())
-        if (!prefs.getBoolean("free_notice", false)) {
-            prefs.edit().putBoolean("free_notice", true).apply()
-            return "Aviso: sem chave, uso um serviço gratuito de terceiros, e suas perguntas vão para ele. " +
-                "Você pode desligar isso nos Ajustes. $reply"
-        }
-        return reply
+        // Sem chave: cérebro próprio, o que já aprendeu, internet pública, IA do celular (ver NovaChat).
+        return chat.ask(text)
     }
 
     private var recognizer: SpeechRecognizer? = null

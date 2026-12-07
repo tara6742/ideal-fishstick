@@ -31,12 +31,42 @@ class NovaWeb {
         "chovendo", "aí", "ai", "lá", "la", "por", "favor", "quero", "saber", "me", "diga", "diz", "qual", "é", "e", "cidade", "ser"
     )
 
+    /** Assunto do último resultado bom da internet (título da página). Serve de contexto para "fale mais". */
+    @Volatile
+    var lastTitle: String? = null
+
+    /** Texto completo do último resultado bom (para guardar no que a Nova aprendeu). */
+    @Volatile
+    var lastText: String? = null
+
+    class Fact(val title: String, val text: String, val source: String)
+
+    private class Ambiguous(val title: String) : Exception()
+
+    private val HOW = Regex(
+        "^(?:como funcionam?|para que serve|pra que serve|de onde (?:vem|veio|vêm|vieram)|" +
+            "quem (?:inventou|criou|descobriu|fundou|escreveu|pintou|compôs|compos)|por ?que|por quê)\\s+(.+)",
+        RegexOption.IGNORE_CASE
+    )
+    private val COMPARE = Regex(
+        "(?:qual (?:é|e) a )?diferen[cç]a entre (.+?) e (.+)|compare (.+?) (?:e|com) (.+)",
+        RegexOption.IGNORE_CASE
+    )
+
     /** Devolve null se a frase não é uma pergunta que a internet resolve. */
     fun answer(raw: String, savedCity: String): String? {
+        lastTitle = null
+        lastText = null
         val text = raw.trim().trimEnd('?', '.', '!')
         return try {
             if (WEATHER.containsMatchIn(text)) return weather(text, savedCity)
-            val m = ASK.find(text) ?: return null
+            COMPARE.find(text)?.let { m ->
+                val g = m.groupValues
+                val a = (if (g[1].isNotEmpty()) g[1] else g[3]).trim()
+                val b = (if (g[2].isNotEmpty()) g[2] else g[4]).trim()
+                if (a.length >= 2 && b.length >= 2 && !PERSONAL.containsMatchIn("$a $b")) return compare(a, b)
+            }
+            val m = ASK.find(text) ?: HOW.find(text) ?: return null
             val subject = m.groupValues[1].trim()
                 .replace(Regex("^(?:o|a|os|as|um|uma)\\s+", RegexOption.IGNORE_CASE), "")
             if (subject.length < 2 || PERSONAL.containsMatchIn(subject) || subject.split(" ").size > 8) return null
@@ -48,39 +78,104 @@ class NovaWeb {
         }
     }
 
+    /** "Fale mais": busca uma explicação mais longa sobre o assunto. */
+    fun more(subject: String): String {
+        lastTitle = null
+        lastText = null
+        return try {
+            wiki(subject, 8, 1000)
+        } catch (e: IOException) {
+            "Não consegui acessar a internet agora. Verifique a conexão."
+        } catch (e: Exception) {
+            "Tive um problema ao buscar isso na internet."
+        }
+    }
+
+    /** "Aprenda sobre X": busca uma explicação boa. Devolve null se não achou ou se estiver sem internet. */
+    fun learn(subject: String): Fact? {
+        lastTitle = null
+        lastText = null
+        return try {
+            fetch(subject, 6, 800)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     // ------------------------------------------------------------------
-    // Wikipédia
+    // Wikipédia e DuckDuckGo
     // ------------------------------------------------------------------
 
-    private fun wiki(subject: String): String {
+    private fun compare(a: String, b: String): String {
+        val fa = try { fetch(a, 1, 230) } catch (e: Ambiguous) { null }
+        val fb = try { fetch(b, 1, 230) } catch (e: Ambiguous) { null }
+        if (fa == null || fb == null) {
+            return "Não achei informação suficiente para comparar " + a + " e " + b + ". Pergunte sobre cada um separado."
+        }
+        lastTitle = fa.title + " e " + fb.title
+        lastText = fa.text + " " + fb.text
+        return "Comparando: " + fa.title + ": " + fa.text + " Já " + fb.title + ": " + fb.text
+    }
+
+    private fun wiki(subject: String, sentences: Int = 2, maxLen: Int = 380): String {
+        val f = try {
+            fetch(subject, sentences, maxLen)
+        } catch (e: Ambiguous) {
+            return "Há vários assuntos com o nome " + e.title + " na Wikipédia. Tente ser mais específico."
+        } ?: return "Não encontrei nada sobre $subject."
+        lastTitle = f.title
+        lastText = f.text
+        val prefix = if (f.source == "DuckDuckGo") "Segundo o DuckDuckGo" else "Segundo a Wikipédia"
+        return "$prefix, sobre ${f.title}: ${f.text}"
+    }
+
+    /** Wikipédia primeiro, DuckDuckGo se a Wikipédia não tiver. Null se não achou. */
+    private fun fetch(subject: String, sentences: Int, maxLen: Int): Fact? {
         val url = "https://pt.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + enc(subject) +
-            "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&redirects=1&format=json"
-        val body = get(url) ?: return "Não consegui acessar a internet agora. Verifique a conexão."
+            "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=" + sentences + "&redirects=1&format=json"
+        val body = get(url) ?: throw IOException("sem resposta")
         val pages = JSONObject(body).optJSONObject("query")?.optJSONObject("pages")
-            ?: return "Não encontrei nada sobre $subject."
         var title = ""
         var extract = ""
-        var bestIndex = Int.MAX_VALUE
-        val keys = pages.keys()
-        while (keys.hasNext()) {
-            val p = pages.getJSONObject(keys.next())
-            val idx = p.optInt("index", 1)
-            if (idx < bestIndex) {
-                bestIndex = idx
-                title = p.optString("title")
-                extract = p.optString("extract")
+        if (pages != null) {
+            var bestIndex = Int.MAX_VALUE
+            val keys = pages.keys()
+            while (keys.hasNext()) {
+                val p = pages.getJSONObject(keys.next())
+                val idx = p.optInt("index", 1)
+                if (idx < bestIndex) {
+                    bestIndex = idx
+                    title = p.optString("title")
+                    extract = p.optString("extract")
+                }
             }
         }
         extract = extract.replace(Regex("\\s*\\([^)]*\\)"), "").replace(Regex("\\s+"), " ").trim()
-        if (extract.isEmpty()) return "Não encontrei nada sobre $subject."
-        if (Regex("pode (?:se )?(?:referir|significar)|refere-se a|pode ser:", RegexOption.IGNORE_CASE).containsMatchIn(extract)) {
-            return "Há vários assuntos com o nome $title na Wikipédia. Tente ser mais específico."
+        if (extract.isNotEmpty()) {
+            if (Regex("pode (?:se )?(?:referir|significar)|refere-se a|pode ser:", RegexOption.IGNORE_CASE).containsMatchIn(extract)) {
+                throw Ambiguous(title)
+            }
+            return Fact(title, shorten(extract, maxLen), "Wikipédia")
         }
-        if (extract.length > 380) {
-            val cut = extract.lastIndexOf('.', 380)
-            extract = if (cut > 80) extract.substring(0, cut + 1) else extract.substring(0, 380)
+        return try {
+            duck(subject, maxLen)
+        } catch (e: IOException) {
+            null
         }
-        return "Segundo a Wikipédia, sobre $title: $extract"
+    }
+
+    private fun duck(subject: String, maxLen: Int): Fact? {
+        val body = get("https://api.duckduckgo.com/?q=" + enc(subject) + "&format=json&no_html=1&skip_disambig=1&t=nova") ?: return null
+        val o = JSONObject(body)
+        val abs = o.optString("AbstractText").replace(Regex("\\s+"), " ").trim()
+        if (abs.isEmpty()) return null
+        return Fact(o.optString("Heading", subject).ifBlank { subject }, shorten(abs, maxLen), "DuckDuckGo")
+    }
+
+    private fun shorten(text: String, maxLen: Int): String {
+        if (text.length <= maxLen) return text
+        val cut = text.lastIndexOf('.', maxLen)
+        return if (cut > 80) text.substring(0, cut + 1) else text.substring(0, maxLen)
     }
 
     // ------------------------------------------------------------------

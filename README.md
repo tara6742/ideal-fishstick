@@ -79,6 +79,13 @@ Não é uma IA que "pensa": ela reconhece o assunto e responde com o que sabe. E
 (ano, diretor, vilão, resumo, fase), além de séries, Joias do Infinito, lugares (Knowhere, Sakaar, Kamar-Taj...), sagas dos quadrinhos, organizações (TVA, Dez Anéis...), quiz ("quiz da Marvel") e curiosidades.
 Exemplos: "quem interpreta o Thor", "poderes da Feiticeira Escarlate", "quem dirigiu Guerra Infinita", "filmes da fase 3".
 
+**Conversa e aprendizado:** a Nova lembra do assunto por uns 10 minutos. Depois de "quem foi Santos Dumont", dá para dizer
+"fale mais", "onde ele nasceu?", "e o Einstein?" ou "o que eu perguntei antes?". Ela também compara ("diferença entre gato e cachorro")
+e responde "como funciona", "para que serve", "quem inventou", "por que". Tudo que ela busca na internet (Wikipédia, e DuckDuckGo se
+a Wikipédia não tiver) fica guardado no celular e depois responde até sem internet. Diga "aprenda sobre buracos negros" para ensinar de
+propósito, "o que você aprendeu na internet" para ver a lista e "esqueça o que você aprendeu da internet" para apagar.
+Ela não lê o Google em si. "Pesquise X" continua abrindo o Google no navegador.
+
 **HQs (quadrinhos):** além do cinema, a Nova conhece os quadrinhos: criadores e primeira aparição dos heróis (Marvel e DC),
 sagas famosas (Morte da Gwen Stacy, Um Dia a Mais, Crise nas Infinitas Terras, Watchmen, Cavaleiro das Trevas, Sandman...),
 as eras dos quadrinhos, Terra-616 e Universo Ultimate, Image Comics, mangás, Turma da Mônica e indicações do que ler.

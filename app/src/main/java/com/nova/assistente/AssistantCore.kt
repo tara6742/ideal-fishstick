@@ -37,6 +37,7 @@ class AssistantCore(private val prefs: SharedPreferences) {
     private val web = NovaWeb()
     private val local = LocalAi()
     private val free = FreeAi()
+    private val chat = NovaChat(prefs, brain, web, local, free) { persona() }
     private val claude = ClaudeClient(
         { prefs.getString("api_key", "") ?: "" },
         { persona() },
@@ -47,18 +48,7 @@ class AssistantCore(private val prefs: SharedPreferences) {
         val key = prefs.getString("api_key", "").orEmpty().trim()
         if (key.isNotEmpty()) return claude.ask(text)
 
-        brain.answer(text)?.let { return it }
-
-        if (prefs.getBoolean("web_free", true)) {
-            val w = web.answer(text, prefs.getString("user_city", "").orEmpty())
-            if (w != null) return w
-        }
-
-        val l = local.ask(text, persona())
-        if (l != LocalAi.UNSUPPORTED) return l
-
-        if (!prefs.getBoolean("free_ai", false)) return brain.unknown()
-        return free.ask(text, persona())
+        return chat.ask(text)
     }
 
     // ------------------------------------------------------------------
