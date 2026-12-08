@@ -30,7 +30,12 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.text.InputType
 import android.widget.TextView
 
 /**
@@ -83,6 +88,7 @@ class OverlayService : Service() {
     private var root: LinearLayout? = null
     private lateinit var orb: OrbView
     private lateinit var label: TextView
+    private var typing: View? = null
     private lateinit var lp: WindowManager.LayoutParams
     private var recognizer: SpeechRecognizer? = null
     private var listening = false
@@ -189,6 +195,17 @@ class OverlayService : Service() {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = (6 * d).toInt() })
             addView(orb, LinearLayout.LayoutParams(size, size))
+            addView(TextView(this@OverlayService).apply {
+                text = "⌨"
+                textSize = 18f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#E6102030"))
+                    cornerRadius = 16 * d
+                }
+                setOnClickListener { showTyping() }
+            }, LinearLayout.LayoutParams((40 * d).toInt(), (32 * d).toInt()).apply { topMargin = (6 * d).toInt() })
         }
 
         lp = WindowManager.LayoutParams(
@@ -251,6 +268,67 @@ class OverlayService : Service() {
         } catch (e: Exception) {
             stopSelf()
         }
+    }
+
+    /** Barra para digitar comandos por cima de qualquer app. */
+    private fun showTyping() {
+        if (typing != null) { hideTyping(); return }
+        val d = resources.displayMetrics.density
+        val input = EditText(this).apply {
+            hint = "Digite um comando ou pergunta…"
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#99FFFFFF"))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            imeOptions = EditorInfo.IME_ACTION_SEND
+            setSingleLine()
+        }
+        fun send() {
+            val t = input.text.toString().trim()
+            if (t.isEmpty()) return
+            hideTyping()
+            speaker.stop()
+            process(t)
+            hideLater()
+        }
+        input.setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_SEND) { send(); true } else false }
+        val btn = Button(this).apply { text = "Enviar"; setOnClickListener { send() } }
+        val close = Button(this).apply { text = "X"; setOnClickListener { hideTyping() } }
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding((12 * d).toInt(), (8 * d).toInt(), (8 * d).toInt(), (8 * d).toInt())
+            background = GradientDrawable().apply { setColor(Color.parseColor("#F0102030")) }
+            addView(input, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(btn)
+            addView(close)
+        }
+        val tlp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            0,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.BOTTOM
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+        }
+        try {
+            wm.addView(bar, tlp)
+            typing = bar
+            input.requestFocus()
+            main.postDelayed({
+                try { (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT) } catch (e: Exception) { }
+            }, 250)
+        } catch (e: Exception) {
+            typing = null
+            show("Não consegui abrir a barra de digitar.")
+            hideLater()
+        }
+    }
+
+    private fun hideTyping() {
+        typing?.let { try { wm.removeView(it) } catch (e: Exception) { } }
+        typing = null
     }
 
     private fun onTap() {
@@ -535,6 +613,7 @@ class OverlayService : Service() {
         main.removeCallbacksAndMessages(null)
         try { recognizer?.destroy() } catch (e: Exception) { }
         try { speaker.shutdown() } catch (e: Exception) { }
+        hideTyping()
         root?.let { try { wm.removeView(it) } catch (e: Exception) { } }
         root = null
         super.onDestroy()

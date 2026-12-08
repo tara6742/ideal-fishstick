@@ -277,3 +277,6 @@ Emoções negativas são sempre leves (teto 60%). Mensagens de crise (CVV 188) n
 - Montador genérico: "criar um app de X" (lista com anotações, salva no aparelho) e "criar um jogo de X" (jogo de toques com emoji do tema), para qualquer tema.
 - Funções prontas em Python, JavaScript e Kotlin (fatorial, fibonacci, primo, palíndromo, ordenação, busca binária e mais).
 - Imagens por IA gratuita (precisa de internet) com arte offline de reserva, como antes.
+
+## Barra de digitar (v2.6)
+Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre outros apps também tem um botão ⌨ que abre uma barra de digitar na parte de baixo da tela, para mandar comandos e perguntas sem falar.
