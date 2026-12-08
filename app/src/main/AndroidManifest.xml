@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Definida também aqui (mesma assinatura): assim a ordem de instalação dos dois apps não importa -->
+    <permission
+        android:name="com.nova.cerebro.permission.READ"
+        android:protectionLevel="signature" />
     <uses-permission android:name="com.nova.cerebro.permission.READ" />
 
     <uses-feature

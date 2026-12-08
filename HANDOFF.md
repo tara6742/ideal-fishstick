@@ -4,14 +4,14 @@
 Fala português do Brasil, usa um Moto G34, plano gratuito do Claude, sem PC e com pouca experiência técnica. Responda sempre em português, curto, e diga com honestidade que NÃO testou no celular (o ambiente do Claude não tem Android SDK nem acesso à internet aberta).
 
 ## O que existe (repositório tara6742/ideal-fishstick, branch main)
-- `app/` = **Nova** (com.nova.assistente, v2.8): assistente de voz em Kotlin. Bolha sobre outros apps, comandos do celular, cérebro próprio sem chave (NovaBrain, NovaChat, NovaKb, NovaResearch), personalidade e emoções (NovaMood), sprites (Sprites.kt, SpriteUi.kt), programação sem chave (OfflineCoder, OfflineMore), link entre celulares (NovaLink), exploração de apps (NovaExplore).
-- `brain/` = **Nova Cérebro** (com.nova.cerebro, v1.0), app separado:
+- `app/` = **Nova** (com.nova.assistente, v2.9): assistente de voz em Kotlin. Bolha sobre outros apps, comandos do celular, cérebro próprio sem chave (NovaBrain, NovaChat, NovaKb, NovaResearch), personalidade e emoções (NovaMood), sprites (Sprites.kt, SpriteUi.kt), programação sem chave (OfflineCoder, OfflineMore), link entre celulares (NovaLink), exploração de apps (NovaExplore).
+- `brain/` = **Nova Cérebro** (com.nova.cerebro, v1.1), app separado:
   - `StudyService`: estuda a Wikipédia pt (fila `queue`, `seeds.txt` em assets), explora apps escolhidos (só lê e rola) e treina a rede neural.
   - `Neural.kt`: embeddings de palavras (skip-gram com amostragem negativa, 48 dimensões), treinados no celular. Refinam a busca em `Search.kt`.
   - `Db.kt`: SQLite FTS4 com busca por palavras-chave e idf.
   - `BrainProvider`: ContentProvider `com.nova.cerebro.provider` (`/search`, `/stats`), protegido por permissão de assinatura `com.nova.cerebro.permission.READ`.
   - A Nova lê o Cérebro por `NovaBrainLink.kt`, que é chamado dentro de `NovaKb.search`.
-- Os dois apps são assinados com `nova-debug.keystore` (committed). Por isso o usuário precisa instalar o Cérebro primeiro e a Nova depois.
+- Os dois apps são assinados com `nova-debug.keystore` (committed). Os dois manifestos declaram a permissão `com.nova.cerebro.permission.READ` (idêntica), então a ordem de instalação não importa. APKs anteriores à 2.8 tinham outra assinatura: é preciso desinstalar antes.
 
 ## Como compilar e entregar (o laço de trabalho)
 1. Edite a pasta de trabalho e copie para o clone: `cp -a Nova/. ideal-fishstick/`.

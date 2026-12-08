@@ -293,3 +293,8 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - **Ligação:** a Nova consulta o Cérebro por um ContentProvider protegido por permissão de assinatura (só apps com a mesma chave leem). Comandos: "como está seu cérebro", "abra o cérebro".
 - **Assinatura:** os dois apps são assinados com `nova-debug.keystore` (chave de debug pública no repositório, uso pessoal). Isso também permite atualizar o app sem desinstalar.
 - O workflow gera dois artefatos: `nova-apk` e `cerebro-apk`.
+
+## Conexão entre Nova e Cérebro (Nova 2.9, Cérebro 1.1)
+- A ordem de instalação não importa mais.
+- O Cérebro mostra no topo se a Nova está conectada, com a versão dela, e tem o botão "Abrir a Nova".
+- Se o celular recusar a instalação ("app não instalado"), desinstale a versão antiga (anterior à 2.8) e instale de novo. Isso apaga os dados do app antigo.

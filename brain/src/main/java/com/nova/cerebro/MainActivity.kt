@@ -23,9 +23,12 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
 
+    private val NOVA = "com.nova.assistente"
+
     private lateinit var info: TextView
     private lateinit var live: TextView
     private lateinit var result: TextView
+    private lateinit var link: TextView
     private val main = Handler(Looper.getMainLooper())
     private var alive = false
 
@@ -50,7 +53,14 @@ class MainActivity : Activity() {
         val p = StudyService.prefs(this)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(24), dp(18), dp(24)) }
         box.addView(text("Nova Cérebro", 26f, "#00E5FF"))
-        box.addView(text("Um segundo app que estuda sozinho e ajuda a Nova a saber mais. Instale este app antes da Nova, ou reinstale a Nova depois.", 13f, "#9FB3C8"))
+        box.addView(text("Um segundo app que estuda sozinho e ajuda a Nova a saber mais.", 13f, "#9FB3C8"))
+
+        link = text("", 14f, "#E8F4F8").apply { setPadding(0, dp(12), 0, 0) }
+        box.addView(link)
+        box.addView(btn("Abrir a Nova") {
+            val i = packageManager.getLaunchIntentForPackage(NOVA)
+            if (i != null) startActivity(i) else Toast.makeText(this, "A Nova não está instalada.", Toast.LENGTH_SHORT).show()
+        }, lp())
 
         info = text("", 14f, "#E8F4F8").apply { setPadding(0, dp(12), 0, 0) }
         live = text("", 13f, "#FFB74D")
@@ -122,6 +132,16 @@ class MainActivity : Activity() {
         setContentView(ScrollView(this).apply { addView(box); setBackgroundColor(Color.parseColor("#05080F")) })
     }
 
+    /** Diz se a Nova instalada consegue ler o Cérebro. */
+    private fun linkStatus(): String {
+        val v = try { packageManager.getPackageInfo(NOVA, 0).versionName } catch (e: PackageManager.NameNotFoundException) {
+            return "Nova: não encontrada neste celular."
+        }
+        return if (packageManager.checkPermission("com.nova.cerebro.permission.READ", NOVA) == PackageManager.PERMISSION_GRANTED)
+            "Nova $v: conectada ✓"
+        else "Nova $v: sem conexão. Instale a Nova mais nova (2.9 ou maior)."
+    }
+
     private fun requestNotif() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
@@ -160,6 +180,6 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); alive = true; main.post(tick) }
+    override fun onResume() { super.onResume(); link.text = linkStatus(); alive = true; main.post(tick) }
     override fun onPause() { alive = false; super.onPause() }
 }

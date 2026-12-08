@@ -44,7 +44,7 @@ object NovaBrainLink {
 
     fun status(): String {
         val c = ctx ?: return "Não consegui falar com o Cérebro agora."
-        if (!installed()) return "O Nova Cérebro não está instalado. É o segundo app: instale-o e depois reinstale a Nova, para eles se conectarem."
+        if (!installed()) return "O Nova Cérebro não está instalado. É o segundo app: instale-o para eles se conectarem."
         try {
             val cur = c.contentResolver.query(Uri.parse("content://$AUTH/stats"), null, null, null, null)
             if (cur != null) cur.use {
@@ -55,7 +55,7 @@ object NovaBrainLink {
                 }
             }
         } catch (e: SecurityException) {
-            return "O Cérebro está instalado, mas não me deixou ler. Os dois apps precisam ser da mesma versão de compilação. Reinstale a Nova depois do Cérebro."
+            return "O Cérebro está instalado, mas não me deixou ler. Os dois apps precisam ser da mesma versão de compilação. Instale a versão mais nova dos dois."
         } catch (e: Exception) { }
         return "O Cérebro está instalado, mas não respondeu. Abra o app dele uma vez."
     }
