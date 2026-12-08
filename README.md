@@ -266,3 +266,8 @@ Sem a chave, os comandos continuam funcionando normalmente.
 - `OrbView.kt` — o círculo animado
 
 O ícone do app foi feito a partir da imagem que você enviou (`icon-512.png` é a versão grande).
+
+## Emoções complexas (v2.4, fase 2)
+13 emoções simuladas com intensidade (alegria, empolgação, curiosidade, calma, carinho, gratidão, orgulho, surpresa, saudade, tristeza, ansiedade, frustração, tédio), que se misturam (dominante + secundária), 5 traços de personalidade (extroversão, humor, formalidade, empatia, curiosidade) e lembranças de momentos marcantes.
+Controle total do usuário: Ajustes → "Sentimentos da Nova" (liga/desliga tudo, liga/desliga cada emoção, desliga as negativas, sliders de valor e personalidade, restaurar padrão) ou por voz: "desligue seus sentimentos", "fique mais alegre", "seja mais formal", "sem emoções negativas", "detalhe seus sentimentos", "momentos marcantes".
+Emoções negativas são sempre leves (teto 60%). Mensagens de crise (CVV 188) nunca recebem enfeite emocional. Tudo é simulado e a Nova diz isso.

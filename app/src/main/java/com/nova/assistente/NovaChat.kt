@@ -29,7 +29,9 @@ class NovaChat(
         val n = NovaBrain.norm(raw)
         NovaMood.react(n)?.let { return it }
         NovaMood.chat(n)?.let { return it }
-        return NovaMood.decorate(core(raw, n))
+        val out = core(raw, n)
+        if (NovaBrain.UNKNOWN.contains(out)) NovaMood.stumped()
+        return NovaMood.decorate(out)
     }
 
     private fun core(raw: String, n: String): String {

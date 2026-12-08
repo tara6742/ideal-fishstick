@@ -625,7 +625,7 @@ class NovaBrain(
                 "nao quero mais viver|nao aguento mais viver|quero sumir pra sempre|pensando em morrer|pensando em me matar)\\b"
         )
 
-        private val UNKNOWN = listOf(
+        val UNKNOWN = listOf(
             "Ainda não sei responder isso. Você pode me ensinar: diga, quando eu disser tal coisa, responda tal coisa.",
             "Essa eu não sei. Posso contar uma piada, fazer uma conta, dizer uma capital ou aprender com você.",
             "Não tenho essa resposta ainda. Se quiser, me ensine dizendo: aprenda que tal coisa é tal coisa."

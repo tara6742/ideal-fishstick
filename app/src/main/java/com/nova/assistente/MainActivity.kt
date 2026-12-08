@@ -38,6 +38,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
+import android.widget.SeekBar
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -413,10 +414,15 @@ class MainActivity : Activity() {
             text = "Apps para a Nova explorar"
             setOnClickListener { showExploreDialog() }
         }
+        val moodBtn = Button(this).apply {
+            text = "Sentimentos da Nova"
+            setOnClickListener { showMoodDialog() }
+        }
         val linkBtn = Button(this).apply {
             text = "Vincular celulares"
             setOnClickListener { showLinkDialog() }
         }
+        box.addView(moodBtn)
         box.addView(keyInput)
         box.addView(nameInput)
         box.addView(personaInput)
@@ -703,6 +709,59 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------
     // Apps que a Nova pode explorar para aprender
     // ------------------------------------------------------------------
+
+    private fun showMoodDialog() {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(8))
+        }
+        fun title(t: String) = TextView(this).apply {
+            text = t; textSize = 15f; setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(14), 0, dp(4))
+        }
+        fun slider(v: Float, on: (Float) -> Unit) = SeekBar(this).apply {
+            max = 100; progress = Math.round(v * 100)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { if (fromUser) on(p / 100f) }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+        box.addView(TextView(this).apply {
+            text = "As emoções da Nova são simuladas: mudam o jeito dela responder, mas ela é uma IA. Tudo aqui é opcional."
+            textSize = 13f
+        })
+        box.addView(Switch(this).apply {
+            text = "Sentimentos ligados"; isChecked = NovaMood.isOn()
+            setOnCheckedChangeListener { _, c -> NovaMood.setOn(c); moodView.text = NovaMood.badge() }
+        })
+        box.addView(Switch(this).apply {
+            text = "Permitir emoções negativas (sempre leves)"; isChecked = NovaMood.negOn()
+            setOnCheckedChangeListener { _, c -> NovaMood.setNeg(c); moodView.text = NovaMood.badge() }
+        })
+        box.addView(title("Emoções: ligar/desligar e jeito natural dela"))
+        for (e in NovaMood.EMOS) {
+            box.addView(Switch(this).apply {
+                text = e.label; isChecked = NovaMood.emoOn(e.id)
+                setOnCheckedChangeListener { _, c -> NovaMood.setEmoOn(e.id, c); moodView.text = NovaMood.badge() }
+            })
+            box.addView(slider(NovaMood.baseOf(e.id)) { NovaMood.setBase(e.id, it); moodView.text = NovaMood.badge() })
+        }
+        box.addView(title("Personalidade"))
+        for (t in NovaMood.TRAITS) {
+            box.addView(TextView(this).apply { text = t.label; textSize = 13f })
+            box.addView(slider(NovaMood.trait(t.id)) { NovaMood.setTrait(t.id, it) })
+        }
+        val sv = ScrollView(this).apply { addView(box) }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Sentimentos da Nova")
+            .setView(sv)
+            .setPositiveButton("Fechar") { _, _ -> moodView.text = NovaMood.badge() }
+            .setNeutralButton("Restaurar padrão") { _, _ ->
+                NovaMood.resetAll(); moodView.text = NovaMood.badge()
+                Toast.makeText(this, "Emoções e personalidade restauradas.", Toast.LENGTH_LONG).show()
+            }
+            .show()
+    }
 
     private fun showExploreDialog() {
         val pm = packageManager
