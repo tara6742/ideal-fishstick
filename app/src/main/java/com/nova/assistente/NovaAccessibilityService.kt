@@ -167,6 +167,73 @@ class NovaAccessibilityService : AccessibilityService() {
         return target?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) ?: false
     }
 
+    private val SEARCHY = Regex("search|pesquis|busca|procur")
+
+    private fun isSearchy(node: AccessibilityNodeInfo): Boolean {
+        val s = listOfNotNull(
+            node.viewIdResourceName, node.hintText?.toString(), node.contentDescription?.toString(), node.text?.toString()
+        ).joinToString(" ").lowercase()
+        return SEARCHY.containsMatchIn(s)
+    }
+
+    /** Campo de busca visível: um campo de texto com cara de busca, nunca de senha. */
+    private fun findSearchField(): AccessibilityNodeInfo? {
+        val root = rootInActiveWindow ?: return null
+        var found: AccessibilityNodeInfo? = null
+        walk(root) { n ->
+            if (found == null && n.isEditable && n.isVisibleToUser && !n.isPassword && isSearchy(n)) found = n
+        }
+        return found
+    }
+
+    /** Toca no botão ou ícone de busca (só o de busca) para abrir o campo. */
+    private fun clickSearchButton(): Boolean {
+        val root = rootInActiveWindow ?: return false
+        var target: AccessibilityNodeInfo? = null
+        walk(root) { n ->
+            if (target == null && !n.isEditable && n.isVisibleToUser && isSearchy(n)) {
+                var c: AccessibilityNodeInfo? = n
+                var depth = 0
+                while (c != null && !c.isClickable && depth < 4) { c = c.parent; depth++ }
+                if (c != null && c.isClickable) target = c
+            }
+        }
+        return target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false
+    }
+
+    /**
+     * Escreve [term] no campo de busca do app que está na frente e envia a busca. Só mexe em campo de busca,
+     * nunca em senha. Devolve falso se não achou onde pesquisar.
+     */
+    fun searchInFrontApp(term: String): Boolean {
+        var field = findSearchField()
+        if (field == null) {
+            if (!clickSearchButton()) return false
+            Thread.sleep(1500)
+            field = findSearchField()
+            if (field == null) {
+                // depois de abrir a busca, aceita o único campo de texto que apareceu (sem senha)
+                val root = rootInActiveWindow ?: return false
+                val fields = ArrayList<AccessibilityNodeInfo>()
+                walk(root) { n -> if (n.isEditable && n.isVisibleToUser && !n.isPassword) fields.add(n) }
+                field = if (fields.size == 1) fields[0] else null
+            }
+        }
+        val f = field ?: return false
+        f.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+        f.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        val args = android.os.Bundle()
+        args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, term)
+        if (!f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return false
+        Thread.sleep(800)
+        var sent = false
+        if (Build.VERSION.SDK_INT >= 30) {
+            sent = f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        }
+        if (!sent) sent = clickSearchButton()
+        return sent
+    }
+
     /** Tira uma captura da tela (Android 11 ou mais novo). Devolve null se não conseguir. */
     fun screenshot(callback: (Bitmap?) -> Unit) {
         if (Build.VERSION.SDK_INT < 30) {

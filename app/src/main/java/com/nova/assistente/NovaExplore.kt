@@ -44,6 +44,75 @@ object NovaExplore {
         pkg
     }
 
+    private val SEARCH = Regex("^(?:pesquis\\w+|procur\\w+|busc\\w+)\\s+(.+?)\\s+(?:no|na|pelo|pela|dentro d[oa])\\s+(?:app |aplicativo )?(.+)$")
+
+    /** "Pesquise gatos no app Wikipédia": abre o app liberado, usa a busca dele e lê o resultado. */
+    private fun handleSearch(ctx: Context, prefs: SharedPreferences, n: String, say: (String) -> Unit): Boolean {
+        val m = SEARCH.find(n) ?: return false
+        val term = m.groupValues[1].trim()
+        val name = m.groupValues[2].trim()
+        val app = selected(prefs).map { Pair(it, labelOf(ctx, it)) }
+            .filter { !isBlocked(it.first, it.second) }
+            .firstOrNull { val l = NovaBrain.norm(it.second); l.isNotEmpty() && (l.contains(name) || name.contains(l)) }
+            ?: return false
+        val svc = NovaAccessibilityService.instance
+        if (svc == null) {
+            say("Ative o controle do celular da Nova, em Ajustes, Acessibilidade.")
+            return true
+        }
+        if (running) {
+            say("Já estou explorando outra coisa. Diga parar de explorar.")
+            return true
+        }
+        say("Vou pesquisar $term no ${app.second}. Não mexa no celular até eu terminar.")
+        running = true
+        stopFlag = false
+        Thread {
+            val out = try {
+                searchOne(ctx, svc, app.first, app.second, term)
+            } catch (e: Exception) {
+                "Não consegui pesquisar agora."
+            } finally {
+                running = false
+            }
+            say(out)
+        }.start()
+        return true
+    }
+
+    private fun searchOne(ctx: Context, svc: NovaAccessibilityService, pkg: String, label: String, term: String): String {
+        val launch = ctx.packageManager.getLaunchIntentForPackage(pkg) ?: return "Não consegui abrir o $label."
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(launch)
+        var waited = 0
+        while (svc.frontPackage() != pkg && waited < 8000) { Thread.sleep(500); waited += 500 }
+        if (svc.frontPackage() != pkg) return "Não consegui abrir o $label."
+        Thread.sleep(2000)
+        if (!svc.searchInFrontApp(term)) return "Não achei onde pesquisar dentro do $label."
+        Thread.sleep(3500)
+
+        val seen = LinkedHashSet<String>()
+        for (i in 0 until 4) {
+            if (stopFlag || svc.frontPackage() != pkg) break
+            seen.addAll(svc.visibleLines())
+            if (!svc.scrollDown()) break
+            Thread.sleep(1500)
+        }
+        val lines = seen.filter { it.length >= 25 }.distinct().take(40)
+        if (lines.isEmpty()) return "Pesquisei $term no $label, mas não consegui ler os resultados."
+        val passages = ArrayList<String>()
+        val sb = StringBuilder()
+        for (line in lines) {
+            if (sb.length + line.length > 400) { passages.add(sb.toString().trim()); sb.setLength(0) }
+            sb.append(line).append(' ')
+        }
+        if (sb.isNotBlank()) passages.add(sb.toString().trim())
+        val novos = NovaKb.add("App $label: $term", passages)
+        NovaMood.learned()
+        val resumo = lines.take(3).joinToString(". ").take(380)
+        return "Pesquisei $term no $label. Encontrei: $resumo. Guardei $novos trechos para lembrar depois."
+    }
+
     /** Interpreta frases como "explore o app Wikipédia". Devolve verdadeiro se tratou a frase. */
     fun handle(ctx: Context, prefs: SharedPreferences, raw: String, say: (String) -> Unit): Boolean {
         val n = NovaBrain.norm(raw)
@@ -51,6 +120,7 @@ object NovaExplore {
             if (running) { stopFlag = true; say("Parando de explorar.") } else say("Não estou explorando nada agora.")
             return true
         }
+        if (handleSearch(ctx, prefs, n, say)) return true
         val all = ALL.containsMatchIn(n)
         val one = if (all) null else ONE.find(n)
         if (!all && one == null) return false

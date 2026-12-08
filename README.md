@@ -87,9 +87,21 @@ para ver quantos trechos tem guardados, e "esqueça o que você aprendeu da inte
 Importante: isso não é uma rede neural como o ChatGPT. Ela acha e junta frases de fontes reais, não inventa texto novo.
 Para conversa livre de verdade, use a chave da Claude.
 
+**Personalidade e humor (fase 1, básica):** a Nova tem um humor simulado que muda com as conversas: alegria, curiosidade, calma,
+energia (depende da hora) e vínculo. Elogios deixam ela mais animada, ofensas pesam, e quando você some por dias ela diz que sentiu
+saudade. O humor aparece embaixo do nome e dá um toque no jeito de responder. Pergunte "como você está?", "qual sua personalidade?"
+ou "você tem sentimentos?". Ela responde com honestidade: é uma IA, o humor é simulado. Nas próximas versões a personalidade ganha
+mais camadas.
+
+**Pesquisar dentro dos apps escolhidos:** diga "pesquise gatos no app Wikipédia". Nos apps que você marcou em Ajustes, a Nova abre
+o app, toca no ícone de busca, escreve o termo no campo de busca (nunca em senha), envia, lê os resultados e guarda na base de conhecimento.
+Só funciona nos apps liberados e fora da lista bloqueada.
+
+**Interface:** fundo em degradê, balões de conversa, botões arredondados e um campo para escrever quando não dá para falar.
+
 **Explorar apps para aprender:** em Ajustes, toque em "Apps para a Nova explorar" e marque os apps que ela pode ler (jornais, Wikipédia,
 receitas, jogos...). Depois diga "explorar os apps selecionados" ou "explore o app Wikipédia". A Nova abre o app, lê o que aparece,
-rola a tela umas 10 vezes e guarda o texto na base de conhecimento do celular. Ela só lê e rola: não clica, não digita, não compra,
+rola a tela umas 10 vezes e guarda o texto na base de conhecimento do celular. Ao explorar, ela só lê e rola. Só na pesquisa dentro do app ela toca no botão de busca e escreve o termo. Ela não compra,
 não curte e não envia nada. Campos de senha são ignorados. Bancos, mensagens, e-mail, senhas, galeria e ajustes ficam bloqueados e nem
 aparecem na lista. Precisa do controle do celular (acessibilidade) ligado e da tela desbloqueada. "Parar de explorar" cancela.
 

@@ -20,6 +20,8 @@ import android.media.ExifInterface
 import android.net.Uri
 import android.app.SearchManager
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.inputmethod.EditorInfo
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -52,7 +54,8 @@ class MainActivity : Activity() {
     private fun assistantName(): String =
         (prefs.getString("assistant_name", "Nova") ?: "Nova").ifBlank { "Nova" }
     private lateinit var statusView: TextView
-    private lateinit var logView: TextView
+    private lateinit var logBox: LinearLayout
+    private lateinit var moodView: TextView
     private lateinit var logScroll: ScrollView
     private lateinit var speaker: Speaker
     private lateinit var commands: CommandProcessor
@@ -88,6 +91,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         NovaKb.init(this)
         prefs = getSharedPreferences("nova", MODE_PRIVATE)
+        NovaMood.init(prefs)
         brain = NovaBrain(prefs) { assistantName() }
         continuous = prefs.getBoolean("continuous", false)
         commands = CommandProcessor(this)
@@ -159,8 +163,11 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(bg)
-            setPadding(dp(20), dp(36), dp(20), dp(20))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.parseColor("#0B1A2E"), bg, Color.parseColor("#061A22"))
+            )
+            setPadding(dp(18), dp(36), dp(18), dp(16))
         }
 
         titleView = TextView(this).apply {
@@ -171,8 +178,20 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         }
 
-        statusView = TextView(this).apply {
+        moodView = TextView(this).apply {
             setTextColor(dim)
+            textSize = 12f
+            gravity = Gravity.CENTER
+            text = NovaMood.badge()
+            setPadding(dp(12), dp(3), dp(12), dp(3))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(Color.parseColor("#0F2230"))
+            }
+        }
+
+        statusView = TextView(this).apply {
+            setTextColor(soft)
             textSize = 14f
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, 0)
@@ -181,11 +200,14 @@ class MainActivity : Activity() {
         orb = OrbView(this)
         orb.setOnClickListener { onOrbTapped() }
 
-        logView = TextView(this).apply {
-            setTextColor(soft)
-            textSize = 15f
+        logBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
         }
-        logScroll = ScrollView(this).apply { addView(logView) }
+        logScroll = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            addView(logBox)
+        }
 
         val contSwitch = Switch(this).apply {
             text = "Contínuo"
@@ -193,28 +215,99 @@ class MainActivity : Activity() {
             isChecked = continuous
             setOnCheckedChangeListener { _, on -> onContinuousChanged(on) }
         }
-        val settingsBtn = Button(this).apply {
-            text = "Ajustes"
-            setOnClickListener { showSettings() }
-        }
-        val photoBtn = Button(this).apply {
-            text = "Foto"
-            setOnClickListener { pickPhoto() }
-        }
+        val settingsBtn = pill("Ajustes") { showSettings() }
+        val photoBtn = pill("Foto") { pickPhoto() }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, 0)
             addView(contSwitch, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(photoBtn)
+            addView(photoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(8) })
             addView(settingsBtn)
         }
 
+        // campo para escrever, quando não dá para falar
+        val input = EditText(this).apply {
+            hint = "Escreva para a Nova…"
+            setHintTextColor(dim)
+            setTextColor(soft)
+            textSize = 15f
+            setSingleLine()
+            imeOptions = EditorInfo.IME_ACTION_SEND
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(22).toFloat()
+                setColor(Color.parseColor("#0F1B26"))
+                setStroke(dp(1), Color.parseColor("#1F3A4D"))
+            }
+        }
+        fun sendTyped() {
+            val t = input.text.toString().trim()
+            if (t.isEmpty()) return
+            input.setText("")
+            if (state == OrbView.State.SPEAKING) speaker.stop()
+            if (state == OrbView.State.LISTENING) recognizer?.cancel()
+            process(t)
+        }
+        input.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_SEND) { sendTyped(); true } else false
+        }
+        val sendBtn = pill("Enviar") { sendTyped() }
+        val inputRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, 0)
+            addView(input, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(8) })
+            addView(sendBtn)
+        }
+
         root.addView(titleView)
+        root.addView(moodView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
         root.addView(statusView)
         root.addView(orb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(logScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150)))
+        root.addView(logScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)))
+        root.addView(inputRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         return root
+    }
+
+    /** Botão arredondado com contorno azul. */
+    private fun pill(label: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        setTextColor(cyan)
+        textSize = 14f
+        minHeight = 0
+        minimumHeight = dp(40)
+        setPadding(dp(18), dp(6), dp(18), dp(6))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(22).toFloat()
+            setColor(Color.parseColor("#0F2230"))
+            setStroke(dp(1), cyan)
+        }
+        setOnClickListener { onClick() }
+    }
+
+    /** Balão de conversa: o seu à direita, o da Nova à esquerda. */
+    private fun bubble(who: String, text: String): View {
+        val mine = who == "Você"
+        val tv = TextView(this).apply {
+            this.text = text
+            textSize = 15f
+            setTextColor(if (mine) Color.parseColor("#001018") else soft)
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            maxWidth = (resources.displayMetrics.widthPixels * 0.78).toInt()
+            background = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(if (mine) Color.parseColor("#7FE9F7") else Color.parseColor("#14222F"))
+                if (!mine) setStroke(dp(1), Color.parseColor("#1F3A4D"))
+            }
+        }
+        tv.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            gravity = if (mine) Gravity.END else Gravity.START
+            topMargin = dp(6)
+        }
+        return tv
     }
 
     private fun setState(s: OrbView.State) {
@@ -229,9 +322,9 @@ class MainActivity : Activity() {
     }
 
     private fun addLog(who: String, text: String) {
-        log.addLast("$who: $text")
-        while (log.size > 6) log.removeFirst()
-        logView.text = log.joinToString("\n\n")
+        logBox.addView(bubble(who, text))
+        while (logBox.childCount > 14) logBox.removeViewAt(0)
+        moodView.text = NovaMood.badge()
         logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
     }
 

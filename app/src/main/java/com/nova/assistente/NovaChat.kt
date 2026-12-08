@@ -18,12 +18,21 @@ class NovaChat(
 ) {
     private val learn = NovaLearn(prefs)
 
+    init {
+        NovaMood.init(prefs)
+    }
+
     private val LEARN = Regex("^(?:aprenda|aprende|estude|estuda)\\s+(?:sobre|a respeito de|tudo sobre)\\s+(.+)$", RegexOption.IGNORE_CASE)
     private val STUDY_MANY = Regex("^(?:estude|estuda|aprenda|aprende)\\s+(?:os |esses |estes )?(?:assuntos|temas|topicos|tópicos)[:\\s]+(.+)$", RegexOption.IGNORE_CASE)
 
     fun ask(raw: String): String {
         val n = NovaBrain.norm(raw)
+        NovaMood.react(n)?.let { return it }
+        NovaMood.chat(n)?.let { return it }
+        return NovaMood.decorate(core(raw, n))
+    }
 
+    private fun core(raw: String, n: String): String {
         command(raw, n)?.let { return it }
 
         val c = NovaContext.chat(n)
@@ -35,7 +44,7 @@ class NovaChat(
             val s = NovaContext.subject
             val r = web.more(s)
             val t = web.lastTitle
-            if (t != null) learn.save(s, t, web.lastText.orEmpty())
+            if (t != null) { learn.save(s, t, web.lastText.orEmpty()); NovaMood.learned() }
             return r
         }
 
@@ -134,6 +143,7 @@ class NovaChat(
             val r = try { NovaResearch.answer(q) } catch (e: Exception) { null }
             if (r != null) {
                 NovaContext.remember(q, r.title)
+                NovaMood.learned()
                 return r.text
             }
         }
