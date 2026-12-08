@@ -128,7 +128,10 @@ class CommandProcessor(private val ctx: Context) {
 
         // ---- programar (a resposta vem depois, pela Claude) ----
         if (has("""^(?:programar|programa|programe)\b""") ||
-            has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|desenvolver|desenvolva)\s+(?:um |uma |o |a )?(?:codigo|script|programa|app|aplicativo|site|pagina|jogo|funcao|calculadora|bot|cronometro|timer|lista|contador|sorteador|conversor|gerador|relogio|tabuada|bloco|lanterna|desenho)\b""")
+            has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|mostre|me de)\s+(?:em|usando|com)\s+(?:python|kotlin|javascript|js)\b""") ||
+            has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere)\s+(?:um |uma |o |a )?(?:2048|forca|campo minado|bingo|pomodoro|flashcards?|diario|letreiro|gastos|juros)\b""") ||
+            has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|desenvolver|desenvolva)\s+(?:um |uma |o |a )?(?:codigo|script|programa|app|aplicativo|site|pagina|jogo|funcao|calculadora|bot|cronometro|timer|lista|contador|sorteador|conversor|gerador|relogio|tabuada|bloco|lanterna|desenho|quiz|piano|pong|flappy|clicker|paleta|curriculo|imagens?|foto|figura|ilustracao|arte|wallpaper|logo|logotipo)\b""") ||
+            has("""^(?:desenhe|desenha|me mostre uma imagem)\s+\S""")
         ) {
             onCode?.invoke(spoken)
             return ASYNC

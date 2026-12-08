@@ -271,3 +271,9 @@ O ícone do app foi feito a partir da imagem que você enviou (`icon-512.png` é
 13 emoções simuladas com intensidade (alegria, empolgação, curiosidade, calma, carinho, gratidão, orgulho, surpresa, saudade, tristeza, ansiedade, frustração, tédio), que se misturam (dominante + secundária), 5 traços de personalidade (extroversão, humor, formalidade, empatia, curiosidade) e lembranças de momentos marcantes.
 Controle total do usuário: Ajustes → "Sentimentos da Nova" (liga/desliga tudo, liga/desliga cada emoção, desliga as negativas, sliders de valor e personalidade, restaurar padrão) ou por voz: "desligue seus sentimentos", "fique mais alegre", "seja mais formal", "sem emoções negativas", "detalhe seus sentimentos", "momentos marcantes".
 Emoções negativas são sempre leves (teto 60%). Mensagens de crise (CVV 188) nunca recebem enfeite emocional. Tudo é simulado e a Nova diz isso.
+
+## Programar sem chave, bem mais forte (v2.5)
+- 16 novos mini apps prontos (2048, forca, campo minado, pegue as estrelas, bingo, pomodoro, gastos, flashcards, diário, juros, times, idade, letreiro LED, desconto, ideias, parabéns).
+- Montador genérico: "criar um app de X" (lista com anotações, salva no aparelho) e "criar um jogo de X" (jogo de toques com emoji do tema), para qualquer tema.
+- Funções prontas em Python, JavaScript e Kotlin (fatorial, fibonacci, primo, palíndromo, ordenação, busca binária e mais).
+- Imagens por IA gratuita (precisa de internet) com arte offline de reserva, como antes.

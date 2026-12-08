@@ -627,7 +627,7 @@ class MainActivity : Activity() {
         statusView.text = "Programando…"
         Thread {
             val hasKey = prefs.getString("api_key", "").orEmpty().trim().isNotEmpty()
-            val reply = if (!hasKey) {
+            val reply = if (!hasKey || OfflineCoder.isImage(NovaBrain.norm(request))) {
                 OfflineCoder.generate(request) ?: OfflineCoder.unavailable()
             } else try {
                 claude.code(request)

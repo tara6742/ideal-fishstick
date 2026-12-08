@@ -6,27 +6,59 @@ package com.nova.assistente
  */
 object OfflineCoder {
 
-    private class T(val title: String, val css: String, val body: String, val js: String)
+    internal class T(val title: String, val css: String, val body: String, val js: String)
 
     val NAMES = "calculadora, jogo da velha, cronômetro, timer, lista de tarefas, lista de compras, contador, sorteador, " +
         "dado, jogo da memória, pedra papel e tesoura, adivinhe o número, IMC, gerador de senha, jogo da cobrinha, " +
-        "bloco de notas, desenho, conversor de unidades, relógio, lanterna e tabuada"
+        "bloco de notas, desenho, conversor de unidades, relógio, lanterna, tabuada, pong, flappy, clicker, cara ou coroa, gorjeta, piano, " +
+        "teste de reflexo, digitação, paleta de cores, hábitos, contagem de dias, quiz Marvel, quiz de matemática, currículo e site pessoal, " +
+        "além de: " + OfflineMore.NAMES + ". Também faço imagens: diga, por exemplo, gere uma imagem de um dragão"
 
     /** Devolve a resposta com um bloco de código HTML, ou null se não tiver modelo para o pedido. */
     fun generate(request: String): String? {
         val n = NovaBrain.norm(request)
-        val t = pick(n) ?: return null
-        val html = page(t)
-        return "Fiz o app ${t.title}. Ele roda dentro do celular, sem internet.\n```html\n$html\n```"
+        if (isImage(n)) return image(request)
+        OfflineMore.snippet(n)?.let { return it }
+        val t = pick(n) ?: OfflineMore.pick(n) ?: return OfflineMore.generic(request)
+        val title = nameOf(request) ?: t.title
+        val html = themed(page(t, title), n)
+        return "Fiz o app $title. Ele roda dentro do celular, sem internet. Dá para pedir cores (azul, vermelho, verde, roxo, rosa, laranja, claro) e nome (chamado X).\n```html\n$html\n```"
+    }
+
+    /** Nome pedido pelo usuário: "chamado Super Lista", "com o nome Meu Site". */
+    private fun nameOf(request: String): String? {
+        val m = Regex("(?:chamad[oa]|com o nome|de nome|nome)\\s+[\"“]?([\\p{L}0-9][\\p{L}0-9 ]{1,28})", RegexOption.IGNORE_CASE).find(request) ?: return null
+        return m.groupValues[1].trim().split(" ").take(4).joinToString(" ").replace("<", "").replace("&", "")
+    }
+
+    private val THEMES = listOf(
+        Triple("\\b(vermelh\\w*)\\b", "#ff5252", "#e53935"),
+        Triple("\\b(verde)\\b", "#69f0ae", "#43a047"),
+        Triple("\\b(roxo|roxa|violeta)\\b", "#b388ff", "#7e57c2"),
+        Triple("\\b(rosa)\\b", "#ff80ab", "#ec407a"),
+        Triple("\\b(laranja)\\b", "#ffab40", "#fb8c00"),
+        Triple("\\b(amarel\\w*)\\b", "#ffe082", "#fbc02d")
+    )
+
+    private fun themed(html: String, n: String): String {
+        var h = html
+        for ((re, a, a2) in THEMES) if (has(n, re)) { h = h.replace("#00e5ff", a).replace("#00bcd4", a2); break }
+        if (has(n, "\\b(claro|clara|branco|branca)\\b")) {
+            h = h.replace("#0b1620", "#f4f8fb").replace("#e8f4f8", "#12232f").replace("#12232f;color:#12232f", "#ffffff;color:#12232f")
+        }
+        return h
     }
 
     fun unavailable(): String =
-        "Sem a chave da Claude eu só sei montar apps prontos: $NAMES. " +
-            "Diga, por exemplo: criar um app de cronômetro. Para outras ideias, use a chave nos Ajustes."
+        "Não entendi qual app ou código fazer. Diga, por exemplo: criar um app de cronômetro, criar um jogo de dragão, ou escreva em Python uma função de fatorial. Modelos prontos: $NAMES."
 
-    private fun has(n: String, re: String) = Regex(re).containsMatchIn(n)
+    internal fun has(n: String, re: String) = Regex(re).containsMatchIn(n)
 
     private fun pick(n: String): T? = when {
+        has(n, "\\b(dias para|dias ate|quantos dias falta\\w*|contagem de dias|countdown)\\b") -> CONTAGEM
+        has(n, "\\b(curriculo|cv)\\b") -> CURRICULO
+        has(n, "\\b(quiz|perguntas e respostas)\\b") -> if (has(n, "\\b(matematica|contas?|soma|tabuada)\\b")) QMAT else QMARVEL
+        has(n, "\\b(site|landing|portfolio|portifolio|cartao de visita|pagina pessoal)\\b") -> SITE
         has(n, "\\bcalculadora\\b") -> CALC
         has(n, "\\b(velha|jogo da velha)\\b") -> VELHA
         has(n, "\\b(cronometro)\\b") -> CRONO
@@ -47,19 +79,29 @@ object OfflineCoder {
         has(n, "\\b(relogio|horas)\\b") -> RELOGIO
         has(n, "\\b(lanterna)\\b") -> LANTERNA
         has(n, "\\b(tabuada)\\b") -> TABUADA
+        has(n, "\\b(pong)\\b") -> PONG
+        has(n, "\\b(flappy|flap|passarinho)\\b") -> FLAPPY
+        has(n, "\\b(clicker|clique|incremental)\\b") -> CLICKER
+        has(n, "\\b(cara ou coroa|moeda)\\b") -> MOEDA
+        has(n, "\\b(gorjeta|dividir (a )?conta|racha\\w*)\\b") -> GORJETA
+        has(n, "\\b(piano|teclado musical|instrumento)\\b") -> PIANO
+        has(n, "\\b(reflexo|reacao)\\b") -> REFLEXO
+        has(n, "\\b(digitar|digitacao|datilografia)\\b") -> DIGITAR
+        has(n, "\\b(paleta|cores)\\b") -> PALETA
+        has(n, "\\b(habitos?|rotina)\\b") -> HABITOS
         else -> null
     }
 
-    private fun page(t: T): String = """<!doctype html>
+    internal fun page(t: T, title: String = t.title): String = """<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${t.title}</title><style>
+<title>$title</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#0b1620;color:#e8f4f8;display:flex;flex-direction:column;align-items:center;padding:16px;min-height:100vh}
 h1{font-size:20px;margin:8px 0 16px;color:#00e5ff}
 button{background:#00bcd4;color:#001;border:0;border-radius:12px;padding:12px 16px;font-size:18px;margin:4px}
 button:active{filter:brightness(.8)}
 input,textarea,select{background:#12232f;color:#e8f4f8;border:1px solid #2a4a5c;border-radius:10px;padding:10px;font-size:18px;width:100%;max-width:420px;margin:4px 0}
 ${t.css}
-</style></head><body><h1>${t.title}</h1>${t.body}<script>${t.js}</script></body></html>"""
+</style></head><body><h1>$title</h1>${t.body}<script>${t.js}</script></body></html>"""
 
     // ------------------------------------------------------------------
 
@@ -206,4 +248,181 @@ up();setInterval(up,1000);""")
         """<input id="n" type="number" value="7" style="max-width:120px"><button onclick="g()">Mostrar</button><div id="r" style="font-size:22px;line-height:1.6;margin:16px"></div>""",
         """function g(){var n=parseInt(document.getElementById('n').value)||0,h='';for(var i=1;i<=10;i++)h+=n+' × '+i+' = '+(n*i)+'<br>';document.getElementById('r').innerHTML=h}
 g();""")
+
+    // ------------------------------------------------------------------
+    // Novos modelos (v2.5)
+    // ------------------------------------------------------------------
+
+    private val PONG = T("Pong",
+        "canvas{background:#12232f;border-radius:8px;touch-action:none;max-width:100%}",
+        """<canvas id="c" width="300" height="400"></canvas><div>Arraste o dedo para mexer a raquete</div>""",
+        """var c=document.getElementById('c'),x=c.getContext('2d'),W=300,H=400,p=110,bx=150,by=200,vx=3,vy=3,s=0;
+function mv(e){var r=c.getBoundingClientRect(),q=e.touches?e.touches[0]:e;p=(q.clientX-r.left)*W/r.width-40;p=Math.max(0,Math.min(W-80,p));e.preventDefault()}
+c.addEventListener('touchmove',mv,{passive:false});c.addEventListener('touchstart',mv,{passive:false});c.addEventListener('mousemove',mv);
+function loop(){x.fillStyle='#12232f';x.fillRect(0,0,W,H);bx+=vx;by+=vy;
+if(bx<6||bx>W-6)vx=-vx;if(by<6)vy=-vy;
+if(by>H-24&&by<H-10&&bx>p&&bx<p+80&&vy>0){vy=-vy*1.04;vx*=1.04;s++}
+if(by>H){s=0;bx=150;by=200;vx=3;vy=3}
+x.fillStyle='#00e5ff';x.fillRect(p,H-20,80,10);x.beginPath();x.arc(bx,by,6,0,7);x.fill();
+x.fillStyle='#fff';x.font='20px sans-serif';x.fillText('Pontos: '+s,10,24);requestAnimationFrame(loop)}
+loop();""")
+
+    private val FLAPPY = T("Flappy",
+        "canvas{background:#12232f;border-radius:8px;touch-action:none;max-width:100%}",
+        """<canvas id="c" width="320" height="480"></canvas><div>Toque para pular</div>""",
+        """var c=document.getElementById('c'),x=c.getContext('2d'),W=320,H=480,y=200,v=0,pipes=[],f=0,s=0,dead=false;
+function flap(e){if(dead){y=200;v=0;pipes=[];s=0;f=0;dead=false}else v=-6;if(e&&e.preventDefault)e.preventDefault()}
+c.addEventListener('touchstart',flap,{passive:false});c.addEventListener('mousedown',flap);
+function loop(){x.fillStyle='#12232f';x.fillRect(0,0,W,H);
+if(!dead){v+=0.35;y+=v;f++;if(f%90==1)pipes.push({x:W,g:60+Math.random()*(H-260),d:0});
+ pipes.forEach(function(p){p.x-=2.2;if(!p.d&&p.x+40<60){p.d=1;s++}
+ if(72>p.x&&48<p.x+40&&(y-12<p.g||y+12>p.g+130))dead=true});
+ pipes=pipes.filter(function(p){return p.x>-50});
+ if(y>H||y<0)dead=true}
+x.fillStyle='#69f0ae';pipes.forEach(function(p){x.fillRect(p.x,0,40,p.g);x.fillRect(p.x,p.g+130,40,H)});
+x.fillStyle='#00e5ff';x.beginPath();x.arc(60,y,12,0,7);x.fill();
+x.fillStyle='#fff';x.font='16px sans-serif';x.fillText(dead?'Fim! Toque para jogar de novo. Pontos: '+s:'Pontos: '+s,10,26);requestAnimationFrame(loop)}
+loop();""")
+
+    private val CLICKER = T("Clicker", "",
+        """<div id="n" style="font-size:56px;margin:10px">0</div><button id="b" style="font-size:40px;padding:30px 50px">👆</button><div id="u" style="margin-top:14px"></div>""",
+        """var n=0,pc=1,auto=0,c1=10,c2=50;
+try{var s=JSON.parse(localStorage.getItem('nova-clk')||'{}');n=s.n||0;pc=s.pc||1;auto=s.auto||0;c1=s.c1||10;c2=s.c2||50}catch(e){}
+function save(){try{localStorage.setItem('nova-clk',JSON.stringify({n:n,pc:pc,auto:auto,c1:c1,c2:c2}))}catch(e){}}
+function draw(){document.getElementById('n').textContent=n;var u=document.getElementById('u');u.innerHTML='';
+ [['+1 por toque ('+c1+')',function(){if(n>=c1){n-=c1;pc++;c1=Math.ceil(c1*1.6)}}],['+1 por segundo ('+c2+')',function(){if(n>=c2){n-=c2;auto++;c2=Math.ceil(c2*1.7)}}]].forEach(function(a){var q=document.createElement('button');q.textContent=a[0];q.onclick=function(){a[1]();draw();save()};u.appendChild(q)})}
+document.getElementById('b').onclick=function(){n+=pc;draw();save()};
+setInterval(function(){if(auto){n+=auto;draw();save()}},1000);draw();""")
+
+    private val MOEDA = T("Cara ou coroa", "",
+        """<div id="m" style="font-size:90px;margin:20px">🪙</div><button onclick="t()">Jogar a moeda</button><div id="r" style="font-size:26px;margin:14px"></div>""",
+        """function t(){var m=document.getElementById('m'),k=0;var iv=setInterval(function(){m.textContent=k%2?'🪙':'⚪';k++;if(k>8){clearInterval(iv);var c=Math.random()<0.5;m.textContent=c?'👑':'🦁';document.getElementById('r').textContent=c?'Coroa':'Cara'}},90)}""")
+
+    private val GORJETA = T("Gorjeta e conta dividida", "",
+        """<input id="a" type="number" placeholder="Valor da conta (R$)"><input id="p" type="number" value="10" placeholder="Gorjeta (%)"><input id="q" type="number" value="1" placeholder="Pessoas"><button onclick="c()">Calcular</button><div id="r" style="font-size:22px;line-height:1.6;margin:14px;text-align:center"></div>""",
+        """function c(){var a=parseFloat(document.getElementById('a').value),p=parseFloat(document.getElementById('p').value)||0,q=parseInt(document.getElementById('q').value)||1;
+if(isNaN(a)){document.getElementById('r').textContent='Digite o valor da conta';return}
+var g=a*p/100,t=a+g,f=function(v){return 'R$ '+v.toFixed(2).replace('.',',')};
+document.getElementById('r').innerHTML='Gorjeta: '+f(g)+'<br>Total: '+f(t)+'<br>Cada pessoa paga: <b>'+f(t/q)+'</b>'}""")
+
+    private val PIANO = T("Piano", "#k{display:flex;flex-wrap:wrap;justify-content:center}",
+        """<div id="k"></div><div>Toque nas teclas</div>""",
+        """var N=[['Dó',261.63],['Ré',293.66],['Mi',329.63],['Fá',349.23],['Sol',392],['Lá',440],['Si',493.88],['Dó',523.25]];var A=null;
+N.forEach(function(k){var b=document.createElement('button');b.textContent=k[0];b.style.cssText='width:70px;height:160px;background:#fff;color:#000';b.onclick=function(){play(k[1])};document.getElementById('k').appendChild(b)});
+function play(f){try{A=A||new (window.AudioContext||window.webkitAudioContext)();var o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0.4,A.currentTime);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+0.8);o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+0.8)}catch(e){}}""")
+
+    private val REFLEXO = T("Teste de reflexo", "",
+        """<button id="b" style="width:260px;height:260px;border-radius:50%;font-size:22px">Toque para começar</button><div id="m" style="font-size:20px;margin:16px;text-align:center"></div>""",
+        """var st=0,t0=0,to=0,b=document.getElementById('b'),m=document.getElementById('m');
+b.onclick=function(){if(st==0){st=1;b.style.background='#e53935';m.textContent='Espere ficar verde…';to=setTimeout(function(){st=2;t0=Date.now();b.style.background='#43a047';m.textContent='JÁ!'},1000+Math.random()*3000)}
+else if(st==1){clearTimeout(to);st=0;b.style.background='#00bcd4';m.textContent='Cedo demais! Toque para tentar de novo.'}
+else{var r=Date.now()-t0;st=0;b.style.background='#00bcd4';m.textContent=r+' ms.';try{var bs=+localStorage.getItem('nova-rfx')||9999;if(r<bs){localStorage.setItem('nova-rfx',r);bs=r}m.textContent+=' Recorde: '+bs+' ms. Toque para jogar de novo.'}catch(e){}}}""")
+
+    private val DIGITAR = T("Teste de digitação", "",
+        """<div id="p" style="font-size:24px;margin:12px;text-align:center"></div><input id="i" autocomplete="off" autocapitalize="off" placeholder="Digite aqui"><div id="r" style="font-size:20px;margin:12px"></div>""",
+        """var S=['o rato roeu a roupa do rei de roma','nova e uma assistente feita no celular','quem canta seus males espanta','a pressa e inimiga da perfeicao','vingadores unidos venceremos'];
+var cur='',t0=0,i=document.getElementById('i'),p=document.getElementById('p'),r=document.getElementById('r');
+function nv(){cur=S[Math.floor(Math.random()*S.length)];p.textContent=cur;i.value='';t0=0}
+i.addEventListener('input',function(){if(!t0)t0=Date.now();if(i.value.toLowerCase()==cur){var s=(Date.now()-t0)/1000,w=cur.split(' ').length/(s/60);r.textContent='Tempo: '+s.toFixed(1)+'s · '+Math.round(w)+' palavras por minuto';nv()}});nv();""")
+
+    private val PALETA = T("Paleta de cores", "",
+        """<div id="p" style="width:100%;display:flex;flex-direction:column;align-items:center"></div><button onclick="g()">Nova paleta</button>""",
+        """function g(){var h=document.getElementById('p');h.innerHTML='';for(var i=0;i<5;i++){var c='#'+('000000'+Math.floor(Math.random()*16777215).toString(16)).slice(-6);var d=document.createElement('div');d.style.cssText='background:'+c+';width:100%;max-width:340px;height:70px;margin:4px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:0 0 4px #000;font-size:20px';d.textContent=c.toUpperCase();h.appendChild(d)}}g();""")
+
+    private val HABITOS = T("Hábitos", "",
+        """<input id="n" placeholder="Novo hábito (ex.: beber água)"><button onclick="add()">Adicionar</button><div id="l" style="width:100%;max-width:420px"></div>""",
+        """var K='nova-hab',L=[];try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+var today=new Date().toISOString().slice(0,10);
+function sv(){try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}}
+function dr(){var o=document.getElementById('l');o.innerHTML='';L.forEach(function(h,ix){var d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0;font-size:20px';var done=h.d.indexOf(today)>=0;
+var b=document.createElement('button');b.textContent=done?'✅':'⬜';b.onclick=function(){if(done)h.d=h.d.filter(function(z){return z!=today});else h.d.push(today);sv();dr()};
+var t=document.createElement('span');t.textContent=h.n+' ('+h.d.length+' dias)';t.style.flex='1';
+var x=document.createElement('button');x.textContent='🗑';x.onclick=function(){L.splice(ix,1);sv();dr()};d.appendChild(b);d.appendChild(t);d.appendChild(x);o.appendChild(d)})}
+function add(){var v=document.getElementById('n').value.trim();if(v){L.push({n:v,d:[]});document.getElementById('n').value='';sv();dr()}}dr();""")
+
+    private val CONTAGEM = T("Contagem de dias", "",
+        """<input id="n" placeholder="Nome do evento"><input id="d" type="date"><button onclick="s()">Salvar</button><div id="r" style="font-size:26px;margin:20px;text-align:center"></div>""",
+        """function s(){try{localStorage.setItem('nova-cd',JSON.stringify({n:document.getElementById('n').value,d:document.getElementById('d').value}))}catch(e){}sh()}
+function sh(){var o=null;try{o=JSON.parse(localStorage.getItem('nova-cd'))}catch(e){}if(!o||!o.d)return;var t=new Date(o.d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);var k=Math.round((t-n)/864e5);
+document.getElementById('r').textContent=k>0?'Faltam '+k+' dias para '+(o.n||'o evento'):k==0?'É hoje! '+(o.n||''):'Já passou há '+(-k)+' dias';document.getElementById('n').value=o.n||'';document.getElementById('d').value=o.d}sh();""")
+
+    private const val QUIZ_BODY = """<div id="q" style="font-size:22px;margin:12px;text-align:center"></div><div id="o" style="width:100%;max-width:380px"></div><div id="r" style="margin:12px;font-size:18px"></div>"""
+    private const val QUIZ_JS = """var i=0,s=0,q=document.getElementById('q'),o=document.getElementById('o'),r=document.getElementById('r');
+function show(){if(i>=Q.length){q.textContent='Fim! Você acertou '+s+' de '+Q.length;o.innerHTML='<button onclick="location.reload()">Jogar de novo</button>';return}
+q.textContent=(i+1)+'/'+Q.length+' · '+Q[i][0];o.innerHTML='';Q[i][1].forEach(function(t,k){var b=document.createElement('button');b.textContent=t;b.style.display='block';b.style.width='100%';
+b.onclick=function(){if(k==Q[i][2]){s++;r.textContent='Acertou! ✅'}else r.textContent='Errou. Era: '+Q[i][1][Q[i][2]];i++;setTimeout(show,900)};o.appendChild(b)})}show();"""
+
+    private val QMARVEL = T("Quiz Marvel", "", QUIZ_BODY,
+        """var Q=[['Quem é o Homem de Ferro?',['Tony Stark','Steve Rogers','Bruce Banner'],0],['Qual o nome do martelo do Thor?',['Stormbreaker','Mjölnir','Gungnir'],1],
+['De que planeta o Thanos vem?',['Titã','Asgard','Xandar'],0],['Quem é o Capitão América?',['Bucky Barnes','Steve Rogers','Sam Wilson'],1],
+['Quem é a Viúva Negra?',['Wanda Maximoff','Natasha Romanoff','Carol Danvers'],1],['Quem é o mercenário tagarela?',['Deadpool','Venom','Gavião Arqueiro'],0],
+['Quem é o Pantera Negra?',['M’Baku','T’Challa','Killmonger'],1],['Quem é o Doutor Estranho?',['Stephen Strange','Peter Parker','Scott Lang'],0],
+['Quantas Joias do Infinito existem?',['Quatro','Seis','Oito'],1],['Quem é o Homem-Aranha?',['Miles Morales apenas','Peter Parker','Matt Murdock'],1]];
+"""+QUIZ_JS)
+
+    private val QMAT = T("Quiz de matemática", "", QUIZ_BODY,
+        """var Q=[];for(var z=0;z<10;z++){var a=Math.floor(Math.random()*12)+2,b=Math.floor(Math.random()*12)+2,op=['+','-','×'][z%3],ans=op=='+'?a+b:op=='-'?a-b:a*b;
+var ch=[ans,ans+1+Math.floor(Math.random()*5),ans-1-Math.floor(Math.random()*5)];ch.sort(function(){return Math.random()-0.5});Q.push([a+' '+op+' '+b+' = ?',ch,ch.indexOf(ans)])}
+"""+QUIZ_JS)
+
+    private val CURRICULO = T("Currículo", "",
+        """<input id="a" placeholder="Seu nome"><input id="b" placeholder="Profissão"><input id="d" placeholder="Contato (telefone, e-mail)"><textarea id="e" rows="3" placeholder="Sobre você"></textarea><input id="h" placeholder="Habilidades, separadas por vírgula"><div id="c" style="background:#fff;color:#111;padding:18px;border-radius:12px;width:100%;max-width:420px;margin-top:12px"></div><button onclick="window.print()">Imprimir / salvar em PDF</button>""",
+        """function g(i){return document.getElementById(i).value}
+function up(){var c=document.getElementById('c');c.innerHTML='';var h=function(tag,t,st){var e=document.createElement(tag);e.textContent=t;if(st)e.style.cssText=st;c.appendChild(e)};
+h('h2',g('a')||'Seu nome','margin:0;color:#00796b');h('div',g('b'),'font-size:18px');h('div',g('d'),'color:#555;margin-bottom:8px');h('p',g('e'));
+g('h').split(',').forEach(function(s){if(s.trim())h('span',s.trim(),'display:inline-block;background:#e0f2f1;border-radius:10px;padding:4px 10px;margin:3px')})}
+['a','b','d','e','h'].forEach(function(i){document.getElementById(i).addEventListener('input',up)});up();""")
+
+    private val SITE = T("Meu site",
+        ".hero{text-align:center;padding:30px 10px}.hero h2{font-size:30px;color:#00e5ff;margin:0 0 8px}.cards{display:grid;gap:10px;width:100%;max-width:420px}.cards div{background:#12232f;border-radius:14px;padding:14px}.cards h3{margin:0 0 6px}.cta{display:inline-block;background:#00bcd4;color:#001;padding:12px 22px;border-radius:24px;text-decoration:none;margin-top:10px}[contenteditable]{outline:none}",
+        """<div class="hero"><h2 contenteditable>Bem-vindo</h2><p contenteditable>Escreva aqui uma frase sobre você ou sobre o seu negócio.</p><a class="cta" href="#c">Fale comigo</a></div><div class="cards"><div><h3 contenteditable>Serviço 1</h3><p contenteditable>Descreva o que você faz.</p></div><div><h3 contenteditable>Serviço 2</h3><p contenteditable>Descreva o que você faz.</p></div><div><h3 contenteditable>Serviço 3</h3><p contenteditable>Descreva o que você faz.</p></div></div><p id="c" style="margin-top:24px">Contato: <span contenteditable>seu@email.com</span></p><p style="font-size:12px;opacity:.6">Toque em qualquer texto para editar. Fica salvo.</p>""",
+        """var E=document.querySelectorAll('[contenteditable]');
+try{var s=JSON.parse(localStorage.getItem('nova-site')||'[]');E.forEach(function(e,i){if(s[i])e.textContent=s[i]})}catch(x){}
+E.forEach(function(e){e.addEventListener('input',function(){try{localStorage.setItem('nova-site',JSON.stringify(Array.prototype.map.call(E,function(z){return z.textContent})))}catch(x){}})});""")
+
+    // ------------------------------------------------------------------
+    // Imagens: serviço gratuito de IA (precisa de internet) + arte gerada no próprio celular como reserva
+    // ------------------------------------------------------------------
+
+    private val IMG_WORDS = "imagem|imagens|foto|fotos|figura|ilustracao|arte|wallpaper|logo|logotipo|desenhe|desenha|pintura"
+
+    fun isImage(n: String): Boolean =
+        has(n, "\\b($IMG_WORDS)\\b") && !has(n, "\\b(app|aplicativo|jogo|site|programa|codigo|script|pagina|calculadora)\\b")
+
+    private fun imagePrompt(request: String): String {
+        var t = request.trim()
+        t = t.replace(Regex("^(?:por favor,?\\s*)?(?:me\\s+)?(?:crie|cria|criar|gere|gera|gerar|faca|faça|faz|fazer|desenhe|desenha|desenhar|mostre|mostra)\\s+(?:para mim\\s+)?", RegexOption.IGNORE_CASE), "")
+        t = t.replace(Regex("^(?:uma?|as|os)?\\s*(?:imagens?|fotos?|figura|ilustra[cç][aã]o|arte|wallpaper|logo\\w*|pintura)\\s*(?:de ia|feita por ia|com ia)?\\s*", RegexOption.IGNORE_CASE), "")
+        t = t.replace(Regex("^(?:de|do|da|com|sobre)\\s+", RegexOption.IGNORE_CASE), "").trim()
+        return if (t.length < 2) "uma paisagem bonita ao pôr do sol" else t.take(200)
+    }
+
+    internal fun jsEsc(s: String) = s.replace("\\", " ").replace("\"", "'").replace("<", " ").replace("\n", " ").replace("\r", " ")
+
+    fun image(request: String): String {
+        val pr = imagePrompt(request)
+        val t = T("Imagem de IA",
+            "img,canvas{max-width:100%;border-radius:12px;background:#12232f}",
+            """<img id="i" width="340" height="340" alt="imagem"><canvas id="c" width="340" height="340" style="display:none"></canvas><div id="s" style="margin:10px;text-align:center">Gerando…</div><div><button onclick="gen()">Outra versão</button><button onclick="art()">Arte offline</button><a id="dl" download="nova-arte.png"><button>Baixar arte</button></a></div>""",
+            "var P=\"" + jsEsc(pr) + "\";" + IMG_JS)
+        val html = page(t)
+        return "Vou criar uma imagem de: $pr. Uso um serviço gratuito de IA, que precisa de internet. Sem internet, faço uma arte no próprio celular.\n```html\n$html\n```"
+    }
+
+    private const val IMG_JS = """var im=document.getElementById('i'),cv=document.getElementById('c'),st=document.getElementById('s'),tm=0;
+function seedR(s){return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function art(){clearTimeout(tm);im.style.display='none';cv.style.display='block';var h=0,t=P.toLowerCase();for(var k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))%1000003;
+var R=seedR(h+Math.floor(Math.random()*9999)),x=cv.getContext('2d'),W=340,hue=Math.floor(R()*360),night=true;
+if(/mar|oceano|agua|praia|peix/.test(t))hue=200;else if(/fogo|dragao|vulcao|lava|diabo/.test(t))hue=10;else if(/floresta|arvore|natureza|mato|selva/.test(t))hue=120;else if(/flor|rosa|amor|coracao/.test(t))hue=330;else if(/sol|dia|deserto|praia/.test(t))night=false;
+var g=x.createLinearGradient(0,0,0,W);if(night){g.addColorStop(0,'hsl('+hue+',60%,8%)');g.addColorStop(1,'hsl('+(hue+40)+',60%,30%)')}else{g.addColorStop(0,'hsl('+(hue+20)+',80%,60%)');g.addColorStop(1,'hsl('+(hue+50)+',90%,85%)')}
+x.fillStyle=g;x.fillRect(0,0,W,W);
+if(night){x.fillStyle='#fff';for(var i=0;i<70;i++){x.globalAlpha=R();x.fillRect(R()*W,R()*W*0.6,2,2)}x.globalAlpha=1}
+x.fillStyle='hsl('+((hue+60)%360)+',90%,'+(night?'85%':'65%')+')';x.beginPath();x.arc(60+R()*220,50+R()*60,26+R()*14,0,7);x.fill();
+for(var L=0;L<4;L++){x.fillStyle='hsl('+(hue+L*8)+',45%,'+(14+L*9)+'%)';x.beginPath();x.moveTo(0,W);var y0=190+L*34;for(var px=0;px<=W;px+=20){x.lineTo(px,y0-R()*(70-L*12))}x.lineTo(W,W);x.fill()}
+st.textContent='Arte feita no celular, inspirada em: '+P;document.getElementById('dl').href=cv.toDataURL('image/png')}
+function gen(){clearTimeout(tm);cv.style.display='none';im.style.display='block';st.textContent='Gerando a imagem… pode levar alguns segundos.';
+im.onload=function(){clearTimeout(tm);st.textContent='Pronta! Segure o dedo na imagem para salvar.'};im.onerror=function(){art()};
+im.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(P)+'?width=768&height=768&nologo=true&seed='+Math.floor(Math.random()*1000000);
+tm=setTimeout(function(){if(!im.complete||im.naturalWidth==0)art()},60000)}
+gen();"""
 }
