@@ -1,0 +1,186 @@
+package com.nova.cerebro
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+
+/** Estado visível na tela do app. */
+object Status {
+    @Volatile var line: String = "Parado."
+    @Volatile var busy: Boolean = false
+    @Volatile var stop: Boolean = false
+}
+
+/** Faz o trabalho pesado em segundo plano: estudar a Wikipédia, explorar apps e treinar a rede neural. */
+class StudyService : Service() {
+
+    companion object {
+        const val SEEDS = "seeds"
+        const val TOPIC = "topic"
+        const val EXPLORE = "explore"
+        const val TRAIN = "train"
+        const val STOP = "stop"
+
+        fun start(ctx: Context, action: String, extra: String? = null) {
+            val i = Intent(ctx, StudyService::class.java).putExtra("act", action)
+            if (extra != null) i.putExtra("extra", extra)
+            if (action == STOP) { Status.stop = true; return }
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+        }
+
+        fun prefs(ctx: Context) = ctx.getSharedPreferences("cerebro", Context.MODE_PRIVATE)
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun foreground(text: String) {
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(NotificationChannel("cerebro", "Cérebro estudando", NotificationManager.IMPORTANCE_LOW))
+        val n = Notification.Builder(this, "cerebro")
+            .setContentTitle("Nova Cérebro")
+            .setContentText(text)
+            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setOngoing(true)
+            .build()
+        if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(7, n)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val act = intent?.getStringExtra("act") ?: STOP
+        val extra = intent?.getStringExtra("extra")
+        foreground("Trabalhando…")
+        if (Status.busy) {
+            Status.line = "Já estou trabalhando. Toque em Parar para interromper."
+            return START_NOT_STICKY
+        }
+        Status.busy = true
+        Status.stop = false
+        Thread {
+            try {
+                when (act) {
+                    SEEDS -> studySeeds()
+                    TOPIC -> if (!extra.isNullOrBlank()) studyTopic(extra)
+                    EXPLORE -> exploreApps()
+                    TRAIN -> train(150_000)
+                }
+            } catch (e: Throwable) {
+                Status.line = "Parei por um erro: " + (e.message ?: e.javaClass.simpleName)
+            } finally {
+                Status.busy = false
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
+        }.start()
+        return START_NOT_STICKY
+    }
+
+    private fun train(ms: Long) {
+        val v = Neural.train(this, BrainDb.get(this), ms, { Status.line = it }, { Status.stop })
+        if (v > 0) prefs(this).edit().putInt("trained_at", BrainDb.get(this).passages()).apply()
+    }
+
+    private fun studySeeds() {
+        val db = BrainDb.get(this)
+        val titles = assets.open("seeds.txt").bufferedReader().readLines().map { it.trim() }.filter { it.isNotEmpty() }
+        db.enqueue(titles, 0)
+        crawl()
+    }
+
+    private fun studyTopic(t: String) {
+        BrainDb.get(this).enqueue(listOf(t.trim()), 0)
+        crawl()
+    }
+
+    /** Estuda a fila. Com "estudar sozinho" ligado, segue os links dos artigos até 2 níveis. */
+    private fun crawl() {
+        val db = BrainDb.get(this)
+        val p = prefs(this)
+        val cap = p.getInt("cap_mb", 200) * 1_000_000L
+        val auto = p.getBoolean("auto", false)
+        val depthMax = if (auto) 2 else 0
+        var n = 0
+        var fails = 0
+        val start = db.passages()
+        while (!Status.stop) {
+            if (db.bytes() >= cap) { Status.line = "Cheguei no limite de tamanho. Aumente o limite ou apague algo."; break }
+            val job = db.nextQueued()
+            if (job == null) { Status.line = "Terminei a fila: estudei $n assuntos."; break }
+            Status.line = "Estudando: ${job.first}  ($n assuntos, ${db.passages()} trechos, fila ${db.pending()})"
+            val page = try { Wiki.fetch(job.first) } catch (e: Exception) { fails++; null }
+            if (page == null) {
+                db.done(job.first, 2)
+                if (fails >= 6) { Status.line = "Sem internet ou a Wikipédia não respondeu. Tente de novo mais tarde."; break }
+                Thread.sleep(300)
+                continue
+            }
+            fails = 0
+            db.addPassages(page.title, "wiki", Wiki.chunks(page.text))
+            db.done(job.first, 1)
+            if (page.title != job.first) db.done(page.title, 1)
+            if (job.second < depthMax) db.enqueue(page.links.filter { !it.contains(':') && it.length in 3..40 }.take(40), job.second + 1)
+            n++
+            Thread.sleep(600)
+        }
+        val novos = db.passages() - start
+        // depois de estudar bastante, treina a rede neural de novo
+        if (!Status.stop && novos >= 300) train(90_000)
+        else if (Status.stop) Status.line = "Parei. Guardei $novos trechos novos."
+    }
+
+    private val BLOCK = Regex(
+        "bank|banco|bradesco|itau|santander|nubank|caixa|sicredi|sicoob|picpay|mercadopago|paypal|wallet|carteira|pagamento|pix|" +
+            "authenticator|password|senha|bitwarden|lastpass|keepass|whatsapp|telegram|signal|messenger|messaging|mensagens|sms|" +
+            "mail|gmail|outlook|email|dialer|telefone|phone|contacts|contatos|settings|configura|packageinstaller|vending|" +
+            "play store|tinder|bumble|photos|fotos|galeria|gallery|camera|files|arquivos|documents|drive|dropbox|gov|receita|inss"
+    )
+
+    private fun exploreApps() {
+        val svc = BrainAccess.instance
+        if (svc == null) { Status.line = "Ative o acessibilidade do Nova Cérebro primeiro (botão na tela)."; return }
+        val sel = prefs(this).getStringSet("explore_apps", emptySet()) ?: emptySet()
+        if (sel.isEmpty()) { Status.line = "Escolha os apps que ele pode explorar."; return }
+        val db = BrainDb.get(this)
+        var total = 0
+        for (pkg in sel) {
+            if (Status.stop) break
+            val label = try { packageManager.getApplicationInfo(pkg, 0).loadLabel(packageManager).toString() } catch (e: Exception) { pkg }
+            if (BLOCK.containsMatchIn((pkg + " " + label).lowercase())) continue
+            Status.line = "Explorando $label… (não mexa no celular)"
+            val launch = packageManager.getLaunchIntentForPackage(pkg) ?: continue
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(launch)
+            var waited = 0
+            while (svc.frontPackage() != pkg && waited < 8000) { Thread.sleep(500); waited += 500 }
+            if (svc.frontPackage() != pkg) continue
+            Thread.sleep(1500)
+            val seen = LinkedHashSet<String>()
+            var still = 0
+            for (i in 0 until 12) {
+                if (Status.stop || svc.frontPackage() != pkg) break
+                val before = seen.size
+                seen.addAll(svc.visibleLines())
+                if (seen.size == before) still++ else still = 0
+                if (still >= 2) break
+                if (!svc.scrollDown()) break
+                Thread.sleep(1800)
+            }
+            val passages = ArrayList<String>()
+            val sb = StringBuilder()
+            for (line in seen) {
+                if (line.length < 20) continue
+                if (sb.length + line.length > 500) { passages.add(sb.toString().trim()); sb.setLength(0) }
+                sb.append(line).append(' ')
+            }
+            if (sb.isNotBlank()) passages.add(sb.toString().trim())
+            total += db.addPassages("App $label", "app", passages)
+        }
+        Status.line = "Terminei de explorar: $total trechos novos."
+        if (total >= 50 && !Status.stop) train(60_000)
+    }
+}

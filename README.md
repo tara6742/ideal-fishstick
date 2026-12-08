@@ -286,3 +286,10 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - **Meus sprites:** editor de pixels 24x24 com um desenho para cada situação (13: normal, feliz, empolgada, triste, curiosa, com sono, surpresa, pensando, ouvindo, carinho, frustrada, fala aberta e fala fechada), com base do personagem, borracha e importação de imagem da galeria.
 - Comandos de voz: "troque para o robô", "volte para a bola", "use meus sprites".
 - **NovaFun:** ~110 respostas sobre jogos, filmes, séries, animes, música, esportes, brincadeiras, festas, hobbies e curiosidades.
+
+## Nova Cérebro (segundo app, v2.8)
+- **Módulo `brain`** (`com.nova.cerebro`): app separado que estuda a Wikipédia em português (lista pronta, assunto escolhido ou "estudar sozinho", seguindo links), explora apps escolhidos (só lê e rola, via acessibilidade própria, sem clicar nem digitar, bloqueando bancos, mensagens, e-mail, galeria etc.) e guarda tudo num banco com busca (FTS), com limite de tamanho (50 MB a 1 GB).
+- **Rede neural:** modelo de embeddings de palavras (skip-gram com amostragem negativa, 48 dimensões) treinado no próprio celular com os textos guardados. Refina a busca por sentido. É uma rede pequena, não um modelo de linguagem.
+- **Ligação:** a Nova consulta o Cérebro por um ContentProvider protegido por permissão de assinatura (só apps com a mesma chave leem). Comandos: "como está seu cérebro", "abra o cérebro".
+- **Assinatura:** os dois apps são assinados com `nova-debug.keystore` (chave de debug pública no repositório, uso pessoal). Isso também permite atualizar o app sem desinstalar.
+- O workflow gera dois artefatos: `nova-apk` e `cerebro-apk`.

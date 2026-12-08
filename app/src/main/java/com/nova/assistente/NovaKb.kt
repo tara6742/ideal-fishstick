@@ -44,6 +44,7 @@ object NovaKb {
 
     fun init(ctx: Context) {
         if (file == null) file = File(ctx.applicationContext.filesDir, "nova_kb.tsv")
+        NovaBrainLink.init(ctx)
     }
 
     @Synchronized
@@ -99,8 +100,16 @@ object NovaKb {
         f.writeText(entries.joinToString("") { it.title + "\t" + it.text + "\n" })
     }
 
-    @Synchronized
+    /** Busca no que a Nova guardou e, se o Nova Cérebro estiver instalado, também nele. */
     fun search(question: String, k: Int = 3): List<Hit> {
+        val local = searchLocal(question, k)
+        val brain = NovaBrainLink.search(question, k)
+        if (brain.isEmpty()) return local
+        return (local + brain).sortedWith(compareByDescending<Hit> { it.coverage }.thenByDescending { it.score }).take(k)
+    }
+
+    @Synchronized
+    private fun searchLocal(question: String, k: Int): List<Hit> {
         load()
         val qs = NovaText.tokens(question).distinct()
         if (qs.isEmpty() || entries.isEmpty()) return emptyList()

@@ -1,0 +1,165 @@
+package com.nova.cerebro
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Switch
+import android.widget.TextView
+import android.widget.Toast
+
+class MainActivity : Activity() {
+
+    private lateinit var info: TextView
+    private lateinit var live: TextView
+    private lateinit var result: TextView
+    private val main = Handler(Looper.getMainLooper())
+    private var alive = false
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun btn(label: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        setTextColor(Color.parseColor("#001018"))
+        background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(Color.parseColor("#00E5FF")) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun lp() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
+
+    private fun text(t: String, size: Float, color: String) = TextView(this).apply {
+        text = t; textSize = size; setTextColor(Color.parseColor(color))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val p = StudyService.prefs(this)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(24), dp(18), dp(24)) }
+        box.addView(text("Nova Cérebro", 26f, "#00E5FF"))
+        box.addView(text("Um segundo app que estuda sozinho e ajuda a Nova a saber mais. Instale este app antes da Nova, ou reinstale a Nova depois.", 13f, "#9FB3C8"))
+
+        info = text("", 14f, "#E8F4F8").apply { setPadding(0, dp(12), 0, 0) }
+        live = text("", 13f, "#FFB74D")
+        box.addView(info); box.addView(live)
+
+        box.addView(btn("Estudar a lista pronta (Wikipédia)") { requestNotif(); StudyService.start(this, StudyService.SEEDS) }, lp())
+        val topic = EditText(this).apply { hint = "Assunto para estudar, ex.: Dragon Ball"; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine() }
+        box.addView(topic, lp())
+        box.addView(btn("Estudar este assunto") {
+            val t = topic.text.toString().trim()
+            if (t.isNotEmpty()) { requestNotif(); StudyService.start(this, StudyService.TOPIC, t); topic.setText("") }
+        }, lp())
+        box.addView(Switch(this).apply {
+            text = "Estudar sozinho (seguir links dos artigos)"; setTextColor(Color.WHITE); isChecked = p.getBoolean("auto", false)
+            setOnCheckedChangeListener { _, c -> p.edit().putBoolean("auto", c).apply() }
+        }, lp())
+        box.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
+
+        box.addView(text("Rede neural", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        box.addView(btn("Treinar a rede neural agora (2 min)") { requestNotif(); StudyService.start(this, StudyService.TRAIN) }, lp())
+
+        box.addView(text("Explorar apps", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        box.addView(btn("Escolher apps para explorar") { showApps() }, lp())
+        box.addView(btn("Ativar acessibilidade do Cérebro") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, lp())
+        box.addView(btn("Explorar os apps escolhidos agora") { requestNotif(); StudyService.start(this, StudyService.EXPLORE) }, lp())
+
+        box.addView(text("Limite de tamanho", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        val capBtn = btn("Limite: " + p.getInt("cap_mb", 200) + " MB (toque para mudar)") { }
+        box.addView(capBtn, lp())
+        capBtn.let { v ->
+            v.setOnClickListener {
+                val opts = arrayOf("50 MB", "200 MB", "500 MB", "1000 MB")
+                val vals = intArrayOf(50, 200, 500, 1000)
+                AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Limite de tamanho").setItems(opts) { _, i ->
+                    p.edit().putInt("cap_mb", vals[i]).apply(); v.text = "Limite: ${vals[i]} MB (toque para mudar)"
+                }.show()
+            }
+        }
+
+        box.addView(text("Testar o cérebro", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        val q = EditText(this).apply { hint = "Pergunte algo, ou escreva: parecidas com X"; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine() }
+        box.addView(q, lp())
+        result = text("", 13f, "#E8F4F8")
+        box.addView(btn("Perguntar") {
+            val t = q.text.toString().trim()
+            if (t.isEmpty()) return@btn
+            result.text = "Procurando…"
+            Thread {
+                val out = try {
+                    if (t.startsWith("parecidas com ")) {
+                        val s = Neural.similar(t.removePrefix("parecidas com "), 10)
+                        if (s.isEmpty()) "Não sei essa palavra ainda (ou a rede não foi treinada)." else "A rede acha parecidas: " + s.joinToString(", ")
+                    } else {
+                        val hs = Search.search(this, t, 2)
+                        if (hs.isEmpty()) "Não achei nada." else hs.joinToString("\n\n") { "[${it.title}] cobertura ${Math.round(it.coverage * 100)}%\n${it.text.take(400)}" }
+                    }
+                } catch (e: Exception) { "Erro: " + e.message }
+                main.post { result.text = out }
+            }.start()
+        }, lp())
+        box.addView(result)
+        box.addView(btn("Apagar tudo que ele sabe") {
+            AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Apagar tudo?").setMessage("Isso apaga os textos e a rede neural.")
+                .setPositiveButton("Apagar") { _, _ ->
+                    Thread { BrainDb.get(this).clear(); Neural.clear(this); main.post { Toast.makeText(this, "Apagado.", Toast.LENGTH_SHORT).show() } }.start()
+                }.setNegativeButton("Cancelar", null).show()
+        }, lp())
+
+        setContentView(ScrollView(this).apply { addView(box); setBackgroundColor(Color.parseColor("#05080F")) })
+    }
+
+    private fun requestNotif() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+    }
+
+    private fun showApps() {
+        val pm = packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val block = Regex("bank|banco|nubank|itau|bradesco|santander|caixa|picpay|pix|whatsapp|telegram|signal|messenger|mensagens|sms|mail|gmail|outlook|dialer|telefone|phone|contacts|contatos|settings|configura|vending|photos|fotos|galeria|gallery|camera|files|arquivos|drive|senha|password|authenticator|gov|receita|inss")
+        val apps = pm.queryIntentActivities(launcher, 0)
+            .map { Pair(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+            .filter { it.first != packageName && !block.containsMatchIn((it.first + " " + it.second).lowercase()) }
+            .distinctBy { it.first }.sortedBy { it.second.lowercase() }
+        val p = StudyService.prefs(this)
+        val chosen = (p.getStringSet("explore_apps", emptySet()) ?: emptySet()).toMutableSet()
+        val checked = BooleanArray(apps.size) { apps[it].first in chosen }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Apps que ele pode ler")
+            .setMultiChoiceItems(apps.map { it.second }.toTypedArray(), checked) { _, i, on -> if (on) chosen.add(apps[i].first) else chosen.remove(apps[i].first) }
+            .setPositiveButton("Salvar") { _, _ -> p.edit().putStringSet("explore_apps", HashSet(chosen)).apply() }
+            .setNegativeButton("Cancelar", null).show()
+    }
+
+    private val tick = object : Runnable {
+        override fun run() {
+            if (!alive) return
+            Thread {
+                val db = BrainDb.get(this@MainActivity)
+                val pas = db.passages(); val pag = db.pages(); val pen = db.pending(); val mb = db.bytes() / 1_000_000.0
+                val v = Neural.vocabSize(this@MainActivity)
+                val t = "Trechos: $pas   Assuntos: $pag   Na fila: $pen\nTamanho: ${"%.1f".format(mb)} MB de ${StudyService.prefs(this@MainActivity).getInt("cap_mb", 200)} MB\n" +
+                    (if (v > 0) "Rede neural: treinada ($v palavras)" else "Rede neural: ainda não treinada")
+                main.post { info.text = t; live.text = Status.line }
+            }.start()
+            main.postDelayed(this, 2000)
+        }
+    }
+
+    override fun onResume() { super.onResume(); alive = true; main.post(tick) }
+    override fun onPause() { alive = false; super.onPause() }
+}

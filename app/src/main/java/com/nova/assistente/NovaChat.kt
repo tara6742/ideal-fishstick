@@ -81,6 +81,8 @@ class NovaChat(
             val extra = if (studied != null) " Li o artigo e guardei ${studied.second} trechos novos." else ""
             return "Aprendi sobre ${f.title}.$extra Agora respondo até sem internet. Resumo: $resumo"
         }
+        if (Regex("\\b(abr\\w+|abra|inicie|iniciar) (o )?(nova )?cerebro\\b").containsMatchIn(n)) return NovaBrainLink.open()
+        if (Regex("\\bcerebro\\b.*\\b(como esta|status|quanto sabe|o que sabe|quantos trechos)\\b|\\bcomo esta (o |seu )?cerebro\\b|\\bquanto (o )?cerebro sabe\\b").containsMatchIn(n)) return NovaBrainLink.status()
         if (Regex("\\bo que (voce )?(ja )?aprendeu\\b.*\\b(internet|sozinha)\\b|\\bo que voce sabe da internet\\b").containsMatchIn(n)) {
             val t = (learn.titles() + NovaKb.topics()).distinct()
             return if (t.isEmpty()) "Ainda não aprendi nada novo da internet. Diga: aprenda sobre, e o assunto."

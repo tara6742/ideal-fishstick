@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Nova"
 include(":app")
+include(":brain")
