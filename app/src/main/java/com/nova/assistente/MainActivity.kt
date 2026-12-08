@@ -414,6 +414,12 @@ class MainActivity : Activity() {
             text = "Apps para a Nova explorar"
             setOnClickListener { showExploreDialog() }
         }
+        val lookBtn = Button(this).apply {
+            text = "Aparência da Nova (bola, personagens, meus sprites)"
+            setOnClickListener {
+                SpriteUi.showLook(this@MainActivity, { slot -> pickSpriteImage(slot) }, { Toast.makeText(this@MainActivity, "Aparência atualizada.", Toast.LENGTH_SHORT).show() })
+            }
+        }
         val moodBtn = Button(this).apply {
             text = "Sentimentos da Nova"
             setOnClickListener { showMoodDialog() }
@@ -422,6 +428,7 @@ class MainActivity : Activity() {
             text = "Vincular celulares"
             setOnClickListener { showLinkDialog() }
         }
+        box.addView(lookBtn)
         box.addView(moodBtn)
         box.addView(keyInput)
         box.addView(nameInput)
@@ -921,9 +928,38 @@ class MainActivity : Activity() {
         }
     }
 
+    private var spriteSlot: String? = null
+
+    private fun pickSpriteImage(slot: String) {
+        spriteSlot = slot
+        try {
+            val i = Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
+            startActivityForResult(Intent.createChooser(i, "Escolha a imagem do sprite"), 7711)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Não consegui abrir a galeria.", Toast.LENGTH_LONG).show()
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7711) {
+            val slot = spriteSlot
+            val uri = data?.data
+            if (resultCode == RESULT_OK && slot != null && uri != null) {
+                val bmp = try { loadBitmap(uri) } catch (e: Throwable) { null }
+                if (bmp == null) {
+                    Toast.makeText(this, "Não consegui abrir essa imagem.", Toast.LENGTH_LONG).show()
+                } else {
+                    val side = Math.min(160, Math.max(bmp.width, bmp.height))
+                    val sc = side.toFloat() / Math.max(bmp.width, bmp.height)
+                    val w = Math.max(1, (bmp.width * sc).toInt()); val h = Math.max(1, (bmp.height * sc).toInt())
+                    NovaSprites.saveCustom(slot, Bitmap.createScaledBitmap(bmp, w, h, true))
+                    Toast.makeText(this, "Imagem salva neste desenho. Toque em Usar meus sprites.", Toast.LENGTH_LONG).show()
+                }
+            }
+            return
+        }
         if (requestCode == pickImageCode && resultCode == RESULT_OK) {
             val uri = data?.data
             if (uri != null) analyzePhoto(uri) else say("Não recebi a foto.")

@@ -56,7 +56,52 @@ class OrbView(context: Context) : View(context) {
     private fun withAlpha(color: Int, alpha: Int): Int =
         (color and 0x00FFFFFF) or (alpha.coerceIn(0, 255) shl 24)
 
+    private var moodSlot = "neutro"
+    private var lastMood = 0L
+    private val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    init { NovaSprites.init(context) }
+
     override fun onDraw(canvas: Canvas) {
+        val mode = NovaSprites.mode
+        if (mode != "orb" && drawSprite(canvas, mode)) return
+        drawOrb(canvas)
+    }
+
+    /** Devolve false quando não há o que desenhar (aí volta para a bola). */
+    private fun drawSprite(canvas: Canvas, mode: String): Boolean {
+        val cx = width / 2f
+        val cy = height / 2f
+        val r = min(width, height) / 2f
+        if (r <= 0f) return true
+        val now = System.currentTimeMillis()
+        if (now - lastMood > 800) { moodSlot = NovaSprites.moodSlot(); lastMood = now }
+        val talking = state == State.SPEAKING
+        val open = (now / 170) % 2 == 0L
+        val slot = when (state) {
+            State.LISTENING -> "ouvindo"
+            State.THINKING -> "pensando"
+            else -> moodSlot
+        }
+        if (mode == "custom") {
+            val key = if (talking) (if (open) "fala1" else "fala2") else slot
+            val bmp = NovaSprites.customFor(key) ?: return false
+            val s = r * 1.7f
+            val bob = sin(phase * 2f * PI.toFloat()) * s * 0.03f
+            bmpPaint.isFilterBitmap = bmp.width > 48
+            val ratio = bmp.width.toFloat() / bmp.height
+            val w = if (ratio >= 1f) s else s * ratio
+            val h = if (ratio >= 1f) s / ratio else s
+            box.set(cx - w / 2, cy - h / 2 + bob, cx + w / 2, cy + h / 2 + bob)
+            canvas.drawBitmap(bmp, null, box, bmpPaint)
+            return true
+        }
+        val blink = (phase * 4f) % 1f < 0.05f
+        CharArt.draw(canvas, cx, cy, r, mode.removePrefix("char:"), slot, talking, open, phase, blink && !talking)
+        return true
+    }
+
+    private fun drawOrb(canvas: Canvas) {
         val cx = width / 2f
         val cy = height / 2f
         val r = min(width, height) / 2f * 0.92f

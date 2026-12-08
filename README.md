@@ -280,3 +280,9 @@ Emoções negativas são sempre leves (teto 60%). Mensagens de crise (CVV 188) n
 
 ## Barra de digitar (v2.6)
 Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre outros apps também tem um botão ⌨ que abre uma barra de digitar na parte de baixo da tela, para mandar comandos e perguntas sem falar.
+
+## Sprites e diversão (v2.7)
+- **Aparência da Nova** (Ajustes): a bola continua como padrão. Dá para trocar por 5 personagens originais (Gosminha, Robozinho, Gatinho, Fantasminha, Alienzinho), desenhados por código, que mudam de rosto conforme a emoção, ouvindo, pensando e falando.
+- **Meus sprites:** editor de pixels 24x24 com um desenho para cada situação (13: normal, feliz, empolgada, triste, curiosa, com sono, surpresa, pensando, ouvindo, carinho, frustrada, fala aberta e fala fechada), com base do personagem, borracha e importação de imagem da galeria.
+- Comandos de voz: "troque para o robô", "volte para a bola", "use meus sprites".
+- **NovaFun:** ~110 respostas sobre jogos, filmes, séries, animes, música, esportes, brincadeiras, festas, hobbies e curiosidades.

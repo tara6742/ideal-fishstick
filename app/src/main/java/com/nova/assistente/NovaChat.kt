@@ -27,6 +27,7 @@ class NovaChat(
 
     fun ask(raw: String): String {
         val n = NovaBrain.norm(raw)
+        NovaSprites.command(n)?.let { return it }
         NovaMood.react(n)?.let { return it }
         NovaMood.chat(n)?.let { return it }
         val out = core(raw, n)

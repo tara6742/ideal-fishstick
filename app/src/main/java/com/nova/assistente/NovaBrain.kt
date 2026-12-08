@@ -32,7 +32,7 @@ class NovaBrain(
         m
     }
 
-    private val allIntents: List<Intent> by lazy { NovaIntents.ALL + NovaMore.ALL + NovaWorld.INTENTS + NovaExtra.INTENTS + NovaMarvel.CATCH_ALL }
+    private val allIntents: List<Intent> by lazy { NovaIntents.ALL + NovaMore.ALL + NovaWorld.INTENTS + NovaExtra.INTENTS + NovaFun.INTENTS + NovaMarvel.CATCH_ALL }
 
     @Synchronized
     fun answer(raw: String): String? {

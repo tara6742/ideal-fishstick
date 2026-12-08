@@ -251,6 +251,11 @@ object NovaMood {
             ". Vínculo com você: ${Math.round(bond * 100)} por cento."
     }
 
+    fun dominantId(): String? = if (!isOn()) null else ranked().firstOrNull()?.first?.id
+
+    /** Madrugada: o sprite fica com sono. */
+    fun sleepyNow(): Boolean = isOn() && sleepy() >= 0.8f
+
     fun badge(): String {
         if (!isOn()) return "sentimentos desligados"
         val r = ranked()
