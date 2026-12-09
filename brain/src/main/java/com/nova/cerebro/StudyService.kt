@@ -12,7 +12,13 @@ import android.os.IBinder
 
 /** Estado visível na tela do app. */
 object Status {
-    @Volatile var line: String = "Parado."
+    /** Modo "4 lugares ao mesmo tempo": cada lugar roda numa thread com nome "N Lugar" e tem a sua linha. */
+    @Volatile var multi: Boolean = false
+    val parts = java.util.concurrent.ConcurrentHashMap<String, String>()
+    @Volatile private var single: String = "Parado."
+    var line: String
+        get() = if (multi) parts.entries.sortedBy { it.key }.joinToString("\n") { it.key.substringAfter(' ') + ": " + it.value } else single
+        set(v) { if (multi) parts[Thread.currentThread().name] = v else single = v }
     @Volatile var busy: Boolean = false
     @Volatile var stop: Boolean = false
 }
@@ -29,6 +35,7 @@ class StudyService : Service() {
         const val WORDS = "words"
         const val VIDEOS = "videos"
         const val DOUBTS = "doubts"
+        const val MULTI = "multi"
         const val STOP = "stop"
 
         fun start(ctx: Context, action: String, extra: String? = null) {
@@ -68,7 +75,7 @@ class StudyService : Service() {
         // mantém o processador acordado com a tela apagada (senão o sistema pausa o estudo)
         // no modo vídeos a tela precisa ficar ligada (para o celular não bloquear e dar para tirar capturas)
         @Suppress("DEPRECATION")
-        val wlType = if (act == VIDEOS) android.os.PowerManager.SCREEN_DIM_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
+        val wlType = if (act == VIDEOS || act == MULTI) android.os.PowerManager.SCREEN_DIM_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
         else android.os.PowerManager.PARTIAL_WAKE_LOCK
         val wl = (getSystemService(POWER_SERVICE) as android.os.PowerManager).newWakeLock(wlType, "cerebro:estudo")
         try { wl.acquire(3 * 60 * 60 * 1000L) } catch (e: Exception) { }
@@ -81,6 +88,7 @@ class StudyService : Service() {
                     WORDS -> studyWords()
                     VIDEOS -> VideoStudy.run(this, wordList())
                     DOUBTS -> studyDoubts()
+                    MULTI -> studyMulti()
                     EXPLORE -> exploreApps()
                     TRAIN -> train(150_000)
                 }
@@ -106,6 +114,36 @@ class StudyService : Service() {
         val titles = assets.open("seeds.txt").bufferedReader().readLines().map { it.trim() }.filter { it.isNotEmpty() }
         db.enqueue(titles, 0)
         crawl()
+    }
+
+    /**
+     * Estuda as palavras selecionadas em 4 lugares ao mesmo tempo, cada um numa thread:
+     * Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e vídeos do YouTube. Treina a rede neural uma vez, no fim.
+     */
+    private fun studyMulti() {
+        val words = wordList()
+        if (words.isEmpty()) { Status.line = "Escreva as palavras selecionadas primeiro."; return }
+        val db = BrainDb.get(this)
+        val start = db.passages()
+        Status.parts.clear()
+        Status.multi = true
+        val jobs = listOf<Pair<String, () -> Unit>>(
+            "1 Wikipédia" to { studyWords() },
+            "2 Wikilivros e Wikiversidade" to { Sources.sisters(this, words) },
+            "3 DuckDuckGo" to { Sources.duck(this, words) },
+            "4 YouTube" to { VideoStudy.run(this, words) }
+        )
+        val threads = jobs.map { (name, job) ->
+            Thread({
+                try { job() } catch (e: Throwable) { Status.line = "Parei por um erro: " + (e.message ?: e.javaClass.simpleName) }
+            }, name).also { it.start() }
+        }
+        threads.forEach { try { it.join() } catch (e: InterruptedException) { } }
+        val resumo = Status.line
+        Status.multi = false
+        val novos = db.passages() - start
+        Status.line = (if (Status.stop) "Parei. " else "Terminei os 4 lugares. ") + "$novos trechos novos no total.\n" + resumo
+        if (!Status.stop && novos >= 300) train(90_000)
     }
 
     /** Estuda as dúvidas da Nova (perguntas que o Cérebro não soube responder): 2 artigos por pergunta. */
@@ -176,7 +214,7 @@ class StudyService : Service() {
                     Thread.sleep(600)
                 }
             }
-            if (!Status.stop && sinceTrain >= 500) { train(60_000); sinceTrain = 0 }
+            if (!Status.stop && !Status.multi && sinceTrain >= 500) { train(60_000); sinceTrain = 0 }
         }
         Status.line = if (Status.stop) "Parei. $artigos artigos estudados, ${db.passages() - start} trechos novos."
         else "Acabaram os artigos dessas palavras: $artigos estudados, ${db.passages() - start} trechos novos."

@@ -316,3 +316,9 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 ## Cérebro 1.5: vídeos e se adaptar
 - **Aprender com vídeos do YouTube (essas palavras):** para cada palavra escolhida ele busca no YouTube, abre um vídeo novo por vez, tira 3 capturas da área do vídeo (reconhece objetos e texto na imagem, no celular), lê título e descrição e abre a transcrição, se houver. Até 30 vídeos por palavra por vez. Ele **não ouve** o vídeo e os objetos vêm em inglês. Só toca no vídeo, em "mais" e em "transcrição", dentro do YouTube. Precisa de Android 11+, acessibilidade do Cérebro religada depois de atualizar, YouTube instalado e tela desbloqueada.
 - **Se adaptar:** perguntas da Nova que o Cérebro não soube bem ficam guardadas (só no celular, dá para desligar). O botão **Estudar o que a Nova não soube** estuda 2 artigos da Wikipédia por pergunta. Nada é estudado sozinho.
+
+## Cérebro 1.6: 4 lugares ao mesmo tempo
+- Botão **Pesquisar nos 4 lugares ao mesmo tempo**: para as palavras selecionadas, roda juntos (um em cada thread) Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e vídeos do YouTube. A tela mostra uma linha por lugar. A rede neural treina uma vez, no fim.
+- DuckDuckGo usa a resposta instantânea (resumo e assuntos relacionados), então traz pouco texto por busca: ele faz 7 buscas por palavra.
+- O YouTube usa a tela, então a tela fica ligada e o celular não deve ser usado. Se a acessibilidade estiver desligada, os outros 3 lugares continuam e o YouTube avisa.
+- Um único botão **Parar** interrompe os 4.

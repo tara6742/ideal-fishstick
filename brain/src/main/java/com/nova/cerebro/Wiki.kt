@@ -9,7 +9,7 @@ object Wiki {
 
     class Page(val title: String, val text: String, val links: List<String>)
 
-    private fun get(url: String): String {
+    fun get(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 12000
         c.readTimeout = 20000
@@ -23,8 +23,8 @@ object Wiki {
     }
 
     /** Baixa um artigo da Wikipédia em português (texto simples e links). Devolve null se não existir. */
-    fun fetch(title: String): Page? {
-        val u = "https://pt.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts%7Clinks" +
+    fun fetch(title: String, host: String = "pt.wikipedia.org"): Page? {
+        val u = "https://$host/w/api.php?action=query&format=json&redirects=1&prop=extracts%7Clinks" +
             "&explaintext=1&exsectionformat=plain&plnamespace=0&pllimit=60&titles=" + URLEncoder.encode(title, "UTF-8")
         val root = JSONObject(get(u))
         val pages = root.optJSONObject("query")?.optJSONObject("pages") ?: return null
@@ -40,8 +40,8 @@ object Wiki {
     }
 
     /** Títulos de artigos que tratam da palavra, em ordem de relevância (offset = quantos pular). */
-    fun search(term: String, offset: Int, limit: Int = 20): List<String> {
-        val u = "https://pt.wikipedia.org/w/api.php?action=query&format=json&list=search&srnamespace=0&srprop=&srlimit=$limit&sroffset=$offset&srsearch=" +
+    fun search(term: String, offset: Int, limit: Int = 20, host: String = "pt.wikipedia.org"): List<String> {
+        val u = "https://$host/w/api.php?action=query&format=json&list=search&srnamespace=0&srprop=&srlimit=$limit&sroffset=$offset&srsearch=" +
             URLEncoder.encode(term, "UTF-8")
         val arr = JSONObject(get(u)).optJSONObject("query")?.optJSONArray("search") ?: return emptyList()
         val out = ArrayList<String>()

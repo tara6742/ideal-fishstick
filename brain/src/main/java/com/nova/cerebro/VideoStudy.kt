@@ -58,7 +58,7 @@ object VideoStudy {
                     videos++
                     sinceTrain += n
                 }
-                if (!Status.stop && !limit && sinceTrain >= 200) {
+                if (!Status.stop && !limit && !Status.multi && sinceTrain >= 200) {
                     Neural.train(ctx, db, 60_000, { Status.line = it }, { Status.stop })
                     sinceTrain = 0
                 }

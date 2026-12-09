@@ -97,6 +97,13 @@ class MainActivity : Activity() {
             p.edit().putString("words", t).apply()
             requestNotif(); StudyService.start(this, StudyService.VIDEOS)
         }, lp())
+        box.addView(btn("Pesquisar nos 4 lugares ao mesmo tempo") {
+            val t = words.text.toString().trim()
+            if (t.length < 2) { Toast.makeText(this, "Escreva pelo menos uma palavra.", Toast.LENGTH_SHORT).show(); return@btn }
+            p.edit().putString("words", t).apply()
+            requestNotif(); StudyService.start(this, StudyService.MULTI)
+        }, lp())
+        box.addView(text("4 lugares: Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e YouTube. Roda tudo junto até acabar ou você tocar em Parar.", 12f, "#9FB3C8"))
         box.addView(text("Vídeos: precisa da acessibilidade do Cérebro ligada (desligue e ligue de novo depois de atualizar), do YouTube instalado e da tela desbloqueada. Ele não ouve o vídeo: tira capturas, lê o texto e a transcrição. Não mexa no celular enquanto ele trabalha.", 12f, "#9FB3C8"))
 
         box.addView(text("Se adaptar", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
