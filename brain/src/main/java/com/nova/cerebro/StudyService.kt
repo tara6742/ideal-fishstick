@@ -92,9 +92,29 @@ class StudyService : Service() {
         crawl()
     }
 
+    /** Estuda SÓ o assunto pedido, sem mexer na fila antiga. Com "ler links" ligado, lê no máximo 8 links dele. */
     private fun studyTopic(t: String) {
-        BrainDb.get(this).enqueue(listOf(t.trim()), 0)
-        crawl()
+        val db = BrainDb.get(this)
+        val cap = prefs(this).getInt("cap_mb", 200) * 1_000_000L
+        val start = db.passages()
+        Status.line = "Estudando: $t"
+        val page = try { Wiki.fetch(t.trim()) } catch (e: Exception) { null }
+        if (page == null) { Status.line = "Não achei \"$t\" na Wikipédia, ou estou sem internet."; return }
+        db.addPassages(page.title, "wiki", Wiki.chunks(page.text))
+        db.done(t.trim(), 1); db.done(page.title, 1)
+        var n = 1
+        if (prefs(this).getBoolean("auto", false)) {
+            for (l in page.links.filter { !it.contains(':') && it.length in 3..40 }.take(8)) {
+                if (Status.stop || db.bytes() >= cap) break
+                Status.line = "Estudando link de $t: $l"
+                val p2 = try { Wiki.fetch(l) } catch (e: Exception) { null } ?: continue
+                db.addPassages(p2.title, "wiki", Wiki.chunks(p2.text)); db.done(l, 1); n++
+                Thread.sleep(600)
+            }
+        }
+        val novos = db.passages() - start
+        Status.line = "Terminei \"$t\": $n artigo(s), $novos trechos novos."
+        if (!Status.stop && novos >= 300) train(90_000)
     }
 
     /** Estuda a fila. Com "estudar sozinho" ligado, segue os links dos artigos até 2 níveis. */

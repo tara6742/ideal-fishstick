@@ -298,3 +298,8 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - A ordem de instalação não importa mais.
 - O Cérebro mostra no topo se a Nova está conectada, com a versão dela, e tem o botão "Abrir a Nova".
 - Se o celular recusar a instalação ("app não instalado"), desinstale a versão antiga (anterior à 2.8) e instale de novo. Isso apaga os dados do app antigo.
+
+## Cérebro 1.2: estuda só o que você manda
+- "Estudar este assunto" agora estuda apenas aquele assunto. Não mexe mais na fila antiga (lista pronta ou links de antes), que era o que fazia ele estudar coisas aleatórias.
+- Nada começa sozinho: ele só estuda quando você toca num botão.
+- A opção de links ficou limitada a 8 links do assunto escolhido, e vem desligada.

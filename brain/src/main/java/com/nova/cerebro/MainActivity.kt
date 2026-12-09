@@ -74,7 +74,7 @@ class MainActivity : Activity() {
             if (t.isNotEmpty()) { requestNotif(); StudyService.start(this, StudyService.TOPIC, t); topic.setText("") }
         }, lp())
         box.addView(Switch(this).apply {
-            text = "Estudar sozinho (seguir links dos artigos)"; setTextColor(Color.WHITE); isChecked = p.getBoolean("auto", false)
+            text = "Ao estudar um assunto, ler também até 8 links dele"; setTextColor(Color.WHITE); isChecked = p.getBoolean("auto", false)
             setOnCheckedChangeListener { _, c -> p.edit().putBoolean("auto", c).apply() }
         }, lp())
         box.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
