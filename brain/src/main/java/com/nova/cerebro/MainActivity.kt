@@ -91,6 +91,22 @@ class MainActivity : Activity() {
             p.edit().putString("words", t).apply()
             requestNotif(); StudyService.start(this, StudyService.WORDS)
         }, lp())
+        box.addView(btn("Aprender com vídeos do YouTube (essas palavras)") {
+            val t = words.text.toString().trim()
+            if (t.length < 2) { Toast.makeText(this, "Escreva pelo menos uma palavra.", Toast.LENGTH_SHORT).show(); return@btn }
+            p.edit().putString("words", t).apply()
+            requestNotif(); StudyService.start(this, StudyService.VIDEOS)
+        }, lp())
+        box.addView(text("Vídeos: precisa da acessibilidade do Cérebro ligada (desligue e ligue de novo depois de atualizar), do YouTube instalado e da tela desbloqueada. Ele não ouve o vídeo: tira capturas, lê o texto e a transcrição. Não mexa no celular enquanto ele trabalha.", 12f, "#9FB3C8"))
+
+        box.addView(text("Se adaptar", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        box.addView(text("Quando a Nova pergunta algo que o Cérebro não sabe bem, a pergunta fica guardada aqui (só no celular). Nada é estudado sozinho.", 13f, "#9FB3C8"))
+        box.addView(btn("Estudar o que a Nova não soube") { requestNotif(); StudyService.start(this, StudyService.DOUBTS) }, lp())
+        box.addView(Switch(this).apply {
+            text = "Guardar as dúvidas da Nova"; setTextColor(Color.WHITE); isChecked = p.getBoolean("log_doubts", true)
+            setOnCheckedChangeListener { _, c -> p.edit().putBoolean("log_doubts", c).apply() }
+        }, lp())
+
         box.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
 
         box.addView(text("Rede neural", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
@@ -186,7 +202,7 @@ class MainActivity : Activity() {
                 val db = BrainDb.get(this@MainActivity)
                 val pas = db.passages(); val pag = db.pages(); val pen = db.pending(); val mb = db.bytes() / 1_000_000.0
                 val v = Neural.vocabSize(this@MainActivity)
-                val t = "Trechos: $pas   Assuntos: $pag   Na fila: $pen\nTamanho: ${"%.1f".format(mb)} MB de ${StudyService.prefs(this@MainActivity).getInt("cap_mb", 200)} MB\n" +
+                val t = "Trechos: $pas   Assuntos: $pag   Na fila: $pen   Dúvidas da Nova: ${Doubts.list(this@MainActivity).size}\nTamanho: ${"%.1f".format(mb)} MB de ${StudyService.prefs(this@MainActivity).getInt("cap_mb", 200)} MB\n" +
                     (if (v > 0) "Rede neural: treinada ($v palavras)" else "Rede neural: ainda não treinada")
                 main.post { info.text = t; live.text = Status.line }
             }.start()

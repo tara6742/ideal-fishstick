@@ -18,7 +18,9 @@ class BrainProvider : ContentProvider() {
                 val q = selectionArgs?.getOrNull(0) ?: return null
                 val k = (selectionArgs.getOrNull(1)?.toIntOrNull() ?: 3).coerceIn(1, 10)
                 val c = MatrixCursor(arrayOf("title", "text", "score", "coverage"))
-                for (h in Search.search(ctx, q, k)) c.addRow(arrayOf<Any>(h.title, h.text, h.score, h.coverage))
+                val hits = Search.search(ctx, q, k)
+                if (hits.none { it.coverage >= 0.5 }) Doubts.add(ctx, q)
+                for (h in hits) c.addRow(arrayOf<Any>(h.title, h.text, h.score, h.coverage))
                 c
             }
             "stats" -> {

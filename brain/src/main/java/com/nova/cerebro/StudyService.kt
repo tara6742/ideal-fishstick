@@ -27,6 +27,8 @@ class StudyService : Service() {
         const val TRAIN = "train"
         const val QUEUE = "queue"
         const val WORDS = "words"
+        const val VIDEOS = "videos"
+        const val DOUBTS = "doubts"
         const val STOP = "stop"
 
         fun start(ctx: Context, action: String, extra: String? = null) {
@@ -64,7 +66,11 @@ class StudyService : Service() {
         Status.busy = true
         Status.stop = false
         // mantém o processador acordado com a tela apagada (senão o sistema pausa o estudo)
-        val wl = (getSystemService(POWER_SERVICE) as android.os.PowerManager).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "cerebro:estudo")
+        // no modo vídeos a tela precisa ficar ligada (para o celular não bloquear e dar para tirar capturas)
+        @Suppress("DEPRECATION")
+        val wlType = if (act == VIDEOS) android.os.PowerManager.SCREEN_DIM_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
+        else android.os.PowerManager.PARTIAL_WAKE_LOCK
+        val wl = (getSystemService(POWER_SERVICE) as android.os.PowerManager).newWakeLock(wlType, "cerebro:estudo")
         try { wl.acquire(3 * 60 * 60 * 1000L) } catch (e: Exception) { }
         Thread {
             try {
@@ -73,6 +79,8 @@ class StudyService : Service() {
                     TOPIC -> if (!extra.isNullOrBlank()) studyTopic(extra)
                     QUEUE -> crawl()
                     WORDS -> studyWords()
+                    VIDEOS -> VideoStudy.run(this, wordList())
+                    DOUBTS -> studyDoubts()
                     EXPLORE -> exploreApps()
                     TRAIN -> train(150_000)
                 }
@@ -98,6 +106,33 @@ class StudyService : Service() {
         val titles = assets.open("seeds.txt").bufferedReader().readLines().map { it.trim() }.filter { it.isNotEmpty() }
         db.enqueue(titles, 0)
         crawl()
+    }
+
+    /** Estuda as dúvidas da Nova (perguntas que o Cérebro não soube responder): 2 artigos por pergunta. */
+    private fun studyDoubts() {
+        val list = Doubts.list(this)
+        if (list.isEmpty()) { Status.line = "A Nova ainda não fez perguntas que eu não soubesse responder."; return }
+        val db = BrainDb.get(this)
+        val cap = prefs(this).getInt("cap_mb", 200) * 1_000_000L
+        val start = db.passages()
+        var n = 0
+        for (d in list) {
+            if (Status.stop) break
+            if (db.bytes() >= cap) { Status.line = "Cheguei no limite de tamanho. Aumente o limite ou apague algo."; return }
+            Status.line = "Estudando dúvida da Nova: $d"
+            val titles = try { Wiki.search(d, 0, 3) } catch (e: Exception) { Status.line = "Sem internet agora. Tente de novo mais tarde."; return }
+            for (t in titles.take(2)) {
+                if (Status.stop) break
+                if (db.hasPage(t)) continue
+                val page = try { Wiki.fetch(t) } catch (e: Exception) { null } ?: continue
+                db.addPassages(page.title, "wiki", Wiki.chunks(page.text)); n++
+                Thread.sleep(600)
+            }
+            if (!Status.stop) Doubts.remove(this, d)
+        }
+        val novos = db.passages() - start
+        Status.line = if (Status.stop) "Parei. $n artigos, $novos trechos novos." else "Estudei as dúvidas da Nova: $n artigos, $novos trechos novos."
+        if (!Status.stop && novos >= 300) train(90_000)
     }
 
     /** Palavras escolhidas por você (campo "Palavras selecionadas"), separadas por vírgula ou linha. */

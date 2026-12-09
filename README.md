@@ -312,3 +312,7 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 ## Cérebro 1.4: palavras selecionadas
 - Campo **Palavras selecionadas** (separe por vírgula) e botão **Estudar só estas palavras até parar**: ele busca na Wikipédia os artigos mais relevantes de cada palavra, alternando entre elas, e continua até você tocar em **Parar**. Não usa a fila e não segue links.
 - Só para sozinho se acabarem os artigos de todas as palavras, ou se chegar no limite de tamanho.
+
+## Cérebro 1.5: vídeos e se adaptar
+- **Aprender com vídeos do YouTube (essas palavras):** para cada palavra escolhida ele busca no YouTube, abre um vídeo novo por vez, tira 3 capturas da área do vídeo (reconhece objetos e texto na imagem, no celular), lê título e descrição e abre a transcrição, se houver. Até 30 vídeos por palavra por vez. Ele **não ouve** o vídeo e os objetos vêm em inglês. Só toca no vídeo, em "mais" e em "transcrição", dentro do YouTube. Precisa de Android 11+, acessibilidade do Cérebro religada depois de atualizar, YouTube instalado e tela desbloqueada.
+- **Se adaptar:** perguntas da Nova que o Cérebro não soube bem ficam guardadas (só no celular, dá para desligar). O botão **Estudar o que a Nova não soube** estuda 2 artigos da Wikipédia por pergunta. Nada é estudado sozinho.

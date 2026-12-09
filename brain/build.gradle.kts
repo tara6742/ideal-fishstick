@@ -13,8 +13,8 @@ android {
         applicationId = "com.nova.cerebro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
 
     signingConfigs {
@@ -49,4 +49,7 @@ kotlin {
 }
 
 dependencies {
+    // Reconhecimento de objetos e de texto em imagens, dentro do celular (usado para "ver" vídeos)
+    implementation("com.google.mlkit:image-labeling:17.0.9")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
