@@ -303,3 +303,8 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - "Estudar este assunto" agora estuda apenas aquele assunto. Não mexe mais na fila antiga (lista pronta ou links de antes), que era o que fazia ele estudar coisas aleatórias.
 - Nada começa sozinho: ele só estuda quando você toca num botão.
 - A opção de links ficou limitada a 8 links do assunto escolhido, e vem desligada.
+
+## Cérebro 1.3: estudar a fila
+- Novo botão **Estudar a fila que está parada**: estuda os assuntos de "Na fila" um por um, até acabar ou você tocar em Parar. Nada na fila anda sem você tocar nele.
+- Os links dos artigos não entram mais na fila (só o botão de "ler até 8 links" do assunto escolhido, quando ligado).
+- Enquanto estuda, o app mantém o processador ligado com a tela apagada, para o sistema não pausar o estudo.

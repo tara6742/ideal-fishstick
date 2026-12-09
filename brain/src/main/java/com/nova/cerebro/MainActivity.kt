@@ -67,6 +67,7 @@ class MainActivity : Activity() {
         box.addView(info); box.addView(live)
 
         box.addView(btn("Estudar a lista pronta (Wikipédia)") { requestNotif(); StudyService.start(this, StudyService.SEEDS) }, lp())
+        box.addView(btn("Estudar a fila que está parada") { requestNotif(); StudyService.start(this, StudyService.QUEUE) }, lp())
         val topic = EditText(this).apply { hint = "Assunto para estudar, ex.: Dragon Ball"; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine() }
         box.addView(topic, lp())
         box.addView(btn("Estudar este assunto") {

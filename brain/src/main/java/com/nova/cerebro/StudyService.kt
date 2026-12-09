@@ -25,6 +25,7 @@ class StudyService : Service() {
         const val TOPIC = "topic"
         const val EXPLORE = "explore"
         const val TRAIN = "train"
+        const val QUEUE = "queue"
         const val STOP = "stop"
 
         fun start(ctx: Context, action: String, extra: String? = null) {
@@ -61,17 +62,22 @@ class StudyService : Service() {
         }
         Status.busy = true
         Status.stop = false
+        // mantém o processador acordado com a tela apagada (senão o sistema pausa o estudo)
+        val wl = (getSystemService(POWER_SERVICE) as android.os.PowerManager).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "cerebro:estudo")
+        try { wl.acquire(3 * 60 * 60 * 1000L) } catch (e: Exception) { }
         Thread {
             try {
                 when (act) {
                     SEEDS -> studySeeds()
                     TOPIC -> if (!extra.isNullOrBlank()) studyTopic(extra)
+                    QUEUE -> crawl()
                     EXPLORE -> exploreApps()
                     TRAIN -> train(150_000)
                 }
             } catch (e: Throwable) {
                 Status.line = "Parei por um erro: " + (e.message ?: e.javaClass.simpleName)
             } finally {
+                try { if (wl.isHeld) wl.release() } catch (e: Exception) { }
                 Status.busy = false
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -122,8 +128,7 @@ class StudyService : Service() {
         val db = BrainDb.get(this)
         val p = prefs(this)
         val cap = p.getInt("cap_mb", 200) * 1_000_000L
-        val auto = p.getBoolean("auto", false)
-        val depthMax = if (auto) 2 else 0
+        val depthMax = 0
         var n = 0
         var fails = 0
         val start = db.passages()
