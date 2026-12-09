@@ -1,0 +1,22 @@
+=== linhas de erro ===
+79:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/BrainProvider.kt:22:55 Unresolved reference 'Doubts'.
+80:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/MainActivity.kt:205:94 Unresolved reference 'Doubts'.
+81:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/StudyService.kt:82:31 Unresolved reference 'VideoStudy'.
+82:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/StudyService.kt:82:42 Cannot infer type for type parameter 'T'. Specify it explicitly.
+83:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/StudyService.kt:82:42 Cannot infer type for type parameter 'R'. Specify it explicitly.
+84:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/StudyService.kt:113:20 Unresolved reference 'Doubts'.
+85:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/StudyService.kt:119:19 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
+92:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/StudyService.kt:131:31 Unresolved reference 'Doubts'.
+93:e: file:///home/runner/work/ideal-fishstick/ideal-fishstick/brain/src/main/java/com/nova/cerebro/StudyService.kt:131:38 Cannot infer type for type parameter 'V'. Specify it explicitly.
+113:* What went wrong:
+114:Execution failed for task ':brain:compileDebugKotlin'.
+124:org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':brain:compileDebugKotlin'.
+156:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+280:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+=== final do log ===
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+	... 2 more
+
+
+BUILD FAILED in 57s
+53 actionable tasks: 53 executed
