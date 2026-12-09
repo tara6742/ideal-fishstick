@@ -327,3 +327,7 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - Campo **Minutos de treino** (vazio = sem parar) e botão **Treinar a rede neural**. O treino roda em ciclos de até 4 minutos e salva no fim de cada um. Parar no meio não perde o que já aprendeu.
 - Antes, cada treino recomeçava do zero e parava sozinho. Agora ele **continua do modelo salvo** (palavras já conhecidas mantêm o que aprenderam), com outros textos sorteados a cada ciclo. Os treinos automáticos depois de estudar também continuam do modelo.
 - Limites: a rede é pequena (48 números por palavra), então depois de um tempo o ganho diminui. Cada ciclo usa até 40 mil trechos sorteados. Sem parar gasta bateria; o Android pode encerrar o app depois de muitas horas.
+
+## Cérebro 1.8: tempo do treino com unidades
+- O campo de tempo do treino aceita `90` (minutos), `2h`, `1h30`, `1 dia`, `1d 6h`, `2 horas e 30 minutos`. Vazio = sem parar. Máximo: 67000 horas.
+- Botão **Deixar o Cérebro fora da economia de bateria** (abre a tela do Android). Para treinos longos, deixe o celular carregando.

@@ -46,6 +46,21 @@ class StudyService : Service() {
         }
 
         fun prefs(ctx: Context) = ctx.getSharedPreferences("cerebro", Context.MODE_PRIVATE)
+
+        /** Máximo do treino: 67000 horas. */
+        const val MAX_TRAIN_MIN = 67_000L * 60L
+
+        /** 3000 minutos vira "2 d 2 h". */
+        fun fmtMin(min: Long): String {
+            val d = min / 1440
+            val h = (min % 1440) / 60
+            val m = min % 60
+            val parts = ArrayList<String>()
+            if (d > 0) parts.add("$d d")
+            if (h > 0) parts.add("$h h")
+            if (m > 0 || parts.isEmpty()) parts.add("$m min")
+            return parts.joinToString(" ")
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -78,7 +93,10 @@ class StudyService : Service() {
         val wlType = if (act == VIDEOS || act == MULTI) android.os.PowerManager.SCREEN_DIM_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
         else android.os.PowerManager.PARTIAL_WAKE_LOCK
         val wl = (getSystemService(POWER_SERVICE) as android.os.PowerManager).newWakeLock(wlType, "cerebro:estudo")
-        try { wl.acquire((if (act == TRAIN) 12L else 3L) * 60 * 60 * 1000L) } catch (e: Exception) { }
+        try {
+            val hours = if (act == TRAIN) { val mm = extra?.toLongOrNull() ?: 0L; if (mm > 0) Math.min(mm / 60 + 1, 67_001L) else 67_000L } else 3L
+            wl.acquire(hours * 60 * 60 * 1000L)
+        } catch (e: Exception) { }
         Thread {
             try {
                 when (act) {
@@ -111,7 +129,7 @@ class StudyService : Service() {
     private fun trainLoop(totalMs: Long) {
         val db = BrainDb.get(this)
         val t0 = System.currentTimeMillis()
-        val alvo = if (totalMs > 0) " de ${totalMs / 60_000} min" else " (sem parar)"
+        val alvo = if (totalMs > 0) " de ${fmtMin(totalMs / 60_000)}" else " (sem parar)"
         var cycle = 0
         var vocab = 0
         while (!Status.stop) {
@@ -120,13 +138,13 @@ class StudyService : Service() {
             cycle++
             val c = cycle
             val v = Neural.train(this, db, Math.min(left, 240_000L), {
-                Status.line = "Treino, ciclo $c, ${(System.currentTimeMillis() - t0) / 60_000} min$alvo. $it"
+                Status.line = "Treino, ciclo $c, ${fmtMin((System.currentTimeMillis() - t0) / 60_000)}$alvo. $it"
             }, { Status.stop }, Neural.vocabSize(this) > 0)
             if (v == 0) return
             vocab = v
             prefs(this).edit().putInt("trained_at", db.passages()).apply()
         }
-        Status.line = (if (Status.stop) "Parei o treino. " else "Treino terminado. ") + "$cycle ciclos, ${(System.currentTimeMillis() - t0) / 60_000} min, $vocab palavras na rede."
+        Status.line = (if (Status.stop) "Parei o treino. " else "Treino terminado. ") + "$cycle ciclos, ${fmtMin((System.currentTimeMillis() - t0) / 60_000)}, $vocab palavras na rede."
     }
 
     private fun train(ms: Long) {

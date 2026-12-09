@@ -117,16 +117,24 @@ class MainActivity : Activity() {
         box.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
 
         box.addView(text("Rede neural", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
-        box.addView(text("Treina a rede com o que ele já guardou, continuando de onde parou. Deixe o campo vazio para treinar sem parar, até tocar em Parar. Treinar por muito tempo gasta bateria e esquenta o celular: o melhor é deixar carregando.", 13f, "#9FB3C8"))
+        box.addView(text("Treina a rede com o que ele já guardou, continuando de onde parou. Escreva o tempo com unidade: 90 (minutos), 2h, 1h30, 1 dia, 1d 6h. Vazio treina sem parar, até tocar em Parar. O máximo é 67000 horas. Treinar por muito tempo gasta bateria e esquenta o celular: o melhor é deixar carregando.", 13f, "#9FB3C8"))
         val mins = EditText(this).apply {
-            hint = "Minutos de treino (vazio = sem parar)"; inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = "Tempo: 30, 2h, 1h30, 1 dia… (vazio = sem parar)"
             setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine(); setText(p.getString("train_min", ""))
         }
         box.addView(mins, lp())
         box.addView(btn("Treinar a rede neural") {
             val t = mins.text.toString().trim()
+            val m = if (t.isEmpty()) 0L else parseMinutes(t)
+            if (m == null) { Toast.makeText(this, "Não entendi o tempo. Exemplos: 30, 2h, 1h30, 1 dia, 1d 6h", Toast.LENGTH_LONG).show(); return@btn }
+            if (m > StudyService.MAX_TRAIN_MIN) { Toast.makeText(this, "O máximo é 67000 horas.", Toast.LENGTH_LONG).show(); return@btn }
             p.edit().putString("train_min", t).apply()
-            requestNotif(); StudyService.start(this, StudyService.TRAIN, (t.toLongOrNull() ?: 0L).toString())
+            requestNotif(); StudyService.start(this, StudyService.TRAIN, m.toString())
+        }, lp())
+        box.addView(btn("Deixar o Cérebro fora da economia de bateria") {
+            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) {
+                Toast.makeText(this, "Abra Configurações > Bateria e deixe o Nova Cérebro sem restrição.", Toast.LENGTH_LONG).show()
+            }
         }, lp())
 
         box.addView(text("Explorar apps", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
@@ -187,6 +195,34 @@ class MainActivity : Activity() {
         return if (packageManager.checkPermission("com.nova.cerebro.permission.READ", NOVA) == PackageManager.PERMISSION_GRANTED)
             "Nova $v: conectada ✓"
         else "Nova $v: sem conexão. Instale a Nova mais nova (2.9 ou maior)."
+    }
+
+    /** Lê "30", "2h", "1h30", "1 dia e 6 horas", "1d 6h 30min". Devolve minutos, ou null se não entendeu. */
+    private fun parseMinutes(text: String): Long? {
+        val t = text.lowercase().replace(',', '.').replace(Regex("\\be\\b|\\+"), " ").trim()
+        if (t.isEmpty()) return null
+        val re = Regex("(\\d+(?:\\.\\d+)?)\\s*([a-z]*)")
+        var total = 0.0
+        var pos = 0
+        var prev = ""
+        for (m in re.findAll(t)) {
+            if (t.substring(pos, m.range.first).isNotBlank()) return null
+            pos = m.range.last + 1
+            val n = m.groupValues[1].toDouble()
+            var u = m.groupValues[2]
+            if (u.isEmpty()) u = when (prev) { "d" -> "h"; else -> "m" }
+            val mult = when (u) {
+                "d", "dia", "dias" -> 1440.0
+                "h", "hr", "hrs", "hora", "horas" -> 60.0
+                "m", "min", "mins", "minuto", "minutos" -> 1.0
+                else -> return null
+            }
+            total += n * mult
+            prev = if (mult == 1440.0) "d" else if (mult == 60.0) "h" else "m"
+        }
+        if (pos == 0 || t.substring(pos).isNotBlank()) return null
+        val r = Math.round(total)
+        return if (r >= 1) r else null
     }
 
     private fun requestNotif() {
