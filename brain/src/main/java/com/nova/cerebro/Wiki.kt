@@ -39,6 +39,16 @@ object Wiki {
         return Page(p.optString("title", title), text.take(60_000), links)
     }
 
+    /** Títulos de artigos que tratam da palavra, em ordem de relevância (offset = quantos pular). */
+    fun search(term: String, offset: Int, limit: Int = 20): List<String> {
+        val u = "https://pt.wikipedia.org/w/api.php?action=query&format=json&list=search&srnamespace=0&srprop=&srlimit=$limit&sroffset=$offset&srsearch=" +
+            URLEncoder.encode(term, "UTF-8")
+        val arr = JSONObject(get(u)).optJSONObject("query")?.optJSONArray("search") ?: return emptyList()
+        val out = ArrayList<String>()
+        for (i in 0 until arr.length()) out.add(arr.getJSONObject(i).optString("title"))
+        return out
+    }
+
     /** Divide o artigo em trechos de até ~700 letras (os primeiros, que são os mais úteis). */
     fun chunks(text: String, max: Int = 50): List<String> {
         val out = ArrayList<String>()

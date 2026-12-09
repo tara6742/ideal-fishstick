@@ -308,3 +308,7 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - Novo botão **Estudar a fila que está parada**: estuda os assuntos de "Na fila" um por um, até acabar ou você tocar em Parar. Nada na fila anda sem você tocar nele.
 - Os links dos artigos não entram mais na fila (só o botão de "ler até 8 links" do assunto escolhido, quando ligado).
 - Enquanto estuda, o app mantém o processador ligado com a tela apagada, para o sistema não pausar o estudo.
+
+## Cérebro 1.4: palavras selecionadas
+- Campo **Palavras selecionadas** (separe por vírgula) e botão **Estudar só estas palavras até parar**: ele busca na Wikipédia os artigos mais relevantes de cada palavra, alternando entre elas, e continua até você tocar em **Parar**. Não usa a fila e não segue links.
+- Só para sozinho se acabarem os artigos de todas as palavras, ou se chegar no limite de tamanho.

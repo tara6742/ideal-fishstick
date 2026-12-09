@@ -26,6 +26,7 @@ class StudyService : Service() {
         const val EXPLORE = "explore"
         const val TRAIN = "train"
         const val QUEUE = "queue"
+        const val WORDS = "words"
         const val STOP = "stop"
 
         fun start(ctx: Context, action: String, extra: String? = null) {
@@ -71,6 +72,7 @@ class StudyService : Service() {
                     SEEDS -> studySeeds()
                     TOPIC -> if (!extra.isNullOrBlank()) studyTopic(extra)
                     QUEUE -> crawl()
+                    WORDS -> studyWords()
                     EXPLORE -> exploreApps()
                     TRAIN -> train(150_000)
                 }
@@ -96,6 +98,53 @@ class StudyService : Service() {
         val titles = assets.open("seeds.txt").bufferedReader().readLines().map { it.trim() }.filter { it.isNotEmpty() }
         db.enqueue(titles, 0)
         crawl()
+    }
+
+    /** Palavras escolhidas por você (campo "Palavras selecionadas"), separadas por vírgula ou linha. */
+    private fun wordList(): List<String> =
+        (prefs(this).getString("words", "") ?: "").split(',', '\n', ';').map { it.trim() }.filter { it.length >= 2 }.distinct()
+
+    /**
+     * Fica estudando SÓ artigos que tratam das palavras escolhidas, alternando entre elas, até você tocar em Parar.
+     * Não usa a fila e não segue links: cada passo é uma busca na Wikipédia pela palavra, do mais ao menos relevante.
+     */
+    private fun studyWords() {
+        val words = wordList()
+        if (words.isEmpty()) { Status.line = "Escreva as palavras selecionadas primeiro."; return }
+        val db = BrainDb.get(this)
+        val cap = prefs(this).getInt("cap_mb", 200) * 1_000_000L
+        val offset = HashMap<String, Int>()
+        val done = HashSet<String>()
+        var artigos = 0
+        var sinceTrain = 0
+        val start = db.passages()
+        while (!Status.stop && done.size < words.size) {
+            for (w in words) {
+                if (Status.stop) break
+                if (w in done) continue
+                if (db.bytes() >= cap) { Status.line = "Cheguei no limite de tamanho. Aumente o limite ou apague algo."; return }
+                val off = offset[w] ?: 0
+                Status.line = "Palavra \"$w\": buscando artigos…  ($artigos artigos, ${db.passages() - start} trechos novos)"
+                val titles = try { Wiki.search(w, off) } catch (e: Exception) {
+                    Status.line = "Sem internet agora. Tentando de novo…"; Thread.sleep(8000); continue
+                }
+                if (titles.isEmpty()) { done.add(w); continue }
+                offset[w] = off + titles.size
+                for (t in titles) {
+                    if (Status.stop) break
+                    if (db.hasPage(t)) continue
+                    Status.line = "Estudando \"$t\" (palavra: $w)  ($artigos artigos, ${db.passages() - start} trechos novos)"
+                    val page = try { Wiki.fetch(t) } catch (e: Exception) { null } ?: continue
+                    val n = db.addPassages(page.title, "wiki", Wiki.chunks(page.text))
+                    db.done(t, 1)
+                    artigos++; sinceTrain += n
+                    Thread.sleep(600)
+                }
+            }
+            if (!Status.stop && sinceTrain >= 500) { train(60_000); sinceTrain = 0 }
+        }
+        Status.line = if (Status.stop) "Parei. $artigos artigos estudados, ${db.passages() - start} trechos novos."
+        else "Acabaram os artigos dessas palavras: $artigos estudados, ${db.passages() - start} trechos novos."
     }
 
     /** Estuda SÓ o assunto pedido, sem mexer na fila antiga. Com "ler links" ligado, lê no máximo 8 links dele. */

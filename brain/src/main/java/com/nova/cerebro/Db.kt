@@ -43,6 +43,7 @@ class BrainDb private constructor(ctx: Context) : SQLiteOpenHelper(ctx.applicati
     fun passages(): Int = scalar("SELECT count(*) FROM kb").toInt()
     fun pages(): Int = scalar("SELECT count(*) FROM pages").toInt()
     fun pending(): Int = scalar("SELECT count(*) FROM queue WHERE state=0").toInt()
+    fun hasPage(title: String): Boolean = scalar("SELECT count(*) FROM pages WHERE title=?", arrayOf(title)) > 0
     fun bytes(): Long = try { File(readableDatabase.path).length() } catch (e: Exception) { 0L }
 
     /** Guarda trechos novos (ignora os repetidos). Devolve quantos entraram. */

@@ -78,6 +78,19 @@ class MainActivity : Activity() {
             text = "Ao estudar um assunto, ler também até 8 links dele"; setTextColor(Color.WHITE); isChecked = p.getBoolean("auto", false)
             setOnCheckedChangeListener { _, c -> p.edit().putBoolean("auto", c).apply() }
         }, lp())
+        box.addView(text("Palavras selecionadas", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        box.addView(text("Ele fica estudando só artigos sobre estas palavras, sem parar, até você tocar em Parar.", 13f, "#9FB3C8"))
+        val words = EditText(this).apply {
+            hint = "Ex.: dragon ball, buracos negros, Roma antiga"; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99"))
+            setText(p.getString("words", ""))
+        }
+        box.addView(words, lp())
+        box.addView(btn("Estudar só estas palavras até parar") {
+            val t = words.text.toString().trim()
+            if (t.length < 2) { Toast.makeText(this, "Escreva pelo menos uma palavra.", Toast.LENGTH_SHORT).show(); return@btn }
+            p.edit().putString("words", t).apply()
+            requestNotif(); StudyService.start(this, StudyService.WORDS)
+        }, lp())
         box.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
 
         box.addView(text("Rede neural", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
