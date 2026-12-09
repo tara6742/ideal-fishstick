@@ -78,7 +78,7 @@ class StudyService : Service() {
         val wlType = if (act == VIDEOS || act == MULTI) android.os.PowerManager.SCREEN_DIM_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
         else android.os.PowerManager.PARTIAL_WAKE_LOCK
         val wl = (getSystemService(POWER_SERVICE) as android.os.PowerManager).newWakeLock(wlType, "cerebro:estudo")
-        try { wl.acquire(3 * 60 * 60 * 1000L) } catch (e: Exception) { }
+        try { wl.acquire((if (act == TRAIN) 12L else 3L) * 60 * 60 * 1000L) } catch (e: Exception) { }
         Thread {
             try {
                 when (act) {
@@ -90,7 +90,7 @@ class StudyService : Service() {
                     DOUBTS -> studyDoubts()
                     MULTI -> studyMulti()
                     EXPLORE -> exploreApps()
-                    TRAIN -> train(150_000)
+                    TRAIN -> trainLoop((extra?.toLongOrNull() ?: 0L) * 60_000L)
                 }
             } catch (e: Throwable) {
                 Status.line = "Parei por um erro: " + (e.message ?: e.javaClass.simpleName)
@@ -104,8 +104,33 @@ class StudyService : Service() {
         return START_NOT_STICKY
     }
 
+    /**
+     * Treina a rede em ciclos de até 4 minutos, cada um continuando do anterior (com outros textos sorteados) e salvando no fim.
+     * [totalMs] = 0 treina sem parar, até você tocar em Parar. Se parar no meio, o que já aprendeu é salvo.
+     */
+    private fun trainLoop(totalMs: Long) {
+        val db = BrainDb.get(this)
+        val t0 = System.currentTimeMillis()
+        val alvo = if (totalMs > 0) " de ${totalMs / 60_000} min" else " (sem parar)"
+        var cycle = 0
+        var vocab = 0
+        while (!Status.stop) {
+            val left = if (totalMs > 0) totalMs - (System.currentTimeMillis() - t0) else Long.MAX_VALUE
+            if (left < 20_000) break
+            cycle++
+            val c = cycle
+            val v = Neural.train(this, db, Math.min(left, 240_000L), {
+                Status.line = "Treino, ciclo $c, ${(System.currentTimeMillis() - t0) / 60_000} min$alvo. $it"
+            }, { Status.stop }, Neural.vocabSize(this) > 0)
+            if (v == 0) return
+            vocab = v
+            prefs(this).edit().putInt("trained_at", db.passages()).apply()
+        }
+        Status.line = (if (Status.stop) "Parei o treino. " else "Treino terminado. ") + "$cycle ciclos, ${(System.currentTimeMillis() - t0) / 60_000} min, $vocab palavras na rede."
+    }
+
     private fun train(ms: Long) {
-        val v = Neural.train(this, BrainDb.get(this), ms, { Status.line = it }, { Status.stop })
+        val v = Neural.train(this, BrainDb.get(this), ms, { Status.line = it }, { Status.stop }, Neural.vocabSize(this) > 0)
         if (v > 0) prefs(this).edit().putInt("trained_at", BrainDb.get(this).passages()).apply()
     }
 

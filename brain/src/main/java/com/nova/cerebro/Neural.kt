@@ -56,8 +56,12 @@ object Neural {
     private val SIG = FloatArray(1001) { i -> val x = (i - 500) / 500f * 6f; (1.0 / (1.0 + Math.exp(-x.toDouble()))).toFloat() }
     private fun sig(x: Float): Float = if (x >= 6f) 1f else if (x <= -6f) 0f else SIG[((x + 6f) / 12f * 1000f).toInt()]
 
-    /** Treina por até [budgetMs]. Devolve o tamanho do vocabulário, ou 0 se tem pouco texto. */
-    fun train(ctx: Context, db: BrainDb, budgetMs: Long, progress: (String) -> Unit, stop: () -> Boolean): Int {
+    /**
+     * Treina por até [budgetMs]. Devolve o tamanho do vocabulário, ou 0 se tem pouco texto.
+     * Com [warm] = true, continua de onde o modelo salvo parou (palavras já conhecidas mantêm o que aprenderam),
+     * com taxa de aprendizado menor e sorteio diferente de textos. Sem isso, recomeça do zero.
+     */
+    fun train(ctx: Context, db: BrainDb, budgetMs: Long, progress: (String) -> Unit, stop: () -> Boolean, warm: Boolean = false): Int {
         val t0 = System.currentTimeMillis()
         progress("Neural: lendo textos…")
         val texts = db.sample(40_000)
@@ -82,8 +86,16 @@ object Neural {
             val a = k.mapNotNull { idx[it] }.toIntArray()
             if (a.size >= 3) seqs.add(a)
         }
-        val rnd = Random(42)
+        val rnd = if (warm) Random(System.nanoTime()) else Random(42)
         val syn0 = FloatArray(V * DIM) { (rnd.nextFloat() - 0.5f) / DIM }
+        if (warm) {
+            load(ctx)
+            val prev = model
+            if (prev != null) for (i in 0 until V) {
+                val o = prev[words[i]] ?: continue
+                System.arraycopy(o.v, 0, syn0, i * DIM, DIM)
+            }
+        }
         val syn1 = FloatArray(V * DIM)
         // tabela para sortear palavras "negativas" (mais comuns saem mais, com peso 0.75)
         val table = IntArray(200_000)
@@ -110,7 +122,7 @@ object Neural {
                     if (el - lastMsg > 2000) { lastMsg = el; progress("Neural: treinando (rodada $epoch, ${el / 1000}s de ${budgetMs / 1000}s)…") }
                 }
                 val frac = ((System.currentTimeMillis() - t0).toFloat() / budgetMs).coerceIn(0f, 1f)
-                val lr = 0.05f * (1f - frac) + 0.005f
+                val lr = (if (warm) 0.025f else 0.05f) * (1f - frac) + 0.005f
                 for (i in s.indices) {
                     val w = s[i]
                     val b = rnd.nextInt(WIN)

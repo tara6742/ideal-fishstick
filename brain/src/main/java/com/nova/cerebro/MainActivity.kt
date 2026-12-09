@@ -117,7 +117,17 @@ class MainActivity : Activity() {
         box.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
 
         box.addView(text("Rede neural", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
-        box.addView(btn("Treinar a rede neural agora (2 min)") { requestNotif(); StudyService.start(this, StudyService.TRAIN) }, lp())
+        box.addView(text("Treina a rede com o que ele já guardou, continuando de onde parou. Deixe o campo vazio para treinar sem parar, até tocar em Parar. Treinar por muito tempo gasta bateria e esquenta o celular: o melhor é deixar carregando.", 13f, "#9FB3C8"))
+        val mins = EditText(this).apply {
+            hint = "Minutos de treino (vazio = sem parar)"; inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine(); setText(p.getString("train_min", ""))
+        }
+        box.addView(mins, lp())
+        box.addView(btn("Treinar a rede neural") {
+            val t = mins.text.toString().trim()
+            p.edit().putString("train_min", t).apply()
+            requestNotif(); StudyService.start(this, StudyService.TRAIN, (t.toLongOrNull() ?: 0L).toString())
+        }, lp())
 
         box.addView(text("Explorar apps", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
         box.addView(btn("Escolher apps para explorar") { showApps() }, lp())

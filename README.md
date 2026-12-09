@@ -322,3 +322,8 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - DuckDuckGo usa a resposta instantânea (resumo e assuntos relacionados), então traz pouco texto por busca: ele faz 7 buscas por palavra.
 - O YouTube usa a tela, então a tela fica ligada e o celular não deve ser usado. Se a acessibilidade estiver desligada, os outros 3 lugares continuam e o YouTube avisa.
 - Um único botão **Parar** interrompe os 4.
+
+## Cérebro 1.7: treino sem parar ou com timer
+- Campo **Minutos de treino** (vazio = sem parar) e botão **Treinar a rede neural**. O treino roda em ciclos de até 4 minutos e salva no fim de cada um. Parar no meio não perde o que já aprendeu.
+- Antes, cada treino recomeçava do zero e parava sozinho. Agora ele **continua do modelo salvo** (palavras já conhecidas mantêm o que aprenderam), com outros textos sorteados a cada ciclo. Os treinos automáticos depois de estudar também continuam do modelo.
+- Limites: a rede é pequena (48 números por palavra), então depois de um tempo o ganho diminui. Cada ciclo usa até 40 mil trechos sorteados. Sem parar gasta bateria; o Android pode encerrar o app depois de muitas horas.
