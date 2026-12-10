@@ -12,9 +12,11 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -64,7 +66,7 @@ class MainActivity : Activity() {
 
         info = text("", 14f, "#E8F4F8").apply { setPadding(0, dp(12), 0, 0) }
         live = text("", 13f, "#FFB74D")
-        box.addView(info); box.addView(live)
+        box.addView(info)
 
         box.addView(btn("Estudar a lista pronta (Wikipédia)") { requestNotif(); StudyService.start(this, StudyService.SEEDS) }, lp())
         box.addView(btn("Estudar a fila que está parada") { requestNotif(); StudyService.start(this, StudyService.QUEUE) }, lp())
@@ -184,7 +186,109 @@ class MainActivity : Activity() {
                 }.setNegativeButton("Cancelar", null).show()
         }, lp())
 
-        setContentView(ScrollView(this).apply { addView(box); setBackgroundColor(Color.parseColor("#05080F")) })
+        // abas: Geral (tudo o que já existia) + uma página para cada tema
+        val names = listOf("Geral") + THEMES.map { it.tab }
+        val pages: List<View> = listOf<View>(ScrollView(this).apply { addView(box) }) + THEMES.map { themePage(it) }
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), dp(10), dp(12), 0) }
+        val tabBtns = names.map { n ->
+            Button(this).apply {
+                text = n; isAllCaps = false; textSize = 13f; minHeight = 0; minimumHeight = 0
+                setPadding(dp(4), dp(8), dp(4), dp(8))
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(3); marginEnd = dp(3) }
+                tabs.addView(this)
+            }
+        }
+        fun show(i: Int) {
+            pages.forEachIndexed { k, v -> v.visibility = if (k == i) View.VISIBLE else View.GONE }
+            tabBtns.forEachIndexed { k, b ->
+                b.background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat(); setColor(Color.parseColor(if (k == i) "#00E5FF" else "#16202C"))
+                }
+                b.setTextColor(Color.parseColor(if (k == i) "#001018" else "#9FB3C8"))
+            }
+            p.edit().putInt("tab", i).apply()
+        }
+        tabBtns.forEachIndexed { i, b -> b.setOnClickListener { show(i) } }
+        val frame = FrameLayout(this)
+        pages.forEach { frame.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+        live.setPadding(dp(18), dp(8), dp(18), dp(4))
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#05080F")); setPadding(0, dp(8), 0, 0) }
+        root.addView(tabs)
+        root.addView(live)
+        root.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        setContentView(root)
+        show(p.getInt("tab", 0).coerceIn(0, pages.size - 1))
+    }
+
+    private class Theme(val key: String, val tab: String, val title: String, val desc: String, val starter: String, val ideas: List<String>)
+
+    private val THEMES = listOf(
+        Theme(
+            "ciencias", "Ciências", "Ciências",
+            "Física, química, biologia, espaço, corpo humano e tecnologia. O Cérebro pesquisa estas palavras nos 4 lugares: Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e YouTube.",
+            "física, química, biologia, astronomia",
+            listOf("física", "química", "biologia", "astronomia", "buracos negros", "DNA", "evolução", "neurociência", "ecologia", "geologia",
+                "matemática", "genética", "teoria da relatividade", "mecânica quântica", "sistema solar", "célula", "vírus", "mudanças climáticas",
+                "energia", "robótica", "inteligência artificial", "tabela periódica", "oceanografia", "paleontologia")
+        ),
+        Theme(
+            "anime", "Anime", "Anime",
+            "Animes, mangás, estúdios e autores. O Cérebro pesquisa estas palavras nos 4 lugares: Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e YouTube.",
+            "anime, mangá, Dragon Ball, Naruto",
+            listOf("anime", "mangá", "Dragon Ball", "Naruto", "One Piece", "Studio Ghibli", "Attack on Titan", "Death Note", "Demon Slayer",
+                "Fullmetal Alchemist", "Bleach", "My Hero Academia", "Sailor Moon", "Pokémon", "Os Cavaleiros do Zodíaco", "Neon Genesis Evangelion",
+                "Jujutsu Kaisen", "Hunter x Hunter", "Cowboy Bebop", "Akira", "Spy x Family", "Chainsaw Man", "Hayao Miyazaki", "otaku")
+        ),
+        Theme(
+            "diversao", "Diversão", "Diversão",
+            "Curiosidades, jogos, filmes, música e passatempos. O Cérebro pesquisa estas palavras nos 4 lugares: Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e YouTube.",
+            "curiosidades, videogames, jogos de tabuleiro, quebra-cabeças",
+            listOf("curiosidades", "videogames", "jogos de tabuleiro", "xadrez", "truques de mágica", "quebra-cabeças", "charadas", "filmes",
+                "séries de televisão", "música", "histórias em quadrinhos", "memes", "esportes", "futebol", "Minecraft", "RPG", "mistérios",
+                "lendas urbanas", "culinária", "viagens", "origami", "recordes mundiais", "mitologia", "dinossauros")
+        )
+    )
+
+    /** Página de um tema: palavras do tema (salvas), sugestões e os mesmos botões de estudo da tela Geral. */
+    private fun themePage(t: Theme): ScrollView {
+        val p = StudyService.prefs(this)
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(16), dp(18), dp(24)) }
+        col.addView(text(t.title, 24f, "#00E5FF"))
+        col.addView(text(t.desc, 13f, "#9FB3C8"))
+        val words = EditText(this).apply {
+            hint = "Palavras deste tema, separadas por vírgula"; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99"))
+            setText(p.getString("words_" + t.key, t.starter))
+        }
+        col.addView(words, lp())
+
+        /** Salva as palavras deste tema e também como as palavras atuais de estudo. Null se estiver vazio. */
+        fun save(): String? {
+            val w = words.text.toString().trim()
+            if (w.length < 2) { Toast.makeText(this, "Escreva pelo menos uma palavra.", Toast.LENGTH_SHORT).show(); return null }
+            p.edit().putString("words_" + t.key, w).putString("words", w).apply()
+            return w
+        }
+
+        col.addView(btn("Escolher sugestões de ${t.tab}") {
+            val ideas = t.ideas.toTypedArray()
+            val typed = words.text.toString().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            val checked = BooleanArray(ideas.size) { i -> typed.any { it.equals(ideas[i], ignoreCase = true) } }
+            AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Sugestões de ${t.tab}")
+                .setMultiChoiceItems(ideas, checked) { _, i, on -> checked[i] = on }
+                .setPositiveButton("Usar") { _, _ ->
+                    val own = typed.filter { w -> ideas.none { it.equals(w, ignoreCase = true) } }
+                    words.setText((own + ideas.filterIndexed { i, _ -> checked[i] }).joinToString(", "))
+                }
+                .setNegativeButton("Cancelar", null).show()
+        }, lp())
+        col.addView(btn("Voltar às palavras iniciais") { words.setText(t.starter) }, lp())
+
+        col.addView(btn("Pesquisar nos 4 lugares (${t.tab})") { if (save() != null) { requestNotif(); StudyService.start(this, StudyService.MULTI) } }, lp())
+        col.addView(btn("Só Wikipédia, até parar") { if (save() != null) { requestNotif(); StudyService.start(this, StudyService.WORDS) } }, lp())
+        col.addView(btn("Só vídeos do YouTube") { if (save() != null) { requestNotif(); StudyService.start(this, StudyService.VIDEOS) } }, lp())
+        col.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
+        col.addView(text("O progresso aparece no topo da tela. Os vídeos precisam da acessibilidade do Cérebro ligada e da tela desbloqueada. As palavras de cada tema ficam salvas. Tudo o que ele aprende vai para o mesmo banco, que a Nova consulta.", 12f, "#9FB3C8").apply { setPadding(0, dp(12), 0, 0) })
+        return ScrollView(this).apply { addView(col) }
     }
 
     /** Diz se a Nova instalada consegue ler o Cérebro. */

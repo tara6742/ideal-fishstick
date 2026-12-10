@@ -342,3 +342,8 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - **Vídeos:** 6 capturas por vídeo (antes 3), a cada 10 s, sem analisar de novo cena parada; objetos reconhecidos em português (lista de ~200 nomes, o resto fica em inglês); toca em "Pular anúncio" quando o vídeo começa com anúncio (um clique a mais no YouTube, além de vídeo, "mais" e "transcrição"); lê a transcrição por até 90 s (antes 12 rolagens); guarda título, duração, canal e visualizações da lista.
 - **Wikipédia e irmãs:** o título da seção vira o começo do trecho ("História: ..."), "Referências", "Ligações externas" e similares são ignorados, e a descrição curta do Wikidata abre o artigo ("X (descrição curta): ..."). Novas fontes no modo 4 lugares: Wikinotícias e definição exata no Wikcionário.
 - Os artigos já guardados continuam como estavam; só os novos entram no formato novo.
+
+## Cérebro 1.11: abas por tema
+- A tela agora tem abas: **Geral** (tudo o que já existia), **Ciências**, **Anime** e **Diversão**. O progresso do estudo aparece no topo em todas.
+- Cada tema tem a sua lista de palavras (salva), um botão **Escolher sugestões** (24 por tema), e os botões **Pesquisar nos 4 lugares**, **Só Wikipédia** e **Só vídeos do YouTube**, que usam os mesmos modos de estudo de antes.
+- Os temas não separam o banco: tudo vai para o mesmo lugar, que a Nova consulta.
