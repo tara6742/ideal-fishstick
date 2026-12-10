@@ -337,3 +337,8 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - **Camada extra (encoder):** uma segunda rede, com camada escondida de 128 neurônios, aprende a aproximar título/pergunta do trecho certo e trecho do trecho seguinte (perda contrastiva InfoNCE). Começa idêntica aos embeddings e continua de onde parou a cada treino.
 - **Teste interno:** depois de treinar, o Cérebro separa pares que a camada extra não viu e mede quantas vezes o trecho certo fica entre os 5 melhores, com e sem a camada. Ela só é usada na busca se melhorar. O resultado aparece na tela principal. É um teste aproximado: os pares são sorteados de novo a cada treino.
 - O treino usa mais memória; o app pede o limite maior de memória ao Android (largeHeap).
+
+## Cérebro 1.10: ver melhor vídeos e informações
+- **Vídeos:** 6 capturas por vídeo (antes 3), a cada 10 s, sem analisar de novo cena parada; objetos reconhecidos em português (lista de ~200 nomes, o resto fica em inglês); toca em "Pular anúncio" quando o vídeo começa com anúncio (um clique a mais no YouTube, além de vídeo, "mais" e "transcrição"); lê a transcrição por até 90 s (antes 12 rolagens); guarda título, duração, canal e visualizações da lista.
+- **Wikipédia e irmãs:** o título da seção vira o começo do trecho ("História: ..."), "Referências", "Ligações externas" e similares são ignorados, e a descrição curta do Wikidata abre o artigo ("X (descrição curta): ..."). Novas fontes no modo 4 lugares: Wikinotícias e definição exata no Wikcionário.
+- Os artigos já guardados continuam como estavam; só os novos entram no formato novo.

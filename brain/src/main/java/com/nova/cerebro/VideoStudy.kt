@@ -3,6 +3,7 @@ package com.nova.cerebro
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
@@ -25,6 +26,40 @@ object VideoStudy {
 
     private const val YT = "com.google.android.youtube"
     private const val MAX_PER_WORD = 30
+    private const val FRAMES = 6
+    private val PLAY = Regex(" - (play video|reproduzir v[ií]deo)$", RegexOption.IGNORE_CASE)
+    private val AD_LINE = Regex("^(an[uú]ncio|ad|patrocinado|sponsored)\\b.{0,30}$", RegexOption.IGNORE_CASE)
+
+    /** Nomes que o reconhecimento de imagem devolve em inglês, em português. Os que não estão aqui ficam em inglês. */
+    private val LABELS_PT = mapOf(
+        "Person" to "pessoa", "Face" to "rosto", "Smile" to "sorriso", "Hair" to "cabelo", "Hand" to "mão", "Arm" to "braço",
+        "Leg" to "perna", "Muscle" to "músculo", "Skin" to "pele", "Beard" to "barba", "Glasses" to "óculos", "Hat" to "chapéu",
+        "Clothing" to "roupa", "Shoe" to "sapato", "Dress" to "vestido", "Jeans" to "jeans", "T-shirt" to "camiseta",
+        "Fashion" to "moda", "Child" to "criança", "Baby" to "bebê", "Crowd" to "multidão", "Team" to "equipe",
+        "Dog" to "cachorro", "Cat" to "gato", "Bird" to "pássaro", "Fish" to "peixe", "Horse" to "cavalo", "Cattle" to "gado",
+        "Insect" to "inseto", "Butterfly" to "borboleta", "Pet" to "animal de estimação", "Animal" to "animal", "Reptile" to "réptil",
+        "Plant" to "planta", "Tree" to "árvore", "Flower" to "flor", "Grass" to "grama", "Leaf" to "folha", "Forest" to "floresta",
+        "Garden" to "jardim", "Sky" to "céu", "Cloud" to "nuvem", "Sun" to "sol", "Sunset" to "pôr do sol", "Moon" to "lua",
+        "Water" to "água", "Sea" to "mar", "Ocean" to "oceano", "Beach" to "praia", "River" to "rio", "Lake" to "lago",
+        "Mountain" to "montanha", "Snow" to "neve", "Fire" to "fogo", "Rock" to "rocha", "Sand" to "areia", "Landscape" to "paisagem",
+        "Car" to "carro", "Vehicle" to "veículo", "Truck" to "caminhão", "Bus" to "ônibus", "Bicycle" to "bicicleta",
+        "Motorcycle" to "moto", "Boat" to "barco", "Ship" to "navio", "Airplane" to "avião", "Aircraft" to "aeronave", "Train" to "trem",
+        "Wheel" to "roda", "Tire" to "pneu", "Road" to "estrada", "Street" to "rua", "Bridge" to "ponte",
+        "Building" to "prédio", "House" to "casa", "City" to "cidade", "Tower" to "torre", "Skyscraper" to "arranha-céu",
+        "Window" to "janela", "Door" to "porta", "Room" to "sala", "Furniture" to "móvel", "Table" to "mesa", "Chair" to "cadeira",
+        "Couch" to "sofá", "Bed" to "cama", "Kitchen" to "cozinha", "Floor" to "chão", "Wall" to "parede",
+        "Food" to "comida", "Fruit" to "fruta", "Vegetable" to "legume", "Cake" to "bolo", "Pizza" to "pizza", "Drink" to "bebida",
+        "Coffee" to "café", "Meal" to "refeição", "Dish" to "prato", "Cuisine" to "culinária",
+        "Computer" to "computador", "Laptop" to "notebook", "Mobile phone" to "celular", "Television" to "televisão",
+        "Screen" to "tela", "Electronics" to "eletrônicos", "Gadget" to "aparelho", "Technology" to "tecnologia", "Machine" to "máquina",
+        "Tool" to "ferramenta", "Robot" to "robô", "Text" to "texto", "Font" to "fonte de texto", "Logo" to "logotipo",
+        "Musical instrument" to "instrumento musical", "Guitar" to "violão", "Piano" to "piano", "Microphone" to "microfone",
+        "Concert" to "show", "Stage" to "palco", "Party" to "festa", "Event" to "evento", "Toy" to "brinquedo", "Ball" to "bola",
+        "Sport" to "esporte", "Football" to "futebol", "Basketball" to "basquete", "Swimming" to "natação", "Running" to "corrida",
+        "Art" to "arte", "Painting" to "pintura", "Drawing" to "desenho", "Cartoon" to "desenho animado", "Illustration" to "ilustração",
+        "Design" to "design", "Graphics" to "gráficos", "Space" to "espaço", "Planet" to "planeta", "Star" to "estrela",
+        "Book" to "livro", "Paper" to "papel", "Map" to "mapa", "Money" to "dinheiro", "Smoke" to "fumaça", "Light" to "luz"
+    )
     private val STAMP = Regex("^\\d{1,2}(:\\d{2}){1,2}\\s*")
     private val ONLY_TIME = Regex("^\\d{1,2}(:\\d{2}){1,2}$")
     private val MORE = setOf("...mais", "…mais", "mais", "...more", "…more", "more", "mostrar mais", "show more")
@@ -97,24 +132,33 @@ object VideoStudy {
         if (!waitFront(svc)) return -1
         Thread.sleep(5000)
 
-        // 1) olhar o vídeo: algumas capturas da área do player
+        // 1) olhar o vídeo: capturas da área do player, espaçadas, sem analisar cena parada de novo
+        skipAds(svc)
         val labels = LinkedHashSet<String>()
         val onScreen = LinkedHashSet<String>()
-        for (f in 0 until 3) {
+        var lastHash = 0L
+        var haveHash = false
+        for (f in 0 until FRAMES) {
             if (Status.stop || svc.frontPackage() != YT) break
             val bmp = grab(svc)
             if (bmp != null) {
                 val cut = playerArea(bmp)
-                labels.addAll(labels(cut))
-                onScreen.addAll(ocr(cut))
+                val h = hash(cut)
+                if (!haveHash || java.lang.Long.bitCount(h xor lastHash) >= 6) {
+                    labels.addAll(labels(cut).map { LABELS_PT[it] ?: it })
+                    onScreen.addAll(ocr(cut))
+                }
+                lastHash = h
+                haveHash = true
                 if (cut !== bmp) cut.recycle()
                 bmp.recycle()
             }
-            if (f < 2) Thread.sleep(7000)
+            if (f < FRAMES - 1) Thread.sleep(10_000)
         }
 
         // 2) título e descrição
         val page = LinkedHashSet<String>()
+        page.add(chosen.replace(PLAY, "").trim())   // título, duração, canal, visualizações e data, como aparecem na lista
         page.addAll(svc.visibleLines())
         svc.clickYoutube { it in MORE }
         Thread.sleep(1500)
@@ -125,8 +169,9 @@ object VideoStudy {
         if (!Status.stop && svc.clickYoutube { it.contains("transcrição") || it.contains("transcricao") || it.contains("transcript") }) {
             Thread.sleep(2500)
             var still = 0
-            for (k in 0 until 12) {
-                if (Status.stop || svc.frontPackage() != YT) break
+            val tEnd = System.currentTimeMillis() + 90_000
+            for (k in 0 until 40) {
+                if (Status.stop || svc.frontPackage() != YT || System.currentTimeMillis() > tEnd) break
                 val before = transcript.size
                 for (raw in svc.visibleLines()) {
                     val l = raw.replace(STAMP, "").trim()
@@ -142,7 +187,7 @@ object VideoStudy {
         val out = ArrayList<String>()
         out.addAll(chunk("Vídeo sobre $w: " + page.filter { it.length >= 30 }.joinToString(" ")))
         if (labels.isNotEmpty() || onScreen.isNotEmpty()) {
-            val a = if (labels.isNotEmpty()) "objetos vistos (em inglês): " + labels.take(15).joinToString(", ") + ". " else ""
+            val a = if (labels.isNotEmpty()) "objetos vistos (alguns nomes podem estar em inglês): " + labels.take(15).joinToString(", ") + ". " else ""
             val b = if (onScreen.isNotEmpty()) "texto que apareceu na imagem: " + onScreen.joinToString(" ") else ""
             out.addAll(chunk("Cena do vídeo $title. $a$b"))
         }
@@ -150,6 +195,37 @@ object VideoStudy {
         Thread.sleep(500)
         // sempre registra o vídeo, para não repetir
         return db.addPassages("Vídeo: $title", "video", out)
+    }
+
+    /** Se o vídeo começa com anúncio, toca em "Pular anúncio" quando aparece e espera acabar (no máximo 35 s). */
+    private fun skipAds(svc: BrainAccess) {
+        var waited = 0
+        while (waited < 35_000 && !Status.stop && svc.frontPackage() == YT) {
+            val lines = svc.visibleLines()
+            val ad = lines.any { AD_LINE.matches(it.trim()) || it.lowercase().contains("pular anúncio") || it.lowercase().contains("skip ad") }
+            if (!ad) return
+            svc.clickYoutube { it.contains("pular anúncio") || it.contains("pular anuncio") || it.contains("skip ad") || it == "pular" || it == "skip" }
+            Thread.sleep(2000)
+            waited += 2000
+        }
+    }
+
+    /** Assinatura de 64 bits da imagem (8x8 em tons de cinza): duas capturas parecidas dão assinaturas parecidas. */
+    private fun hash(b: Bitmap): Long {
+        val s = Bitmap.createScaledBitmap(b, 8, 8, true)
+        val g = IntArray(64)
+        var sum = 0
+        for (i in 0 until 64) {
+            val p = s.getPixel(i % 8, i / 8)
+            val v = (Color.red(p) * 3 + Color.green(p) * 6 + Color.blue(p)) / 10
+            g[i] = v
+            sum += v
+        }
+        val avg = sum / 64
+        var h = 0L
+        for (i in 0 until 64) if (g[i] > avg) h = h or (1L shl i)
+        if (s !== b) s.recycle()
+        return h
     }
 
     private fun waitFront(svc: BrainAccess): Boolean {

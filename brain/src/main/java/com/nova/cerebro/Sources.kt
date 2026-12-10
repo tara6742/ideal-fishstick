@@ -5,10 +5,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
 
-/** Outros lugares de estudo, usados no modo "4 lugares ao mesmo tempo". Todos gratuitos e sem chave. */
+/** Outros lugares de estudo, usados no modo "4 lugares ao mesmo tempo". Todos gratuitos e sem chave. Wikilivros, Wikiversidade, Wikinotícias e Wikcionário. */
 object Sources {
 
-    private val SISTERS = listOf("pt.wikibooks.org" to "Wikilivros", "pt.wikiversity.org" to "Wikiversidade")
+    private val SISTERS = listOf("pt.wikibooks.org" to "Wikilivros", "pt.wikiversity.org" to "Wikiversidade", "pt.wikinews.org" to "Wikinotícias")
 
     /** Wikilivros e Wikiversidade (sites irmãos da Wikipédia): artigos mais relevantes de cada palavra, alternando. */
     fun sisters(ctx: Context, words: List<String>) {
@@ -18,6 +18,18 @@ object Sources {
         val offset = HashMap<String, Int>()
         val done = HashSet<String>()
         var artigos = 0
+        // definição de cada palavra no Wikcionário (busca exata, uma vez)
+        for (w in words) {
+            if (Status.stop) break
+            for (form in listOf(w, w.lowercase()).distinct()) {
+                val saved = "Wikcionário: $form"
+                if (db.hasPage(saved)) continue
+                Status.line = "Wikcionário: definição de \"$form\"…"
+                val page = try { Wiki.fetch(form, "pt.wiktionary.org") } catch (e: Exception) { null } ?: continue
+                db.addPassages(saved, "wiki", Wiki.chunks(page.text))
+                artigos++
+            }
+        }
         while (!Status.stop && done.size < words.size * SISTERS.size) {
             for (w in words) {
                 for ((host, label) in SISTERS) {
