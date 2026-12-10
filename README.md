@@ -331,3 +331,9 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 ## Cérebro 1.8: tempo do treino com unidades
 - O campo de tempo do treino aceita `90` (minutos), `2h`, `1h30`, `1 dia`, `1d 6h`, `2 horas e 30 minutos`. Vazio = sem parar. Máximo: 67000 horas.
 - Botão **Deixar o Cérebro fora da economia de bateria** (abre a tela do Android). Para treinos longos, deixe o celular carregando.
+
+## Cérebro 1.9: rede neural mais complexa
+- **Embeddings maiores:** 96 números por palavra (antes 48) e vocabulário de até 40 mil palavras (antes 25 mil). Quem tinha um modelo da versão anterior continua buscando com ele até o próximo treino; o primeiro treino novo recomeça do zero (tamanho diferente).
+- **Camada extra (encoder):** uma segunda rede, com camada escondida de 128 neurônios, aprende a aproximar título/pergunta do trecho certo e trecho do trecho seguinte (perda contrastiva InfoNCE). Começa idêntica aos embeddings e continua de onde parou a cada treino.
+- **Teste interno:** depois de treinar, o Cérebro separa pares que a camada extra não viu e mede quantas vezes o trecho certo fica entre os 5 melhores, com e sem a camada. Ela só é usada na busca se melhorar. O resultado aparece na tela principal. É um teste aproximado: os pares são sorteados de novo a cada treino.
+- O treino usa mais memória; o app pede o limite maior de memória ao Android (largeHeap).

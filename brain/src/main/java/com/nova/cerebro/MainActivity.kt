@@ -256,7 +256,7 @@ class MainActivity : Activity() {
                 val pas = db.passages(); val pag = db.pages(); val pen = db.pending(); val mb = db.bytes() / 1_000_000.0
                 val v = Neural.vocabSize(this@MainActivity)
                 val t = "Trechos: $pas   Assuntos: $pag   Na fila: $pen   Dúvidas da Nova: ${Doubts.list(this@MainActivity).size}\nTamanho: ${"%.1f".format(mb)} MB de ${StudyService.prefs(this@MainActivity).getInt("cap_mb", 200)} MB\n" +
-                    (if (v > 0) "Rede neural: treinada ($v palavras)" else "Rede neural: ainda não treinada")
+                    (if (v > 0) Neural.summary(this@MainActivity) else "Rede neural: ainda não treinada")
                 main.post { info.text = t; live.text = Status.line }
             }.start()
             main.postDelayed(this, 2000)

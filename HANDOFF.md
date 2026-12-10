@@ -5,9 +5,9 @@ Fala português do Brasil, usa um Moto G34, plano gratuito do Claude, sem PC e c
 
 ## O que existe (repositório tara6742/ideal-fishstick, branch main)
 - `app/` = **Nova** (com.nova.assistente, v2.9): assistente de voz em Kotlin. Bolha sobre outros apps, comandos do celular, cérebro próprio sem chave (NovaBrain, NovaChat, NovaKb, NovaResearch), personalidade e emoções (NovaMood), sprites (Sprites.kt, SpriteUi.kt), programação sem chave (OfflineCoder, OfflineMore), link entre celulares (NovaLink), exploração de apps (NovaExplore).
-- `brain/` = **Nova Cérebro** (com.nova.cerebro, v1.8), app separado:
+- `brain/` = **Nova Cérebro** (com.nova.cerebro, v1.9), app separado:
   - `StudyService`: estuda a Wikipédia pt (fila `queue`, `seeds.txt` em assets), explora apps escolhidos (só lê e rola) e treina a rede neural.
-  - `Neural.kt`: embeddings de palavras (skip-gram com amostragem negativa, 48 dimensões), treinados no celular. Refinam a busca em `Search.kt`.
+  - `Neural.kt`: embeddings de palavras (skip-gram com amostragem negativa, 96 dimensões) + camada extra (encoder com camada escondida, perda contrastiva) que só liga se passar num teste interno. Treinados no celular. Refinam a busca em `Search.kt`.
   - `Db.kt`: SQLite FTS4 com busca por palavras-chave e idf.
   - `BrainProvider`: ContentProvider `com.nova.cerebro.provider` (`/search`, `/stats`), protegido por permissão de assinatura `com.nova.cerebro.permission.READ`.
   - A Nova lê o Cérebro por `NovaBrainLink.kt`, que é chamado dentro de `NovaKb.search`.

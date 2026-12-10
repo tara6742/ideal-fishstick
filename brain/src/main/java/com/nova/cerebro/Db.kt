@@ -8,6 +8,9 @@ import java.io.File
 
 class Hit(val title: String, val text: String, val score: Double, val coverage: Double)
 
+/** Um trecho e, se existir, o trecho seguinte do mesmo artigo. Usado para treinar a camada extra da rede neural. */
+class PairRow(val title: String, val a: String, val b: String?)
+
 /** Banco do cérebro: trechos de texto com busca rápida (FTS), lista de assuntos para estudar e controle de repetidos. */
 class BrainDb private constructor(ctx: Context) : SQLiteOpenHelper(ctx.applicationContext, "cerebro.db", null, 1) {
 
@@ -96,6 +99,17 @@ class BrainDb private constructor(ctx: Context) : SQLiteOpenHelper(ctx.applicati
 
     fun done(title: String, state: Int) {
         writableDatabase.execSQL("UPDATE queue SET state=? WHERE title=?", arrayOf<Any>(state, title))
+    }
+
+    /** Trechos sorteados com o trecho seguinte do mesmo artigo (quando tem). */
+    fun samplePairs(limit: Int): List<PairRow> {
+        val out = ArrayList<PairRow>()
+        val c = readableDatabase.rawQuery(
+            "SELECT a.title, a.text, (SELECT b.text FROM kb b WHERE b.docid = a.docid + 1 AND b.title = a.title) FROM kb a ORDER BY random() LIMIT $limit", null)
+        try {
+            while (c.moveToNext()) out.add(PairRow(c.getString(0), c.getString(1), if (c.isNull(2)) null else c.getString(2)))
+        } finally { c.close() }
+        return out
     }
 
     /** Textos para treinar a rede neural. */
