@@ -347,3 +347,8 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - A tela agora tem abas: **Geral** (tudo o que já existia), **Ciências**, **Anime** e **Diversão**. O progresso do estudo aparece no topo em todas.
 - Cada tema tem a sua lista de palavras (salva), um botão **Escolher sugestões** (24 por tema), e os botões **Pesquisar nos 4 lugares**, **Só Wikipédia** e **Só vídeos do YouTube**, que usam os mesmos modos de estudo de antes.
 - Os temas não separam o banco: tudo vai para o mesmo lugar, que a Nova consulta.
+
+## Cérebro 1.12: aba Treino e Modo Jarvis
+- Nova aba **Treino**. O treino da rede neural (campo de tempo, botão e economia de bateria) saiu da aba Geral e veio para cá, junto com o resumo da rede.
+- **Modo Jarvis:** repete rodadas de 20 min estudando as palavras dos temas marcados nos 4 lugares e 10 min treinando a rede neural, até acabar o tempo total (vazio = sem parar) ou tocar em Parar. Só estuda as palavras dos temas marcados (e, se ligado, as da aba Geral). A tela fica ligada só na fase de estudo.
+- Isso não transforma o Cérebro num assistente como o Jarvis do filme: a rede continua pequena e serve para achar o trecho certo.

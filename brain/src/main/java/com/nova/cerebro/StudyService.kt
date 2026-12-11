@@ -36,6 +36,7 @@ class StudyService : Service() {
         const val VIDEOS = "videos"
         const val DOUBTS = "doubts"
         const val MULTI = "multi"
+        const val AUTOPILOT = "autopilot"
         const val STOP = "stop"
 
         fun start(ctx: Context, action: String, extra: String? = null) {
@@ -94,7 +95,7 @@ class StudyService : Service() {
         else android.os.PowerManager.PARTIAL_WAKE_LOCK
         val wl = (getSystemService(POWER_SERVICE) as android.os.PowerManager).newWakeLock(wlType, "cerebro:estudo")
         try {
-            val hours = if (act == TRAIN) { val mm = extra?.toLongOrNull() ?: 0L; if (mm > 0) Math.min(mm / 60 + 1, 67_001L) else 67_000L } else 3L
+            val hours = if (act == TRAIN || act == AUTOPILOT) { val mm = extra?.toLongOrNull() ?: 0L; if (mm > 0) Math.min(mm / 60 + 1, 67_001L) else 67_000L } else 3L
             wl.acquire(hours * 60 * 60 * 1000L)
         } catch (e: Exception) { }
         Thread {
@@ -107,6 +108,7 @@ class StudyService : Service() {
                     VIDEOS -> VideoStudy.run(this, wordList())
                     DOUBTS -> studyDoubts()
                     MULTI -> studyMulti()
+                    AUTOPILOT -> autopilot((extra?.toLongOrNull() ?: 0L) * 60_000L)
                     EXPLORE -> exploreApps()
                     TRAIN -> trainLoop((extra?.toLongOrNull() ?: 0L) * 60_000L)
                 }
@@ -187,6 +189,57 @@ class StudyService : Service() {
         val novos = db.passages() - start
         Status.line = (if (Status.stop) "Parei. " else "Terminei os 4 lugares. ") + "$novos trechos novos no total.\n" + resumo
         if (!Status.stop && novos >= 300) train(90_000)
+    }
+
+    /**
+     * Modo Jarvis: repete rodadas de 20 min estudando as palavras nos 4 lugares e 10 min treinando a rede neural,
+     * até acabar o tempo total ([totalMs] = 0 não tem fim) ou você tocar em Parar. A tela fica ligada só na fase de estudo.
+     */
+    private fun autopilot(totalMs: Long) {
+        if (wordList().isEmpty()) { Status.line = "Marque pelo menos um tema ou escreva palavras."; return }
+        val t0 = System.currentTimeMillis()
+        val studyMs = 20 * 60_000L
+        val trainMs = 10 * 60_000L
+        val pm = getSystemService(POWER_SERVICE) as android.os.PowerManager
+        var round = 0
+        while (!Status.stop) {
+            val roundStart = System.currentTimeMillis()
+            var left = if (totalMs > 0) totalMs - (roundStart - t0) else Long.MAX_VALUE
+            if (left < 60_000) break
+            round++
+
+            // fase 1: estudar (tela ligada por causa do YouTube); um "cão de guarda" encerra a fase no tempo
+            val aMs = Math.min(studyMs, left)
+            @Suppress("DEPRECATION")
+            val sl = pm.newWakeLock(android.os.PowerManager.SCREEN_DIM_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "cerebro:tela")
+            try { sl.acquire(aMs + 120_000L) } catch (e: Exception) { }
+            val timeout = java.util.concurrent.atomic.AtomicBoolean(false)
+            val dog = Thread {
+                try { Thread.sleep(aMs); if (!Status.stop) { timeout.set(true); Status.stop = true } } catch (e: InterruptedException) { }
+            }
+            dog.start()
+            try { studyMulti() } finally {
+                dog.interrupt()
+                try { if (sl.isHeld) sl.release() } catch (e: Exception) { }
+            }
+            if (timeout.get()) Status.stop = false
+            if (Status.stop) break
+
+            // fase 2: treinar a rede neural
+            left = if (totalMs > 0) totalMs - (System.currentTimeMillis() - t0) else Long.MAX_VALUE
+            val bMs = Math.min(trainMs, left)
+            if (bMs >= 20_000) trainLoop(bMs)
+            if (Status.stop) break
+
+            // se a rodada acabou muito rápido (sem internet ou pouco texto), espera um pouco antes de repetir
+            if (System.currentTimeMillis() - roundStart < 15_000) {
+                Status.line = "Rodada $round sem novidades. Esperando 30 s para tentar de novo…"
+                var w = 0
+                while (w < 30_000 && !Status.stop) { Thread.sleep(500); w += 500 }
+            }
+        }
+        Status.line = (if (Status.stop) "Parei o Modo Jarvis. " else "Modo Jarvis terminou. ") +
+            "$round rodadas em ${fmtMin((System.currentTimeMillis() - t0) / 60_000)}."
     }
 
     /** Estuda as dúvidas da Nova (perguntas que o Cérebro não soube responder): 2 artigos por pergunta. */

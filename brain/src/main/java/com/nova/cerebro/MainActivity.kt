@@ -31,6 +31,7 @@ class MainActivity : Activity() {
     private lateinit var live: TextView
     private lateinit var result: TextView
     private lateinit var link: TextView
+    private lateinit var trainInfo: TextView
     private val main = Handler(Looper.getMainLooper())
     private var alive = false
 
@@ -118,27 +119,6 @@ class MainActivity : Activity() {
 
         box.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
 
-        box.addView(text("Rede neural", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
-        box.addView(text("Treina a rede com o que ele já guardou, continuando de onde parou. Escreva o tempo com unidade: 90 (minutos), 2h, 1h30, 1 dia, 1d 6h. Vazio treina sem parar, até tocar em Parar. O máximo é 67000 horas. Treinar por muito tempo gasta bateria e esquenta o celular: o melhor é deixar carregando.", 13f, "#9FB3C8"))
-        val mins = EditText(this).apply {
-            hint = "Tempo: 30, 2h, 1h30, 1 dia… (vazio = sem parar)"
-            setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine(); setText(p.getString("train_min", ""))
-        }
-        box.addView(mins, lp())
-        box.addView(btn("Treinar a rede neural") {
-            val t = mins.text.toString().trim()
-            val m = if (t.isEmpty()) 0L else parseMinutes(t)
-            if (m == null) { Toast.makeText(this, "Não entendi o tempo. Exemplos: 30, 2h, 1h30, 1 dia, 1d 6h", Toast.LENGTH_LONG).show(); return@btn }
-            if (m > StudyService.MAX_TRAIN_MIN) { Toast.makeText(this, "O máximo é 67000 horas.", Toast.LENGTH_LONG).show(); return@btn }
-            p.edit().putString("train_min", t).apply()
-            requestNotif(); StudyService.start(this, StudyService.TRAIN, m.toString())
-        }, lp())
-        box.addView(btn("Deixar o Cérebro fora da economia de bateria") {
-            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) {
-                Toast.makeText(this, "Abra Configurações > Bateria e deixe o Nova Cérebro sem restrição.", Toast.LENGTH_LONG).show()
-            }
-        }, lp())
-
         box.addView(text("Explorar apps", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
         box.addView(btn("Escolher apps para explorar") { showApps() }, lp())
         box.addView(btn("Ativar acessibilidade do Cérebro") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, lp())
@@ -187,12 +167,12 @@ class MainActivity : Activity() {
         }, lp())
 
         // abas: Geral (tudo o que já existia) + uma página para cada tema
-        val names = listOf("Geral") + THEMES.map { it.tab }
-        val pages: List<View> = listOf<View>(ScrollView(this).apply { addView(box) }) + THEMES.map { themePage(it) }
+        val names = listOf("Geral") + THEMES.map { it.tab } + "Treino"
+        val pages: List<View> = listOf<View>(ScrollView(this).apply { addView(box) }) + THEMES.map { themePage(it) } + trainPage()
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), dp(10), dp(12), 0) }
         val tabBtns = names.map { n ->
             Button(this).apply {
-                text = n; isAllCaps = false; textSize = 13f; minHeight = 0; minimumHeight = 0
+                text = n; isAllCaps = false; textSize = 12f; minHeight = 0; minimumHeight = 0
                 setPadding(dp(4), dp(8), dp(4), dp(8))
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(3); marginEnd = dp(3) }
                 tabs.addView(this)
@@ -291,6 +271,71 @@ class MainActivity : Activity() {
         return ScrollView(this).apply { addView(col) }
     }
 
+    /** Página de treino: treinar a rede neural e o Modo Jarvis (estudar e treinar em rodadas). */
+    private fun trainPage(): ScrollView {
+        val p = StudyService.prefs(this)
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(16), dp(18), dp(24)) }
+        col.addView(text("Treino", 24f, "#00E5FF"))
+        col.addView(text("Aqui você treina a rede neural do Cérebro e liga o Modo Jarvis. Ele não vira o Jarvis do Homem de Ferro: a rede é pequena e serve para achar o trecho certo do que ele estudou. Quanto mais ele estuda e treina, melhor a Nova responde com o que ele sabe.", 13f, "#9FB3C8"))
+        trainInfo = text("", 14f, "#E8F4F8").apply { setPadding(0, dp(12), 0, 0) }
+        col.addView(trainInfo)
+
+        col.addView(text("Treinar a rede neural", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        col.addView(text("Treina a rede com o que ele já guardou, continuando de onde parou. Escreva o tempo com unidade: 90 (minutos), 2h, 1h30, 1 dia, 1d 6h. Vazio treina sem parar, até tocar em Parar. O máximo é 67000 horas. Treinar por muito tempo gasta bateria e esquenta o celular: o melhor é deixar carregando.", 13f, "#9FB3C8"))
+        val mins = EditText(this).apply {
+            hint = "Tempo: 30, 2h, 1h30, 1 dia… (vazio = sem parar)"
+            setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine(); setText(p.getString("train_min", ""))
+        }
+        col.addView(mins, lp())
+        col.addView(btn("Treinar a rede neural") {
+            val t = mins.text.toString().trim()
+            val m = if (t.isEmpty()) 0L else parseMinutes(t)
+            if (m == null) { Toast.makeText(this, "Não entendi o tempo. Exemplos: 30, 2h, 1h30, 1 dia, 1d 6h", Toast.LENGTH_LONG).show(); return@btn }
+            if (m > StudyService.MAX_TRAIN_MIN) { Toast.makeText(this, "O máximo é 67000 horas.", Toast.LENGTH_LONG).show(); return@btn }
+            p.edit().putString("train_min", t).apply()
+            requestNotif(); StudyService.start(this, StudyService.TRAIN, m.toString())
+        }, lp())
+
+        col.addView(text("Modo Jarvis", 16f, "#00E5FF").apply { setPadding(0, dp(16), 0, 0) })
+        col.addView(text("Cada rodada: 20 minutos estudando nos 4 lugares (Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e YouTube) e 10 minutos treinando a rede. Repete até acabar o tempo ou você tocar em Parar. Usa só as palavras dos temas marcados. Nada é estudado fora dessas palavras.", 13f, "#9FB3C8"))
+        for (t in THEMES) {
+            col.addView(Switch(this).apply {
+                text = "Palavras de " + t.tab; setTextColor(Color.WHITE); isChecked = p.getBoolean("jarvis_" + t.key, true)
+                setOnCheckedChangeListener { _, c -> p.edit().putBoolean("jarvis_" + t.key, c).apply() }
+            }, lp())
+        }
+        col.addView(Switch(this).apply {
+            text = "Palavras escritas na aba Geral"; setTextColor(Color.WHITE); isChecked = p.getBoolean("jarvis_geral", false)
+            setOnCheckedChangeListener { _, c -> p.edit().putBoolean("jarvis_geral", c).apply() }
+        }, lp())
+        val total = EditText(this).apply {
+            hint = "Tempo total: 8h, 1 dia… (vazio = sem parar)"
+            setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7A8A99")); setSingleLine(); setText(p.getString("jarvis_min", ""))
+        }
+        col.addView(total, lp())
+        col.addView(btn("Ligar o Modo Jarvis") {
+            val t = total.text.toString().trim()
+            val m = if (t.isEmpty()) 0L else parseMinutes(t)
+            if (m == null) { Toast.makeText(this, "Não entendi o tempo. Exemplos: 30, 2h, 1h30, 1 dia, 1d 6h", Toast.LENGTH_LONG).show(); return@btn }
+            if (m > StudyService.MAX_TRAIN_MIN) { Toast.makeText(this, "O máximo é 67000 horas.", Toast.LENGTH_LONG).show(); return@btn }
+            val picked = ArrayList<String>()
+            for (th in THEMES) if (p.getBoolean("jarvis_" + th.key, true)) picked.add(p.getString("words_" + th.key, th.starter) ?: th.starter)
+            if (p.getBoolean("jarvis_geral", false)) picked.add(p.getString("words", "") ?: "")
+            val all = picked.joinToString(",").split(',', '\n', ';').map { it.trim() }.filter { it.length >= 2 }.distinctBy { it.lowercase() }
+            if (all.isEmpty()) { Toast.makeText(this, "Marque pelo menos um tema com palavras.", Toast.LENGTH_LONG).show(); return@btn }
+            p.edit().putString("jarvis_min", t).putString("words", all.joinToString(", ")).apply()
+            requestNotif(); StudyService.start(this, StudyService.AUTOPILOT, m.toString())
+        }, lp())
+        col.addView(btn("Parar") { Status.stop = true; Status.line = "Parando…" }, lp())
+        col.addView(text("Na fase de estudo a tela fica ligada (o YouTube precisa) e você não deve mexer no celular; na fase de treino ela pode apagar. O YouTube precisa da acessibilidade do Cérebro ligada; sem ela, os outros 3 lugares continuam. Deixe o celular carregando.", 12f, "#9FB3C8").apply { setPadding(0, dp(12), 0, 0) })
+        col.addView(btn("Deixar o Cérebro fora da economia de bateria") {
+            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) {
+                Toast.makeText(this, "Abra Configurações > Bateria e deixe o Nova Cérebro sem restrição.", Toast.LENGTH_LONG).show()
+            }
+        }, lp())
+        return ScrollView(this).apply { addView(col) }
+    }
+
     /** Diz se a Nova instalada consegue ler o Cérebro. */
     private fun linkStatus(): String {
         val v = try { packageManager.getPackageInfo(NOVA, 0).versionName } catch (e: PackageManager.NameNotFoundException) {
@@ -361,7 +406,7 @@ class MainActivity : Activity() {
                 val v = Neural.vocabSize(this@MainActivity)
                 val t = "Trechos: $pas   Assuntos: $pag   Na fila: $pen   Dúvidas da Nova: ${Doubts.list(this@MainActivity).size}\nTamanho: ${"%.1f".format(mb)} MB de ${StudyService.prefs(this@MainActivity).getInt("cap_mb", 200)} MB\n" +
                     (if (v > 0) Neural.summary(this@MainActivity) else "Rede neural: ainda não treinada")
-                main.post { info.text = t; live.text = Status.line }
+                main.post { info.text = t; trainInfo.text = t; live.text = Status.line }
             }.start()
             main.postDelayed(this, 2000)
         }
