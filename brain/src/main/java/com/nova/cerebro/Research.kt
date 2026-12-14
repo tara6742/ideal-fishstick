@@ -14,7 +14,7 @@ object Research {
         var added = 0
         try {
             val q = Txt.tokens(question).joinToString(" ").ifBlank { question }
-            for (title in Wiki.search(q, 3).take(2)) {
+            for (title in Wiki.searchTitles(q, 3).take(2)) {
                 val page = Wiki.fetch(title) ?: continue
                 added += db.addPassages(page.title, "web", Wiki.chunks(page.text, 30))
             }

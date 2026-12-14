@@ -294,6 +294,65 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - **Assinatura:** os dois apps são assinados com `nova-debug.keystore` (chave de debug pública no repositório, uso pessoal). Isso também permite atualizar o app sem desinstalar.
 - O workflow gera dois artefatos: `nova-apk` e `cerebro-apk`.
 
+## Conexão entre Nova e Cérebro (Nova 2.9, Cérebro 1.1)
+- A ordem de instalação não importa mais.
+- O Cérebro mostra no topo se a Nova está conectada, com a versão dela, e tem o botão "Abrir a Nova".
+- Se o celular recusar a instalação ("app não instalado"), desinstale a versão antiga (anterior à 2.8) e instale de novo. Isso apaga os dados do app antigo.
+
+## Cérebro 1.2: estuda só o que você manda
+- "Estudar este assunto" agora estuda apenas aquele assunto. Não mexe mais na fila antiga (lista pronta ou links de antes), que era o que fazia ele estudar coisas aleatórias.
+- Nada começa sozinho: ele só estuda quando você toca num botão.
+- A opção de links ficou limitada a 8 links do assunto escolhido, e vem desligada.
+
+## Cérebro 1.3: estudar a fila
+- Novo botão **Estudar a fila que está parada**: estuda os assuntos de "Na fila" um por um, até acabar ou você tocar em Parar. Nada na fila anda sem você tocar nele.
+- Os links dos artigos não entram mais na fila (só o botão de "ler até 8 links" do assunto escolhido, quando ligado).
+- Enquanto estuda, o app mantém o processador ligado com a tela apagada, para o sistema não pausar o estudo.
+
+## Cérebro 1.4: palavras selecionadas
+- Campo **Palavras selecionadas** (separe por vírgula) e botão **Estudar só estas palavras até parar**: ele busca na Wikipédia os artigos mais relevantes de cada palavra, alternando entre elas, e continua até você tocar em **Parar**. Não usa a fila e não segue links.
+- Só para sozinho se acabarem os artigos de todas as palavras, ou se chegar no limite de tamanho.
+
+## Cérebro 1.5: vídeos e se adaptar
+- **Aprender com vídeos do YouTube (essas palavras):** para cada palavra escolhida ele busca no YouTube, abre um vídeo novo por vez, tira 3 capturas da área do vídeo (reconhece objetos e texto na imagem, no celular), lê título e descrição e abre a transcrição, se houver. Até 30 vídeos por palavra por vez. Ele **não ouve** o vídeo e os objetos vêm em inglês. Só toca no vídeo, em "mais" e em "transcrição", dentro do YouTube. Precisa de Android 11+, acessibilidade do Cérebro religada depois de atualizar, YouTube instalado e tela desbloqueada.
+- **Se adaptar:** perguntas da Nova que o Cérebro não soube bem ficam guardadas (só no celular, dá para desligar). O botão **Estudar o que a Nova não soube** estuda 2 artigos da Wikipédia por pergunta. Nada é estudado sozinho.
+
+## Cérebro 1.6: 4 lugares ao mesmo tempo
+- Botão **Pesquisar nos 4 lugares ao mesmo tempo**: para as palavras selecionadas, roda juntos (um em cada thread) Wikipédia, Wikilivros e Wikiversidade, DuckDuckGo e vídeos do YouTube. A tela mostra uma linha por lugar. A rede neural treina uma vez, no fim.
+- DuckDuckGo usa a resposta instantânea (resumo e assuntos relacionados), então traz pouco texto por busca: ele faz 7 buscas por palavra.
+- O YouTube usa a tela, então a tela fica ligada e o celular não deve ser usado. Se a acessibilidade estiver desligada, os outros 3 lugares continuam e o YouTube avisa.
+- Um único botão **Parar** interrompe os 4.
+
+## Cérebro 1.7: treino sem parar ou com timer
+- Campo **Minutos de treino** (vazio = sem parar) e botão **Treinar a rede neural**. O treino roda em ciclos de até 4 minutos e salva no fim de cada um. Parar no meio não perde o que já aprendeu.
+- Antes, cada treino recomeçava do zero e parava sozinho. Agora ele **continua do modelo salvo** (palavras já conhecidas mantêm o que aprenderam), com outros textos sorteados a cada ciclo. Os treinos automáticos depois de estudar também continuam do modelo.
+- Limites: a rede é pequena (48 números por palavra), então depois de um tempo o ganho diminui. Cada ciclo usa até 40 mil trechos sorteados. Sem parar gasta bateria; o Android pode encerrar o app depois de muitas horas.
+
+## Cérebro 1.8: tempo do treino com unidades
+- O campo de tempo do treino aceita `90` (minutos), `2h`, `1h30`, `1 dia`, `1d 6h`, `2 horas e 30 minutos`. Vazio = sem parar. Máximo: 67000 horas.
+- Botão **Deixar o Cérebro fora da economia de bateria** (abre a tela do Android). Para treinos longos, deixe o celular carregando.
+
+## Cérebro 1.9: rede neural mais complexa
+- **Embeddings maiores:** 96 números por palavra (antes 48) e vocabulário de até 40 mil palavras (antes 25 mil). Quem tinha um modelo da versão anterior continua buscando com ele até o próximo treino; o primeiro treino novo recomeça do zero (tamanho diferente).
+- **Camada extra (encoder):** uma segunda rede, com camada escondida de 128 neurônios, aprende a aproximar título/pergunta do trecho certo e trecho do trecho seguinte (perda contrastiva InfoNCE). Começa idêntica aos embeddings e continua de onde parou a cada treino.
+- **Teste interno:** depois de treinar, o Cérebro separa pares que a camada extra não viu e mede quantas vezes o trecho certo fica entre os 5 melhores, com e sem a camada. Ela só é usada na busca se melhorar. O resultado aparece na tela principal. É um teste aproximado: os pares são sorteados de novo a cada treino.
+- O treino usa mais memória; o app pede o limite maior de memória ao Android (largeHeap).
+
+## Cérebro 1.10: ver melhor vídeos e informações
+- **Vídeos:** 6 capturas por vídeo (antes 3), a cada 10 s, sem analisar de novo cena parada; objetos reconhecidos em português (lista de ~200 nomes, o resto fica em inglês); toca em "Pular anúncio" quando o vídeo começa com anúncio (um clique a mais no YouTube, além de vídeo, "mais" e "transcrição"); lê a transcrição por até 90 s (antes 12 rolagens); guarda título, duração, canal e visualizações da lista.
+- **Wikipédia e irmãs:** o título da seção vira o começo do trecho ("História: ..."), "Referências", "Ligações externas" e similares são ignorados, e a descrição curta do Wikidata abre o artigo ("X (descrição curta): ..."). Novas fontes no modo 4 lugares: Wikinotícias e definição exata no Wikcionário.
+- Os artigos já guardados continuam como estavam; só os novos entram no formato novo.
+
+## Cérebro 1.11: abas por tema
+- A tela agora tem abas: **Geral** (tudo o que já existia), **Ciências**, **Anime** e **Diversão**. O progresso do estudo aparece no topo em todas.
+- Cada tema tem a sua lista de palavras (salva), um botão **Escolher sugestões** (24 por tema), e os botões **Pesquisar nos 4 lugares**, **Só Wikipédia** e **Só vídeos do YouTube**, que usam os mesmos modos de estudo de antes.
+- Os temas não separam o banco: tudo vai para o mesmo lugar, que a Nova consulta.
+
+## Cérebro 1.12: aba Treino e Modo Jarvis
+- Nova aba **Treino**. O treino da rede neural (campo de tempo, botão e economia de bateria) saiu da aba Geral e veio para cá, junto com o resumo da rede.
+- **Modo Jarvis:** repete rodadas de 20 min estudando as palavras dos temas marcados nos 4 lugares e 10 min treinando a rede neural, até acabar o tempo total (vazio = sem parar) ou tocar em Parar. Só estuda as palavras dos temas marcados (e, se ligado, as da aba Geral). A tela fica ligada só na fase de estudo.
+- Isso não transforma o Cérebro num assistente como o Jarvis do filme: a rede continua pequena e serve para achar o trecho certo.
+
 ## v2.9.1 (pronta, ainda não lançada)
 Cadeia de resposta com o Cérebro: a Nova responde sozinha, depois consulta o Nova Cérebro, e se ele não souber ele mesmo pesquisa na Wikipédia, estuda o que achou (fica guardado) e responde. Só depois disso a Nova usa a internet dela, como antes. Cérebro v1.1.
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Nova Cérebro</string>
-    <string name="acc_description">Permite que o Nova Cérebro leia e role a tela dos apps que você escolher, para aprender com eles. Ele não clica, não digita e ignora campos de senha.</string>
+    <string name="acc_description">Permite que o Nova Cérebro leia e role a tela dos apps que você escolher, para aprender com eles. Ele não digita e ignora campos de senha. Só no modo vídeos ele toca em vídeos, em "mais" e em "transcrição", e apenas dentro do YouTube. Também tira capturas da tela para reconhecer imagens, e elas ficam só no celular.</string>
 </resources>
