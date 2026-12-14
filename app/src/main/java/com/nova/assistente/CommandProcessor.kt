@@ -97,6 +97,7 @@ class CommandProcessor(private val ctx: Context) {
         "Eu posso abrir apps, ligar para contatos, mandar mensagem no WhatsApp, criar alarmes e timers, " +
             "traçar rotas, tocar músicas, pesquisar, mexer no volume e na lanterna e dizer a hora. " +
             "Com a acessibilidade ativada, também volto, rolo, clico em botões, digito e leio a tela. " +
+            "Sou também sua secretária: diga, me lembre de pagar a luz amanhã às 9, marque dentista sexta às 14h, o que tenho hoje, ou mande mensagem para a Maria amanhã às 8 dizendo bom dia. " +
             "Também programo: peça para criar um app e eu transformo em mini app. " +
             "No Bluetooth, digo o que está conectado e controlo a música. " +
             "Para qualquer outra coisa, é só conversar comigo."
@@ -108,6 +109,9 @@ class CommandProcessor(private val ctx: Context) {
         val (woke, t) = clean(spoken)
         if (t.isEmpty()) return if (woke) "Pois não?" else null
         val n = stripAccents(t)
+
+        // ---- secretária: lembretes, agenda, mensagens agendadas ----
+        NovaAgenda.handle(ctx, t)?.let { return it }
 
         fun find(p: String): MatchResult? = Regex(p).find(n)
         fun has(p: String): Boolean = Regex(p).containsMatchIn(n)

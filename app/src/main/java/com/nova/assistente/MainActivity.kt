@@ -122,6 +122,8 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             ensurePermissions()
         }
+        NovaAgenda.rescheduleAll(this)
+        handleExtras(intent)
     }
 
     override fun onResume() {
@@ -414,6 +416,10 @@ class MainActivity : Activity() {
             text = "Apps para a Nova explorar"
             setOnClickListener { showExploreDialog() }
         }
+        val agendaBtn = Button(this).apply {
+            text = "Agenda e lembretes (secretária)"
+            setOnClickListener { showAgendaDialog() }
+        }
         val lookBtn = Button(this).apply {
             text = "Aparência da Nova (bola, personagens, meus sprites)"
             setOnClickListener {
@@ -428,6 +434,7 @@ class MainActivity : Activity() {
             text = "Vincular celulares"
             setOnClickListener { showLinkDialog() }
         }
+        box.addView(agendaBtn)
         box.addView(lookBtn)
         box.addView(moodBtn)
         box.addView(keyInput)
@@ -503,7 +510,9 @@ class MainActivity : Activity() {
         val all = mutableListOf(
             Manifest.permission.RECORD_AUDIO,
             Manifest.permission.READ_CONTACTS,
-            Manifest.permission.CALL_PHONE
+            Manifest.permission.CALL_PHONE,
+            Manifest.permission.READ_CALENDAR,
+            Manifest.permission.WRITE_CALENDAR
         )
         if (Build.VERSION.SDK_INT >= 31) all.add(Manifest.permission.BLUETOOTH_CONNECT)
         val wanted = all.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
@@ -716,6 +725,38 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------
     // Apps que a Nova pode explorar para aprender
     // ------------------------------------------------------------------
+
+    private fun showAgendaDialog() {
+        val items = NovaAgenda.upcoming(this)
+        val fmt = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("pt", "BR"))
+        val labels = items.map { fmt.format(java.util.Date(it.time)) + "  " + it.title + (if (it.repeat == "daily") " (todo dia)" else if (it.repeat == "weekly") " (toda semana)" else "") }
+        val msg = if (items.isEmpty()) "Nada marcado. Peça por voz ou digitando: me lembre de pagar a luz amanhã às 9, marque dentista sexta às 14h, mande mensagem para a Maria amanhã às 8 dizendo bom dia. Toque num item para apagar."
+        else "Toque num item para apagar. Para criar, fale ou digite: me lembre de ... amanhã às 9."
+        val b = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Agenda e lembretes")
+        if (items.isEmpty()) b.setMessage(msg) else b.setItems(labels.toTypedArray()) { _, i ->
+            NovaAgenda.remove(this, items[i].id)
+            Toast.makeText(this, "Apagado.", Toast.LENGTH_SHORT).show()
+        }
+        b.setPositiveButton("Fechar", null)
+        b.setNeutralButton("Ligar à agenda do celular") { _, _ ->
+            if (NovaAgenda.calendarGranted(this)) Toast.makeText(this, "Já está ligada.", Toast.LENGTH_SHORT).show()
+            else requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), 31)
+        }
+        b.show()
+    }
+
+    private fun handleExtras(i: Intent?) {
+        val name = i?.getStringExtra("wa_name") ?: return
+        val text = i.getStringExtra("wa_text").orEmpty()
+        i.removeExtra("wa_name")
+        handler.postDelayed({ if (!isDestroyed) process("mande uma mensagem para $name dizendo $text") }, 1200)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleExtras(intent)
+    }
 
     private fun showMoodDialog() {
         val box = LinearLayout(this).apply {
