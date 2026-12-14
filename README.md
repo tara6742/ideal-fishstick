@@ -293,3 +293,16 @@ Na tela do app já havia o campo "Escreva para a Nova…". Agora a bolha sobre o
 - **Ligação:** a Nova consulta o Cérebro por um ContentProvider protegido por permissão de assinatura (só apps com a mesma chave leem). Comandos: "como está seu cérebro", "abra o cérebro".
 - **Assinatura:** os dois apps são assinados com `nova-debug.keystore` (chave de debug pública no repositório, uso pessoal). Isso também permite atualizar o app sem desinstalar.
 - O workflow gera dois artefatos: `nova-apk` e `cerebro-apk`.
+
+## v2.9.1 (pronta, ainda não lançada)
+Cadeia de resposta com o Cérebro: a Nova responde sozinha, depois consulta o Nova Cérebro, e se ele não souber ele mesmo pesquisa na Wikipédia, estuda o que achou (fica guardado) e responde. Só depois disso a Nova usa a internet dela, como antes. Cérebro v1.1.
+
+### Secretária (parte da 2.9.1, ainda não lançada)
+- **Lembretes e compromissos por voz ou digitando:** "me lembre de pagar a luz amanhã às 9", "marque dentista sexta às 14h", "me lembre de tomar remédio todo dia às 7 e meia", "me lembre daqui a 2 horas". Aviso por notificação com botões Feito e Adiar 10 min; voltam depois de reiniciar o celular.
+- **Agenda:** "o que tenho hoje / amanhã / essa semana", "apague o lembrete do dentista". Compromissos também entram na agenda do celular (Google Agenda, se sincronizada) quando a permissão está liberada, e a agenda do celular entra no resumo.
+- **Resumo diário:** "resumo diário às 8" (e "desligue o resumo diário").
+- **WhatsApp:** "mande mensagem para a Maria amanhã às 8 dizendo bom dia" agenda o aviso; na hora, a notificação abre o WhatsApp com a mensagem pronta e você só toca em enviar (nunca envia sozinha). "Me avise no WhatsApp" + "meu número é ..." deixa um botão para mandar o lembrete para você mesmo.
+- Tela: Ajustes, "Agenda e lembretes (secretária)".
+
+## v3.0
+Reúne a 2.9.1 (Cérebro que pesquisa quando não sabe) e a secretária, com **avisos da agenda do Google**: a Nova lê os compromissos da agenda do celular (a que o Google Agenda sincroniza, pela permissão de agenda do Android; não pede login nem chave) dos próximos 3 dias e avisa por notificação 15 minutos antes (mude com "avise 30 minutos antes dos compromissos"). Comandos: "conectar a agenda do Google", "desligue os avisos da agenda". Atualiza ao abrir o app, a cada ~3 horas e depois de reiniciar o celular. Nova 3.0 e Cérebro 1.1.

@@ -22,6 +22,15 @@ object Wiki {
         }
     }
 
+    /** Procura artigos pelo texto da pergunta. Devolve os títulos mais prováveis. */
+    fun search(query: String, n: Int): List<String> {
+        val u = "https://pt.wikipedia.org/w/api.php?action=query&format=json&list=search&srlimit=$n&srsearch=" + URLEncoder.encode(query, "UTF-8")
+        val arr = JSONObject(get(u)).optJSONObject("query")?.optJSONArray("search") ?: return emptyList()
+        val out = ArrayList<String>()
+        for (i in 0 until arr.length()) out.add(arr.getJSONObject(i).optString("title"))
+        return out.filter { it.isNotBlank() }
+    }
+
     /** Baixa um artigo da Wikipédia em português (texto simples e links). Devolve null se não existir. */
     fun fetch(title: String): Page? {
         val u = "https://pt.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts%7Clinks" +

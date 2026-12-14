@@ -125,6 +125,16 @@ class NovaChat(
             }
         }
 
+        // 1d) o Nova Cérebro não sabia: ele mesmo pesquisa, estuda e responde
+        if (question && prefs.getBoolean("web_free", true) && NovaBrainLink.installed()) {
+            val h = NovaBrainLink.research(q, 2).firstOrNull()
+            if (h != null && h.coverage >= 0.6) {
+                NovaContext.remember(q, h.title)
+                NovaMood.learned()
+                return "O Cérebro pesquisou e achou, em ${h.title}: " + h.text.take(480)
+            }
+        }
+
         // 2) internet pública, sem chave
         if (prefs.getBoolean("web_free", true)) {
             val w = web.answer(q, prefs.getString("user_city", "").orEmpty())

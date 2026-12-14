@@ -22,12 +22,17 @@ object NovaBrainLink {
     } catch (e: Exception) { false }
 
     /** Trechos do cérebro para a pergunta. Lista vazia se ele não está instalado ou não respondeu. */
-    fun search(question: String, k: Int): List<NovaKb.Hit> {
+    fun search(question: String, k: Int): List<NovaKb.Hit> = ask("search", question, k)
+
+    /** Igual à busca, mas se o Cérebro não souber ele mesmo pesquisa na internet, estuda e responde. Pode demorar alguns segundos. */
+    fun research(question: String, k: Int): List<NovaKb.Hit> = ask("research", question, k)
+
+    private fun ask(path: String, question: String, k: Int): List<NovaKb.Hit> {
         val c = ctx ?: return emptyList()
         if (down) return emptyList()
         val out = ArrayList<NovaKb.Hit>()
         try {
-            val cur = c.contentResolver.query(Uri.parse("content://$AUTH/search"), null, null, arrayOf(question, k.toString()), null) ?: return out
+            val cur = c.contentResolver.query(Uri.parse("content://$AUTH/$path"), null, null, arrayOf(question, k.toString()), null) ?: return out
             cur.use {
                 while (it.moveToNext()) out.add(NovaKb.Hit(it.getString(0), it.getString(1), it.getDouble(2), it.getDouble(3)))
             }

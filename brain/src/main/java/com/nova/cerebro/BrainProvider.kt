@@ -21,6 +21,13 @@ class BrainProvider : ContentProvider() {
                 for (h in Search.search(ctx, q, k)) c.addRow(arrayOf<Any>(h.title, h.text, h.score, h.coverage))
                 c
             }
+            "research" -> {
+                val q = selectionArgs?.getOrNull(0) ?: return null
+                val k = (selectionArgs.getOrNull(1)?.toIntOrNull() ?: 3).coerceIn(1, 10)
+                val c = MatrixCursor(arrayOf("title", "text", "score", "coverage"))
+                for (h in Research.answer(ctx, q, k)) c.addRow(arrayOf<Any>(h.title, h.text, h.score, h.coverage))
+                c
+            }
             "stats" -> {
                 val db = BrainDb.get(ctx)
                 val c = MatrixCursor(arrayOf("passages", "pages", "pending", "bytes", "vocab"))
