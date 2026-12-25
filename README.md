@@ -365,3 +365,12 @@ Cadeia de resposta com o Cérebro: a Nova responde sozinha, depois consulta o No
 
 ## v3.0
 Reúne a 2.9.1 (Cérebro que pesquisa quando não sabe) e a secretária, com **avisos da agenda do Google**: a Nova lê os compromissos da agenda do celular (a que o Google Agenda sincroniza, pela permissão de agenda do Android; não pede login nem chave) dos próximos 3 dias e avisa por notificação 15 minutos antes (mude com "avise 30 minutos antes dos compromissos"). Comandos: "conectar a agenda do Google", "desligue os avisos da agenda". Atualiza ao abrir o app, a cada ~3 horas e depois de reiniciar o celular. Nova 3.0 e Cérebro 1.1.
+
+## v4.0 "Jarvis"
+- **Bom dia / resumo do dia**: saudação, data, hora, agenda de hoje, bateria e clima (Open-Meteo, grátis, sem chave). Diga "minha cidade é ...".
+- **Clima**: "previsão do tempo", "vai chover?".
+- **Rotinas**: "crie a rotina manhã: resumo do dia, ligar lanterna" e depois "rotina manhã".
+- **Memória pessoal**: "saiba que eu gosto de café", "o que você sabe sobre mim", "esqueça tudo sobre mim". Não guarda senhas, cartões nem documentos.
+- **Calculadora e conversões**: "quanto é 15% de 230", "converta 10 km em milhas".
+- **Timer e alarme**: "timer de 5 minutos", "alarme às 7".
+- **Status do sistema** e **modo banco** (fecha a bolinha e desliga a acessibilidade para o banco abrir).
