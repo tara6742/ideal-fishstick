@@ -11,10 +11,10 @@ object NovaRoblox {
     val NAMES = "obby (parkour com lava e checkpoints), moedas com placar, salvar progresso, clicker/tycoon, rodadas de minigame, ragdoll (física de boneco), correr com Shift, inimigo que persegue, trampolim"
 
     private val games = listOf(
-        G("Ragdoll (boneco que desaba com física)", Regex("""ragdoll|boneco de pano|fisica realista|desabar"""),
+        G("Ragdoll realista (física de boneco)", Regex("""ragdoll|boneco de pano|fisica realista|desabar"""),
             "ServerScriptService > Script (o primeiro) e StarterPlayer > StarterPlayerScripts > LocalScript (o segundo)",
-            "Cai de altura, leva pancada de peças chamadas Ragdolador ou aperta R, e o personagem vira boneco de física por uns segundos e levanta sozinho. Sem sangue: o Roblox não permite.",
-            """-- RAGDOLL (servidor)
+            "Cada articulação tem limite próprio (pescoço, ombro, cotovelo, quadril, joelho), o boneco mantém o impulso da queda, cai ao morrer e a mesma função serve para NPCs e bonecos. Gatilhos: queda forte, peças chamadas Ragdolador, explosões e a tecla R. Sem sangue: o Roblox não permite. Não consegui testar a física: ajuste a tabela LIMITES se algum membro dobrar errado.",
+            """-- RAGDOLL REALISTA (servidor)
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -23,17 +23,33 @@ local evento = Instance.new("RemoteEvent")
 evento.Name = "RagdollToggle"
 evento.Parent = RS
 
-local function ragdoll(char, segundos)
+-- {ângulo máximo, torção máxima} em graus, por articulação (R15 e R6)
+local LIMITES = {
+	Neck = {40, 35}, Waist = {20, 15},
+	RightShoulder = {110, 60}, LeftShoulder = {110, 60}, ["Right Shoulder"] = {110, 60}, ["Left Shoulder"] = {110, 60},
+	RightElbow = {80, 8}, LeftElbow = {80, 8},
+	RightWrist = {30, 20}, LeftWrist = {30, 20},
+	RightHip = {80, 25}, LeftHip = {80, 25}, ["Right Hip"] = {80, 25}, ["Left Hip"] = {80, 25},
+	RightKnee = {80, 6}, LeftKnee = {80, 6},
+	RightAnkle = {30, 10}, LeftAnkle = {30, 10},
+}
+local PADRAO = {45, 30}
+
+-- segundos = nil: fica caído (usado na morte). impulso: Vector3 opcional.
+local function ragdoll(char, segundos, impulso)
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	local root = char:FindFirstChild("HumanoidRootPart")
-	if not hum or not root or hum.Health <= 0 or char:GetAttribute("Ragdoll") then return end
+	if not hum or not root or char:GetAttribute("Ragdoll") then return end
 	char:SetAttribute("Ragdoll", true)
+	local vel = root.AssemblyLinearVelocity + (impulso or Vector3.zero)
 	hum.PlatformStand = true
 	hum:ChangeState(Enum.HumanoidStateType.Physics)
 
 	local feitos = {}
 	for _, m in char:GetDescendants() do
-		if m:IsA("Motor6D") and m.Part0 and m.Part1 and m.Name ~= "RootJoint" then
+		-- RootJoint (R6) e Root (R15) ligam a raiz ao tronco: ficam
+		if m:IsA("Motor6D") and m.Part0 and m.Part1 and m.Name ~= "RootJoint" and m.Name ~= "Root" then
+			local lim = LIMITES[m.Name] or PADRAO
 			local a0 = Instance.new("Attachment")
 			local a1 = Instance.new("Attachment")
 			a0.CFrame = m.C0
@@ -44,32 +60,43 @@ local function ragdoll(char, segundos)
 			b.Attachment0 = a0
 			b.Attachment1 = a1
 			b.LimitsEnabled = true
+			b.UpperAngle = lim[1]
 			b.TwistLimitsEnabled = true
+			b.TwistLowerAngle = -lim[2]
+			b.TwistUpperAngle = lim[2]
 			b.Parent = m.Part0
 			m.Part1.CanCollide = true
 			m.Enabled = false
 			table.insert(feitos, {m, a0, a1, b})
 		end
 	end
+	-- mantém o impulso da queda ou da pancada em todos os membros
+	for _, p in char:GetDescendants() do
+		if p:IsA("BasePart") then p.AssemblyLinearVelocity = vel end
+	end
 
-	task.delay(segundos, function()
-		for _, f in feitos do
-			f[1].Enabled = true
-			f[2]:Destroy()
-			f[3]:Destroy()
-			f[4]:Destroy()
-		end
-		if hum.Parent then
+	if segundos then
+		task.delay(segundos, function()
+			if hum.Health <= 0 then return end
+			for _, f in feitos do
+				f[1].Enabled = true
+				f[2]:Destroy()
+				f[3]:Destroy()
+				f[4]:Destroy()
+			end
 			hum.PlatformStand = false
 			hum:ChangeState(Enum.HumanoidStateType.GettingUp)
-		end
-		char:SetAttribute("Ragdoll", nil)
-	end)
+			char:SetAttribute("Ragdoll", nil)
+		end)
+	end
 end
 
--- 1) queda forte
-local function vigiar(char)
+-- prepara cada personagem (jogadores e, se quiser, NPCs)
+local function preparar(char)
+	local hum = char:WaitForChild("Humanoid")
 	local root = char:WaitForChild("HumanoidRootPart")
+	hum.BreakJointsOnDeath = false
+	hum.Died:Connect(function() ragdoll(char, nil) end)
 	local con
 	con = RunService.Heartbeat:Connect(function()
 		if not char.Parent then con:Disconnect() return end
@@ -77,24 +104,36 @@ local function vigiar(char)
 	end)
 end
 Players.PlayerAdded:Connect(function(plr)
-	plr.CharacterAdded:Connect(vigiar)
+	plr.CharacterAdded:Connect(preparar)
 end)
 
--- 2) peças chamadas "Ragdolador" derrubam quem encosta e empurram para cima
+-- peças chamadas "Ragdolador" derrubam quem encosta e empurram
 for _, d in workspace:GetDescendants() do
 	if d:IsA("BasePart") and d.Name == "Ragdolador" then
 		d.Touched:Connect(function(hit)
 			local char = hit.Parent
 			local root = char and char:FindFirstChild("HumanoidRootPart")
-			if root and Players:GetPlayerFromCharacter(char) then
-				ragdoll(char, 4)
-				root.AssemblyLinearVelocity = (root.Position - d.Position).Unit * 60 + Vector3.new(0, 40, 0)
+			if root and char:FindFirstChildOfClass("Humanoid") then
+				ragdoll(char, 4, (root.Position - d.Position).Unit * 60 + Vector3.new(0, 40, 0))
 			end
 		end)
 	end
 end
 
--- 3) tecla R (validada no servidor, com intervalo)
+-- explosões derrubam quem está perto
+workspace.DescendantAdded:Connect(function(x)
+	if x:IsA("Explosion") then
+		x.Hit:Connect(function(parte)
+			local char = parte.Parent
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root and char:FindFirstChildOfClass("Humanoid") then
+				ragdoll(char, 4, (root.Position - x.Position).Unit * 80 + Vector3.new(0, 50, 0))
+			end
+		end)
+	end
+end)
+
+-- tecla R (validada no servidor, com intervalo)
 local ultimo = {}
 evento.OnServerEvent:Connect(function(plr)
 	if os.clock() - (ultimo[plr] or 0) < 6 then return end
