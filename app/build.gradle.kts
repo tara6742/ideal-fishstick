@@ -13,8 +13,8 @@ android {
         applicationId = "com.nova.assistente"
         minSdk = 26
         targetSdk = 34
-        versionCode = 31
-        versionName = "4.9"
+        versionCode = 32
+        versionName = "5.0"
     }
 
     signingConfigs {
@@ -53,6 +53,8 @@ dependencies {
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // Reconhece objetos em imagens, dentro do celular (usado em "o que é isso na tela")
+    // IA de conversa que roda no celular com um modelo .task escolhido pelo usuário (sem internet e sem chave)
+    implementation("com.google.mediapipe:tasks-genai:0.10.27")
     implementation("com.google.mlkit:image-labeling:17.0.9")
     implementation("com.google.mlkit:text-recognition:16.0.1")
 }

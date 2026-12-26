@@ -103,6 +103,7 @@ class OverlayService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
+        NovaOnDevice.init(this)
         if (NovaStudioLink.enabled(this)) NovaStudioLink.start(this)
         super.onCreate()
         prefs = getSharedPreferences("nova", MODE_PRIVATE)

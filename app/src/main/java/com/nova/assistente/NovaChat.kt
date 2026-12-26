@@ -163,6 +163,9 @@ class NovaChat(
             }
         }
 
+        // 2c) IA que roda no celular, com o modelo que o usuário instalou (sem internet e sem chave)
+        NovaOnDevice.ask(q, persona() + " " + NovaJarvis.contextLine(prefs))?.let { return it }
+
         // 3) IA embutida do Google, nos celulares que têm
         val l = local.ask(q, persona() + " " + NovaJarvis.contextLine(prefs))
         if (l != LocalAi.UNSUPPORTED) return l

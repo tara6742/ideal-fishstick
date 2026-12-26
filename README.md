@@ -400,3 +400,6 @@ Plugin `roblox-plugin/NovaImportador.lua`: no PC, cole o projeto copiado do Nova
 ## v4.9 Bot de Minecraft e conversa melhor
 - Pasta `minecraft-bot`: bot Mineflayer (Java Edition) que minera pelo comando "minere 67 diamantes", vindo da Nova ou do chat do jogo. Não testado.
 - Conversa: a IA agora recebe a hora, seu nome, cidade e o que você mandou lembrar; respostas mais naturais e mais longas; memória maior. Esse contexto vai junto com a pergunta para a Claude ou para o serviço gratuito.
+
+## v5.0 IA no celular, sem chave
+O app aceita um modelo .task (Qwen 2.5 0,5B ou 1,5B, Apache 2.0) baixado do Hugging Face e roda a conversa dentro do aparelho (MediaPipe LLM Inference). Fica na cadeia de respostas antes da IA do Google e do serviço gratuito. Não testado em aparelho.

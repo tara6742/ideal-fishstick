@@ -124,6 +124,7 @@ class MainActivity : Activity() {
             ensurePermissions()
         }
         NovaAgenda.rescheduleAll(this)
+        NovaOnDevice.init(this)
         if (NovaStudioLink.enabled(this)) NovaStudioLink.start(this)
         handleExtras(intent)
     }
@@ -439,6 +440,10 @@ class MainActivity : Activity() {
             text = "Autoclicker e macros (Minecraft e outros jogos)"
             setOnClickListener { showClickerDialog() }
         }
+        val aiBtn = Button(this).apply {
+            text = "IA no celular (conversar sem chave e sem internet)"
+            setOnClickListener { showOnDeviceDialog() }
+        }
         val lookBtn = Button(this).apply {
             text = "Aparência da Nova (bola, personagens, meus sprites)"
             setOnClickListener {
@@ -458,6 +463,7 @@ class MainActivity : Activity() {
         box.addView(printerBtn)
         box.addView(studioBtn)
         box.addView(clickerBtn)
+        box.addView(aiBtn)
         box.addView(lookBtn)
         box.addView(moodBtn)
         box.addView(keyInput)
@@ -823,6 +829,25 @@ class MainActivity : Activity() {
             .setNegativeButton("Fechar", null).show()
     }
 
+    private fun showOnDeviceDialog() {
+        val has = NovaOnDevice.available(this)
+        val msg = "Uma IA pequena que roda dentro do celular, sem chave e sem internet. É bem mais fraca que a Claude: conversa simples sim; fatos, contas e programação, pouco.\n\n" +
+            "1) Baixe um modelo pelo navegador (uma vez, no Wi-Fi):\n• Pequeno (547 MB, mais rápido, mais fraco)\n• Médio (1,6 GB, melhor, precisa de bastante memória)\n" +
+            "2) Volte aqui e toque em Escolher arquivo, e selecione o arquivo baixado (termina em .task).\n\n" +
+            "Agora: " + (if (has) "instalado (${NovaOnDevice.sizeMb(this)} MB)" else "nenhum modelo") + "."
+        val b = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("IA no celular").setMessage(msg)
+            .setPositiveButton("Escolher arquivo") { _, _ ->
+                val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
+                startActivityForResult(i, 7712)
+            }
+            .setNeutralButton("Baixar pequeno") { _, _ -> startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(NovaOnDevice.URL_05))) }
+            .setNegativeButton(if (has) "Remover" else "Baixar médio") { _, _ ->
+                if (has) { NovaOnDevice.remove(this); Toast.makeText(this, "Modelo removido.", Toast.LENGTH_SHORT).show() }
+                else startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(NovaOnDevice.URL_15)))
+            }
+        b.show()
+    }
+
     private fun showAgendaDialog() {
         val items = NovaAgenda.upcoming(this)
         val fmt = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("pt", "BR"))
@@ -1081,6 +1106,17 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7712) {
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) {
+                Toast.makeText(this, "Copiando o modelo, aguarde...", Toast.LENGTH_LONG).show()
+                Thread {
+                    val r = NovaOnDevice.importModel(this, uri)
+                    runOnUiThread { Toast.makeText(this, r, Toast.LENGTH_LONG).show() }
+                }.start()
+            }
+            return
+        }
         if (requestCode == 7711) {
             val slot = spriteSlot
             val uri = data?.data
