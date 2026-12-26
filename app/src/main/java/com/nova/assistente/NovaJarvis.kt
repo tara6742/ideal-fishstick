@@ -61,6 +61,14 @@ object NovaJarvis {
     fun handle(ctx: Context, t: String, n: String, run: (String) -> String?, async: ((String) -> Unit)?): String? {
         fun m(p: String) = Regex(p).find(n)
 
+        // ---- IA gratuita de terceiros (liga/desliga) ----
+        m("""^(ligar|ativar|desligar|desativar) (?:a )?ia gratuita$""")?.let {
+            val on = !it.groupValues[1].startsWith("des")
+            prefs(ctx).edit().putBoolean("free_ai", on).apply()
+            return if (on) "Ligada. Para conversar melhor sem chave, uso um serviço gratuito de terceiros e suas perguntas vão para ele. Ele pede um intervalo de uns 30 segundos entre perguntas. Para desligar, diga: desligar a IA gratuita."
+            else "Desligada. Suas perguntas não vão mais para o serviço gratuito."
+        }
+
         // ---- modo banco ----
         if (m("""^(?:ativar |ligar |entrar no )?modo banco$|^vou (?:abrir|entrar n\w+|usar) (?:o )?(?:meu )?(?:banco|app do banco|aplicativo do banco)""") != null) {
             return bankMode(ctx)

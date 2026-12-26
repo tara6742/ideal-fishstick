@@ -403,3 +403,6 @@ Plugin `roblox-plugin/NovaImportador.lua`: no PC, cole o projeto copiado do Nova
 
 ## v5.0 IA no celular, sem chave
 O app aceita um modelo .task (Qwen 2.5 0,5B ou 1,5B, Apache 2.0) baixado do Hugging Face e roda a conversa dentro do aparelho (MediaPipe LLM Inference). Fica na cadeia de respostas antes da IA do Google e do serviço gratuito. Não testado em aparelho.
+
+## v5.1 Conversa sem chave
+Download do modelo dentro do app (com retomada), exemplos em português no prompt da IA local, comando "ligar a IA gratuita" e dica de como ligar quando a Nova não sabe responder.

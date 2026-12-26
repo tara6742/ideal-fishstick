@@ -831,21 +831,35 @@ class MainActivity : Activity() {
 
     private fun showOnDeviceDialog() {
         val has = NovaOnDevice.available(this)
-        val msg = "Uma IA pequena que roda dentro do celular, sem chave e sem internet. É bem mais fraca que a Claude: conversa simples sim; fatos, contas e programação, pouco.\n\n" +
-            "1) Baixe um modelo pelo navegador (uma vez, no Wi-Fi):\n• Pequeno (547 MB, mais rápido, mais fraco)\n• Médio (1,6 GB, melhor, precisa de bastante memória)\n" +
-            "2) Volte aqui e toque em Escolher arquivo, e selecione o arquivo baixado (termina em .task).\n\n" +
+        val msg = "Uma IA pequena que roda dentro do celular, sem chave e sem internet depois de instalada. É bem mais fraca que a Claude: conversa simples sim; fatos, contas e programação, pouco.\n\n" +
+            "Baixe no Wi-Fi e deixe o app aberto até terminar:\n• Pequeno: 547 MB, mais rápido, mais fraco\n• Médio: 1,6 GB, melhor, usa muita memória\n\n" +
             "Agora: " + (if (has) "instalado (${NovaOnDevice.sizeMb(this)} MB)" else "nenhum modelo") + "."
-        val b = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("IA no celular").setMessage(msg)
-            .setPositiveButton("Escolher arquivo") { _, _ ->
-                val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
-                startActivityForResult(i, 7712)
-            }
-            .setNeutralButton("Baixar pequeno") { _, _ -> startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(NovaOnDevice.URL_05))) }
-            .setNegativeButton(if (has) "Remover" else "Baixar médio") { _, _ ->
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("IA no celular").setMessage(msg)
+            .setPositiveButton("Baixar pequeno") { _, _ -> downloadModel(NovaOnDevice.URL_05) }
+            .setNeutralButton("Baixar médio") { _, _ -> downloadModel(NovaOnDevice.URL_15) }
+            .setNegativeButton(if (has) "Remover" else "Escolher arquivo") { _, _ ->
                 if (has) { NovaOnDevice.remove(this); Toast.makeText(this, "Modelo removido.", Toast.LENGTH_SHORT).show() }
-                else startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(NovaOnDevice.URL_15)))
+                else startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }, 7712)
+            }.show()
+    }
+
+    private fun downloadModel(url: String) {
+        val cancel = java.util.concurrent.atomic.AtomicBoolean(false)
+        val lay = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(50, 30, 50, 10) }
+        val pb = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+        val tv = TextView(this).apply { text = "Começando..."; setTextColor(android.graphics.Color.WHITE) }
+        lay.addView(pb); lay.addView(tv)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val dlg = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Baixando a IA").setView(lay).setCancelable(false)
+            .setNegativeButton("Pausar") { _, _ -> cancel.set(true) }.show()
+        Thread {
+            val r = NovaOnDevice.download(this, url, cancel) { p -> runOnUiThread { pb.progress = p; tv.text = "$p%  (deixe o app aberto)" } }
+            runOnUiThread {
+                try { dlg.dismiss() } catch (e: Exception) { }
+                window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                Toast.makeText(this, r, Toast.LENGTH_LONG).show()
             }
-        b.show()
+        }.start()
     }
 
     private fun showAgendaDialog() {

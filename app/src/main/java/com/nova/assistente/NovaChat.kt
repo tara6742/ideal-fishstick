@@ -17,6 +17,7 @@ class NovaChat(
     private val persona: () -> String
 ) {
     private val learn = NovaLearn(prefs)
+    private var unknownCount = 0
 
     init {
         NovaMood.init(prefs)
@@ -171,7 +172,11 @@ class NovaChat(
         if (l != LocalAi.UNSUPPORTED) return l
 
         // 4) serviço gratuito de terceiros, só se ligado
-        if (!prefs.getBoolean("free_ai", false)) return brain.unknown()
+        if (!prefs.getBoolean("free_ai", false)) {
+            unknownCount++
+            if (unknownCount % 4 == 1) return brain.unknown() + " Para eu conversar melhor sem chave, diga: ligar a IA gratuita (suas perguntas vão para um serviço de terceiros), ou instale a IA no celular no botão IA no celular."
+            return brain.unknown()
+        }
         val reply = free.ask(q, persona() + " " + NovaJarvis.contextLine(prefs))
         if (!prefs.getBoolean("free_notice", false)) {
             prefs.edit().putBoolean("free_notice", true).apply()
