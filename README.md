@@ -374,3 +374,8 @@ Reúne a 2.9.1 (Cérebro que pesquisa quando não sabe) e a secretária, com **a
 - **Calculadora e conversões**: "quanto é 15% de 230", "converta 10 km em milhas".
 - **Timer e alarme**: "timer de 5 minutos", "alarme às 7".
 - **Status do sistema** e **modo banco** (fecha a bolinha e desliga a acessibilidade para o banco abrir).
+
+## v4.1 Casa e nuvem
+- **Home Assistant**: "ligue a luz da sala", "desligue o ventilador", "feche a cortina", "ative a cena cinema", "como está a temperatura da sala", "meus aparelhos". Configure em "Casa e nuvem" (endereço + token).
+- **Gatilhos na nuvem**: "dispare NOME" chama um link (IFTTT, Make, Zapier, webhook) que controla Alexa, Google Home, Tuya, e-mail, planilhas etc.
+- Segurança: nunca destranca portas nem desarma alarmes; portões pedem "confirmo".

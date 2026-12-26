@@ -97,6 +97,7 @@ class CommandProcessor(private val ctx: Context) {
         "Eu posso abrir apps, ligar para contatos, mandar mensagem no WhatsApp, criar alarmes e timers, " +
             "traçar rotas, tocar músicas, pesquisar, mexer no volume e na lanterna e dizer a hora. " +
             "Com a acessibilidade ativada, também volto, rolo, clico em botões, digito e leio a tela. " +
+            "Controlo a casa pelo Home Assistant (ligue a luz da sala, feche a cortina, ative a cena cinema) e disparo gatilhos na nuvem (dispare NOME). " +
             "Também faço: bom dia (resumo do dia com clima), clima, calculadora, converter unidades, timer, alarme, rotinas (crie a rotina manhã: ...), memória (saiba que...), status do sistema e modo banco. " +
             "Sou também sua secretária: diga, me lembre de pagar a luz amanhã às 9, marque dentista sexta às 14h, o que tenho hoje, ou mande mensagem para a Maria amanhã às 8 dizendo bom dia. " +
             "Também programo: peça para criar um app e eu transformo em mini app. " +
@@ -116,6 +117,9 @@ class CommandProcessor(private val ctx: Context) {
 
         // ---- v4.0 Jarvis: resumo, clima, rotinas, memória, calculadora, timer, status, modo banco ----
         NovaJarvis.handle(ctx, t, n, { s -> handle(s) }, onAsync)?.let { return it }
+
+        // ---- v4.1 casa e nuvem: Home Assistant e gatilhos (webhooks) ----
+        NovaHome.handle(ctx, t, n, onAsync)?.let { return it }
 
         fun find(p: String): MatchResult? = Regex(p).find(n)
         fun has(p: String): Boolean = Regex(p).containsMatchIn(n)

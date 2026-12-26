@@ -13,8 +13,8 @@ android {
         applicationId = "com.nova.assistente"
         minSdk = 26
         targetSdk = 34
-        versionCode = 22
-        versionName = "4.0"
+        versionCode = 23
+        versionName = "4.1"
     }
 
     signingConfigs {

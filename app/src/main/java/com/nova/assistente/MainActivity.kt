@@ -421,6 +421,10 @@ class MainActivity : Activity() {
             text = "Agenda e lembretes (secretária)"
             setOnClickListener { showAgendaDialog() }
         }
+        val homeBtn = Button(this).apply {
+            text = "Casa e nuvem (Home Assistant, gatilhos)"
+            setOnClickListener { showHomeDialog() }
+        }
         val lookBtn = Button(this).apply {
             text = "Aparência da Nova (bola, personagens, meus sprites)"
             setOnClickListener {
@@ -436,6 +440,7 @@ class MainActivity : Activity() {
             setOnClickListener { showLinkDialog() }
         }
         box.addView(agendaBtn)
+        box.addView(homeBtn)
         box.addView(lookBtn)
         box.addView(moodBtn)
         box.addView(keyInput)
@@ -726,6 +731,27 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------
     // Apps que a Nova pode explorar para aprender
     // ------------------------------------------------------------------
+
+    private fun showHomeDialog() {
+        val p = getSharedPreferences("nova", MODE_PRIVATE)
+        val lay = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(40, 20, 40, 0) }
+        val url = android.widget.EditText(this).apply { hint = "Endereço do Home Assistant (ex.: http://192.168.0.10:8123)"; setText(p.getString("home_url", "")); inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI }
+        val tok = android.widget.EditText(this).apply { hint = "Token de acesso (fica só neste celular)"; setText(p.getString("home_token", "")); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        val hooks = android.widget.EditText(this).apply { hint = "Gatilhos na nuvem, um por linha: nome=https://link"; setText(p.getString("home_hooks", "")); minLines = 3; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE }
+        lay.addView(url); lay.addView(tok); lay.addView(hooks)
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Casa e nuvem")
+            .setMessage("No Home Assistant: seu perfil > Segurança > Tokens de acesso de longa duração. Gatilhos: links de IFTTT, Make, Zapier ou webhooks do Home Assistant.")
+            .setView(lay)
+            .setPositiveButton("Salvar e conectar") { _, _ ->
+                p.edit().putString("home_url", url.text.toString().trim()).putString("home_token", tok.text.toString().trim())
+                    .putString("home_hooks", hooks.text.toString()).remove("home_ents").apply()
+                Thread {
+                    val r = if (NovaHome.configured(this)) NovaHome.refresh(this) else "Salvo. Falta o endereço ou o token para a casa."
+                    runOnUiThread { Toast.makeText(this, r, Toast.LENGTH_LONG).show() }
+                }.start()
+            }
+            .setNegativeButton("Fechar", null).show()
+    }
 
     private fun showAgendaDialog() {
         val items = NovaAgenda.upcoming(this)
