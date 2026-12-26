@@ -383,3 +383,6 @@ Reúne a 2.9.1 (Cérebro que pesquisa quando não sabe) e a secretária, com **a
 ## v4.2 Impressora 3D e Roblox
 - **Impressora 3D** (Klipper/Moonraker, Mainsail, Fluidd ou OctoPrint): status e tempo restante, pausar/retomar, cancelar e iniciar arquivo (com "confirmo"), pré-aquecer por filamento, esfriar, aviso quando terminar e dicas de problemas comuns.
 - **Roblox**: scripts Luau prontos (obby, moedas, salvar progresso, clicker, rodadas, correr, inimigo, trampolim). Com chave da Claude, pedidos livres vão para a Claude. O Roblox Studio só existe para PC/Mac.
+
+## v4.3 Roblox: projetos grandes
+Com a chave da Claude nos Ajustes, pedidos de Roblox geram projetos completos em vários scripts (módulos, servidor, cliente, RemoteEvents, DataStore) com a árvore do Explorer e passos de teste, tudo numa tela com botão Copiar. Sem chave, vêm os 8 modelos prontos.

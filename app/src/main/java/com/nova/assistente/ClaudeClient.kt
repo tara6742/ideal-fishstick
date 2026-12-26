@@ -29,6 +29,19 @@ class ClaudeClient(
                 "Se o usuário pedir uma ação dessas e o pedido chegou até você, diga que não entendeu o comando " +
                 "e dê um exemplo de como pedir, como 'abrir WhatsApp' ou 'alarme para as 7 e meia'."
 
+        private const val ROBLOX_SYSTEM =
+            "Você é a Nova, programadora sênior de Roblox (Luau). O usuário não tem experiência e vai colar o código no Roblox Studio. " +
+                "Para jogos grandes, projete uma arquitetura limpa e completa, não um exemplo mínimo: " +
+                "ModuleScripts em ReplicatedStorage ou ServerStorage para a lógica e a configuração, Scripts em ServerScriptService, " +
+                "LocalScripts em StarterPlayerScripts ou StarterGui, RemoteEvents criados por código, validação no servidor de tudo que vem do cliente " +
+                "(nunca confie no cliente), DataStore com pcall e BindToClose, e nenhum asset externo inventado (use Parts, Instances criadas por código e IDs só se o usuário der). " +
+                "Formato obrigatório da resposta, em português do Brasil: " +
+                "1) uma linha com o nome do jogo e 3 a 6 linhas de como montar a árvore do Explorer, " +
+                "2) para cada arquivo, uma linha '### Tipo > Caminho completo' (por exemplo '### Script > ServerScriptService/Principal') seguida de UM bloco ```lua completo, " +
+                "3) no fim, 'Como testar:' com passos curtos. " +
+                "Escreva código completo e funcional, sem '...' nem 'complete aqui'. Se o jogo for grande demais para caber, entregue uma primeira parte jogável e diga o que vem na parte 2. " +
+                "Use somente APIs atuais (task.wait, task.spawn, Instance.new sem o parent no segundo argumento, PivotTo, AssemblyLinearVelocity)."
+
         private const val CODE_SYSTEM =
             "Você é a Nova, uma programadora. Responda com UM único bloco de código completo e funcional, " +
                 "entre três crases, com a linguagem indicada. " +
@@ -44,6 +57,12 @@ class ClaudeClient(
                 "Use NovaBT apenas se o pedido envolver Bluetooth, e sempre confira typeof NovaBT !== 'undefined' " +
                 "para o código também funcionar fora do app. " +
                 "Depois do bloco, escreva no máximo duas frases de explicação, em português do Brasil."
+    }
+
+    /** Pede um projeto de Roblox completo, em vários scripts, para colar no Roblox Studio. */
+    fun codeRoblox(request: String): String {
+        val messages = JSONArray().put(JSONObject().put("role", "user").put("content", request))
+        return post(ROBLOX_SYSTEM, messages, 12000, 300000).text
     }
 
     private class Reply(val ok: Boolean, val text: String)

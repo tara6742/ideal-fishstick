@@ -654,17 +654,21 @@ class MainActivity : Activity() {
         statusView.text = "Programando…"
         Thread {
             val hasKey = prefs.getString("api_key", "").orEmpty().trim().isNotEmpty()
+            val rob = NovaRoblox.matches(NovaBrain.norm(request))
             val reply = if (!hasKey || OfflineCoder.isImage(NovaBrain.norm(request))) {
                 OfflineCoder.generate(request) ?: OfflineCoder.unavailable()
             } else try {
-                claude.code(request)
+                if (rob) claude.codeRoblox(request) else claude.code(request)
             } catch (e: Exception) {
                 OfflineCoder.generate(request) ?: "Não consegui programar agora."
             }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 val block = extractCode(reply)
-                if (block == null) {
+                if (rob && block != null) {
+                    say("Pronto, o projeto de Roblox está na tela. Toque em Copiar.")
+                    showCode("lua", reply)
+                } else if (block == null) {
                     say(reply.take(300))
                 } else {
                     say("Pronto, o código está na tela.")
