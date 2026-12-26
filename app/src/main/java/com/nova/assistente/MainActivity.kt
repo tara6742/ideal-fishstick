@@ -425,6 +425,10 @@ class MainActivity : Activity() {
             text = "Casa e nuvem (Home Assistant, gatilhos)"
             setOnClickListener { showHomeDialog() }
         }
+        val printerBtn = Button(this).apply {
+            text = "Impressora 3D (Klipper/Moonraker ou OctoPrint)"
+            setOnClickListener { showPrinterDialog() }
+        }
         val lookBtn = Button(this).apply {
             text = "Aparência da Nova (bola, personagens, meus sprites)"
             setOnClickListener {
@@ -441,6 +445,7 @@ class MainActivity : Activity() {
         }
         box.addView(agendaBtn)
         box.addView(homeBtn)
+        box.addView(printerBtn)
         box.addView(lookBtn)
         box.addView(moodBtn)
         box.addView(keyInput)
@@ -749,6 +754,24 @@ class MainActivity : Activity() {
                     val r = if (NovaHome.configured(this)) NovaHome.refresh(this) else "Salvo. Falta o endereço ou o token para a casa."
                     runOnUiThread { Toast.makeText(this, r, Toast.LENGTH_LONG).show() }
                 }.start()
+            }
+            .setNegativeButton("Fechar", null).show()
+    }
+
+    private fun showPrinterDialog() {
+        val p = getSharedPreferences("nova", MODE_PRIVATE)
+        val lay = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(40, 20, 40, 0) }
+        val url = android.widget.EditText(this).apply { hint = "Endereço (ex.: http://192.168.0.20 ou :7125 no Moonraker)"; setText(p.getString("printer_url", "")); inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI }
+        val key = android.widget.EditText(this).apply { hint = "Chave de API (OctoPrint; no Moonraker deixe vazio)"; setText(p.getString("printer_key", "")); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        val octo = android.widget.CheckBox(this).apply { text = "É OctoPrint (senão: Klipper/Moonraker, Mainsail, Fluidd)"; isChecked = p.getString("printer_type", "moonraker") == "octoprint" }
+        lay.addView(url); lay.addView(key); lay.addView(octo)
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Impressora 3D")
+            .setMessage("O celular precisa estar na mesma rede da impressora. Diga depois: status da impressora, pausar a impressão, preaquecer para PLA, arquivos da impressora.")
+            .setView(lay)
+            .setPositiveButton("Salvar") { _, _ ->
+                p.edit().putString("printer_url", url.text.toString().trim()).putString("printer_key", key.text.toString().trim())
+                    .putString("printer_type", if (octo.isChecked) "octoprint" else "moonraker").apply()
+                Toast.makeText(this, "Salvo. Peça: status da impressora.", Toast.LENGTH_LONG).show()
             }
             .setNegativeButton("Fechar", null).show()
     }

@@ -98,6 +98,7 @@ class CommandProcessor(private val ctx: Context) {
             "traçar rotas, tocar músicas, pesquisar, mexer no volume e na lanterna e dizer a hora. " +
             "Com a acessibilidade ativada, também volto, rolo, clico em botões, digito e leio a tela. " +
             "Controlo a casa pelo Home Assistant (ligue a luz da sala, feche a cortina, ative a cena cinema) e disparo gatilhos na nuvem (dispare NOME). " +
+            "Mexo na impressora 3D (status, pausar, pré-aquecer, iniciar com confirmação) e crio scripts de Roblox para o Roblox Studio. " +
             "Também faço: bom dia (resumo do dia com clima), clima, calculadora, converter unidades, timer, alarme, rotinas (crie a rotina manhã: ...), memória (saiba que...), status do sistema e modo banco. " +
             "Sou também sua secretária: diga, me lembre de pagar a luz amanhã às 9, marque dentista sexta às 14h, o que tenho hoje, ou mande mensagem para a Maria amanhã às 8 dizendo bom dia. " +
             "Também programo: peça para criar um app e eu transformo em mini app. " +
@@ -121,6 +122,9 @@ class CommandProcessor(private val ctx: Context) {
         // ---- v4.1 casa e nuvem: Home Assistant e gatilhos (webhooks) ----
         NovaHome.handle(ctx, t, n, onAsync)?.let { return it }
 
+        // ---- v4.2 impressora 3D (Klipper/Moonraker e OctoPrint) ----
+        NovaPrinter.handle(ctx, t, n, onAsync)?.let { return it }
+
         fun find(p: String): MatchResult? = Regex(p).find(n)
         fun has(p: String): Boolean = Regex(p).containsMatchIn(n)
         fun grp(m: MatchResult, i: Int): String {
@@ -139,7 +143,8 @@ class CommandProcessor(private val ctx: Context) {
         if (has("""\bbateria\b""")) return batteryReply()
 
         // ---- programar (a resposta vem depois, pela Claude) ----
-        if (has("""^(?:programar|programa|programe)\b""") ||
+        if ((NovaRoblox.matches(n) && has("""^(?:criar|cria|crie|fazer|faz|faca|gerar|gera|gere|programar|programa|programe|escrever|escreva|me de|me ajuda a fazer|quero)\b""")) ||
+            has("""^(?:programar|programa|programe)\b""") ||
             has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|mostre|me de)\s+(?:em|usando|com)\s+(?:python|kotlin|javascript|js)\b""") ||
             has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere)\s+(?:um |uma |o |a )?(?:2048|forca|campo minado|bingo|pomodoro|flashcards?|diario|letreiro|gastos|juros)\b""") ||
             has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|desenvolver|desenvolva)\s+(?:um |uma |o |a )?(?:codigo|script|programa|app|aplicativo|site|pagina|jogo|funcao|calculadora|bot|cronometro|timer|lista|contador|sorteador|conversor|gerador|relogio|tabuada|bloco|lanterna|desenho|quiz|piano|pong|flappy|clicker|paleta|curriculo|imagens?|foto|figura|ilustracao|arte|wallpaper|logo|logotipo)\b""") ||

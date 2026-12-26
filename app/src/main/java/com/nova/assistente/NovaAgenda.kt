@@ -65,6 +65,13 @@ object NovaAgenda {
         prefs(ctx).edit().putString(KEY, arr.toString()).apply()
     }
 
+    /** Cria um lembrete simples (usado por outros módulos, ex.: fim da impressão 3D). */
+    fun addReminder(ctx: Context, title: String, time: Long) {
+        val list = load(ctx)
+        val it = Item(System.currentTimeMillis(), title, time, "lembrete", "")
+        list.add(it); save(ctx, list); schedule(ctx, it)
+    }
+
     fun upcoming(ctx: Context): List<Item> =
         load(ctx).filter { it.kind != "gcal" && (!it.done || it.repeat.isNotEmpty()) }.sortedBy { it.time }
 

@@ -18,6 +18,7 @@ object OfflineCoder {
     fun generate(request: String): String? {
         val n = NovaBrain.norm(request)
         if (isImage(n)) return image(request)
+        NovaRoblox.generate(n)?.let { return it }
         OfflineMore.snippet(n)?.let { return it }
         val t = pick(n) ?: OfflineMore.pick(n) ?: return OfflineMore.generic(request)
         val title = nameOf(request) ?: t.title

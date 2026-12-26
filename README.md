@@ -379,3 +379,7 @@ Reúne a 2.9.1 (Cérebro que pesquisa quando não sabe) e a secretária, com **a
 - **Home Assistant**: "ligue a luz da sala", "desligue o ventilador", "feche a cortina", "ative a cena cinema", "como está a temperatura da sala", "meus aparelhos". Configure em "Casa e nuvem" (endereço + token).
 - **Gatilhos na nuvem**: "dispare NOME" chama um link (IFTTT, Make, Zapier, webhook) que controla Alexa, Google Home, Tuya, e-mail, planilhas etc.
 - Segurança: nunca destranca portas nem desarma alarmes; portões pedem "confirmo".
+
+## v4.2 Impressora 3D e Roblox
+- **Impressora 3D** (Klipper/Moonraker, Mainsail, Fluidd ou OctoPrint): status e tempo restante, pausar/retomar, cancelar e iniciar arquivo (com "confirmo"), pré-aquecer por filamento, esfriar, aviso quando terminar e dicas de problemas comuns.
+- **Roblox**: scripts Luau prontos (obby, moedas, salvar progresso, clicker, rodadas, correr, inimigo, trampolim). Com chave da Claude, pedidos livres vão para a Claude. O Roblox Studio só existe para PC/Mac.
