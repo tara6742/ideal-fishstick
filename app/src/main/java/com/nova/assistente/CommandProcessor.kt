@@ -128,6 +128,7 @@ class CommandProcessor(private val ctx: Context) {
 
         NovaStudioLink.handle(ctx, n)?.let { return it }
         NovaClicker.handle(ctx, n)?.let { return it }
+        NovaBot.handle(ctx, n, onAsync)?.let { return it }
 
         fun find(p: String): MatchResult? = Regex(p).find(n)
         fun has(p: String): Boolean = Regex(p).containsMatchIn(n)

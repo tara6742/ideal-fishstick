@@ -30,7 +30,7 @@ class FreeAi {
                 (wait / 1000 + 1) + " segundos."
         }
 
-        val system = persona + " Responda em português do Brasil, em no máximo três frases curtas, " +
+        val system = persona + " Responda em português do Brasil, de forma natural e calorosa, em no máximo quatro frases curtas, " +
             "sem markdown, listas, emojis ou símbolos, porque sua resposta será lida em voz alta."
         val messages = JSONArray().put(JSONObject().put("role", "system").put("content", system))
         for (i in 0 until history.length()) messages.put(history.get(i))
@@ -59,7 +59,7 @@ class FreeAi {
             }
             if (code !in 200..299) return "O serviço gratuito falhou (erro $code). Tente de novo mais tarde."
 
-            val reply = parse(raw).take(600)
+            val reply = parse(raw).take(900)
             if (reply.isEmpty()) return "Não consegui formular uma resposta."
 
             history.put(user)

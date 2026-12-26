@@ -39,6 +39,20 @@ object NovaJarvis {
         return if (t.length == n.length) t.substring(r).trim() else m.groupValues[i].trim()
     }
 
+    /** Contexto que entra nas conversas com a IA: hora, nome, cidade e o que o usuário pediu para lembrar. */
+    fun contextLine(p: android.content.SharedPreferences): String {
+        val sb = StringBuilder("Agora são " + SimpleDateFormat("HH:mm 'de' EEEE, d 'de' MMMM 'de' yyyy", ptBR).format(Date()) + ". ")
+        val nm = p.getString("jarvis_name", "").orEmpty()
+        if (nm.isNotEmpty()) sb.append("O usuário se chama $nm. ")
+        val city = p.getString("jarvis_city", "").orEmpty()
+        if (city.isNotEmpty()) sb.append("Ele mora em $city. ")
+        try {
+            val a = JSONArray(p.getString("jarvis_facts", "[]"))
+            if (a.length() > 0) sb.append("Coisas que ele pediu para você lembrar: " + (0 until minOf(a.length(), 20)).joinToString("; ") { a.getString(it) } + ". ")
+        } catch (e: Exception) { }
+        return sb.toString()
+    }
+
     fun userName(ctx: Context): String = prefs(ctx).getString("jarvis_name", "") ?: ""
 
     // ------------------------------------------------------------------

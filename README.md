@@ -396,3 +396,7 @@ Plugin `roblox-plugin/NovaImportador.lua`: no PC, cole o projeto copiado do Nova
 ## v4.8 Ponte com o Roblox Studio e autoclicker
 - **Ponte Roblox Studio**: o celular vira servidor na rede local (porta 8765, código de 6 dígitos). O plugin Nova Importador busca os projetos sozinho e também pode pedir jogos pelo PC.
 - **Autoclicker e macros**: grava toques e deslizes, repete no intervalo escolhido, segura toques longos (Minecraft) e para pelo botão PARAR. Recusa Brawl Stars e apps sensíveis. Precisa ligar a acessibilidade de novo depois de atualizar, para liberar os gestos.
+
+## v4.9 Bot de Minecraft e conversa melhor
+- Pasta `minecraft-bot`: bot Mineflayer (Java Edition) que minera pelo comando "minere 67 diamantes", vindo da Nova ou do chat do jogo. Não testado.
+- Conversa: a IA agora recebe a hora, seu nome, cidade e o que você mandou lembrar; respostas mais naturais e mais longas; memória maior. Esse contexto vai junto com a pergunta para a Claude ou para o serviço gratuito.

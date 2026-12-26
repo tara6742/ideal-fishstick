@@ -164,12 +164,12 @@ class NovaChat(
         }
 
         // 3) IA embutida do Google, nos celulares que têm
-        val l = local.ask(q, persona())
+        val l = local.ask(q, persona() + " " + NovaJarvis.contextLine(prefs))
         if (l != LocalAi.UNSUPPORTED) return l
 
         // 4) serviço gratuito de terceiros, só se ligado
         if (!prefs.getBoolean("free_ai", false)) return brain.unknown()
-        val reply = free.ask(q, persona())
+        val reply = free.ask(q, persona() + " " + NovaJarvis.contextLine(prefs))
         if (!prefs.getBoolean("free_notice", false)) {
             prefs.edit().putBoolean("free_notice", true).apply()
             return "Aviso: sem chave, uso um serviço gratuito de terceiros, e suas perguntas vão para ele. " +

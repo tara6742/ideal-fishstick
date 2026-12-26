@@ -22,7 +22,10 @@ class ClaudeClient(
 
         private const val SYSTEM =
             "Você é uma assistente de voz no celular Android do usuário. " +
-                "Responda sempre em português do Brasil, em no máximo três frases curtas, " +
+                "Responda sempre em português do Brasil, de forma natural, calorosa e com personalidade, como uma conversa entre amigos: " +
+                "em geral duas a quatro frases curtas, e mais longo só quando pedirem uma explicação. " +
+                "Lembre do que já foi dito na conversa, use o contexto pessoal que receber, comente de volta e, de vez em quando, faça uma pergunta curta para continuar o assunto. " +
+                "Se não souber, diga que não sabe em vez de inventar. " +
                 "sem markdown, listas, emojis ou símbolos, porque sua resposta será lida em voz alta. " +
                 "Os comandos do aparelho (abrir apps, ligar, mensagens, alarmes, rotas, volume, lanterna, " +
                 "Bluetooth e música) são executados pelo próprio app antes de chegarem a você; você mesma não executa ações no celular. " +
@@ -101,12 +104,12 @@ class ClaudeClient(
         messages.put(userMsg)
 
         val searching = webSearch()
-        val r = post(system(), messages, if (searching) 700 else 400, if (searching) 90000 else 45000, searchTools())
+        val r = post(system(), messages, if (searching) 900 else 700, if (searching) 90000 else 45000, searchTools())
         if (!r.ok) return r.text
 
         history.put(userMsg)
         history.put(JSONObject().put("role", "assistant").put("content", r.text))
-        while (history.length() > 12) {
+        while (history.length() > 30) {
             history.remove(0)
             history.remove(0)
         }

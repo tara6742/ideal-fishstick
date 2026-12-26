@@ -69,7 +69,7 @@ class MainActivity : Activity() {
 
     private fun personaText(): String {
         val p = prefs.getString("personality", "").orEmpty().trim()
-        return "Seu nome é ${assistantName()}." + (if (p.isNotEmpty()) " Personalidade e estilo: $p" else "")
+        return "Seu nome é ${assistantName()}." + (if (p.isNotEmpty()) " Personalidade e estilo: $p" else "") + " " + NovaJarvis.contextLine(prefs)
     }
 
     /** Com chave da API usa a Claude; sem chave usa a IA embutida do celular, se ele tiver. */
