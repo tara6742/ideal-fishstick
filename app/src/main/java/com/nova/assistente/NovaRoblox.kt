@@ -8,9 +8,111 @@ object NovaRoblox {
 
     private class G(val name: String, val keys: Regex, val where: String, val how: String, val code: String)
 
-    val NAMES = "obby (parkour com lava e checkpoints), moedas com placar, salvar progresso, clicker/tycoon, rodadas de minigame, correr com Shift, inimigo que persegue, trampolim"
+    val NAMES = "obby (parkour com lava e checkpoints), moedas com placar, salvar progresso, clicker/tycoon, rodadas de minigame, ragdoll (física de boneco), correr com Shift, inimigo que persegue, trampolim"
 
     private val games = listOf(
+        G("Ragdoll (boneco que desaba com física)", Regex("""ragdoll|boneco de pano|fisica realista|desabar"""),
+            "ServerScriptService > Script (o primeiro) e StarterPlayer > StarterPlayerScripts > LocalScript (o segundo)",
+            "Cai de altura, leva pancada de peças chamadas Ragdolador ou aperta R, e o personagem vira boneco de física por uns segundos e levanta sozinho. Sem sangue: o Roblox não permite.",
+            """-- RAGDOLL (servidor)
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local evento = Instance.new("RemoteEvent")
+evento.Name = "RagdollToggle"
+evento.Parent = RS
+
+local function ragdoll(char, segundos)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 or char:GetAttribute("Ragdoll") then return end
+	char:SetAttribute("Ragdoll", true)
+	hum.PlatformStand = true
+	hum:ChangeState(Enum.HumanoidStateType.Physics)
+
+	local feitos = {}
+	for _, m in char:GetDescendants() do
+		if m:IsA("Motor6D") and m.Part0 and m.Part1 and m.Name ~= "RootJoint" then
+			local a0 = Instance.new("Attachment")
+			local a1 = Instance.new("Attachment")
+			a0.CFrame = m.C0
+			a1.CFrame = m.C1
+			a0.Parent = m.Part0
+			a1.Parent = m.Part1
+			local b = Instance.new("BallSocketConstraint")
+			b.Attachment0 = a0
+			b.Attachment1 = a1
+			b.LimitsEnabled = true
+			b.TwistLimitsEnabled = true
+			b.Parent = m.Part0
+			m.Part1.CanCollide = true
+			m.Enabled = false
+			table.insert(feitos, {m, a0, a1, b})
+		end
+	end
+
+	task.delay(segundos, function()
+		for _, f in feitos do
+			f[1].Enabled = true
+			f[2]:Destroy()
+			f[3]:Destroy()
+			f[4]:Destroy()
+		end
+		if hum.Parent then
+			hum.PlatformStand = false
+			hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+		end
+		char:SetAttribute("Ragdoll", nil)
+	end)
+end
+
+-- 1) queda forte
+local function vigiar(char)
+	local root = char:WaitForChild("HumanoidRootPart")
+	local con
+	con = RunService.Heartbeat:Connect(function()
+		if not char.Parent then con:Disconnect() return end
+		if root.AssemblyLinearVelocity.Y < -70 then ragdoll(char, 3) end
+	end)
+end
+Players.PlayerAdded:Connect(function(plr)
+	plr.CharacterAdded:Connect(vigiar)
+end)
+
+-- 2) peças chamadas "Ragdolador" derrubam quem encosta e empurram para cima
+for _, d in workspace:GetDescendants() do
+	if d:IsA("BasePart") and d.Name == "Ragdolador" then
+		d.Touched:Connect(function(hit)
+			local char = hit.Parent
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root and Players:GetPlayerFromCharacter(char) then
+				ragdoll(char, 4)
+				root.AssemblyLinearVelocity = (root.Position - d.Position).Unit * 60 + Vector3.new(0, 40, 0)
+			end
+		end)
+	end
+end
+
+-- 3) tecla R (validada no servidor, com intervalo)
+local ultimo = {}
+evento.OnServerEvent:Connect(function(plr)
+	if os.clock() - (ultimo[plr] or 0) < 6 then return end
+	ultimo[plr] = os.clock()
+	if plr.Character then ragdoll(plr.Character, 4) end
+end)
+Players.PlayerRemoving:Connect(function(plr) ultimo[plr] = nil end)
+```
+
+Segundo script, LocalScript em StarterPlayer > StarterPlayerScripts:
+```lua
+-- RAGDOLL (cliente): aperte R
+local UIS = game:GetService("UserInputService")
+local evento = game:GetService("ReplicatedStorage"):WaitForChild("RagdollToggle")
+UIS.InputBegan:Connect(function(input, processado)
+	if processado then return end
+	if input.KeyCode == Enum.KeyCode.R then evento:FireServer() end
+end)"""),
         G("Obby com lava e checkpoints", Regex("""obby|parkour|lava|checkpoint"""),
             "ServerScriptService > Script",
             "Chame de Kill as partes que matam e coloque SpawnLocations (nomeados Checkpoint) ao longo do caminho.",
