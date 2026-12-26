@@ -389,3 +389,6 @@ Com a chave da Claude nos Ajustes, pedidos de Roblox geram projetos completos em
 
 ## v4.6 Roblox sem chave
 Sem chave da Claude, pedidos grandes de Roblox vão para a IA gratuita de terceiros (Pollinations), com o mesmo roteiro de projeto em vários scripts. Qualidade menor, pode errar, e o pedido vai para esse serviço. Se falhar, voltam os modelos prontos.
+
+## v4.7 Roblox Studio (PC)
+Plugin `roblox-plugin/NovaImportador.lua`: no PC, cole o projeto copiado do Nova e ele cria os scripts nos lugares certos (com permissão do Studio e Ctrl+Z). No app: peça "plugin do Roblox Studio".

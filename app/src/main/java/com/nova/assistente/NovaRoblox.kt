@@ -143,7 +143,7 @@ end)
 Players.PlayerRemoving:Connect(function(plr) ultimo[plr] = nil end)
 ```
 
-Segundo script, LocalScript em StarterPlayer > StarterPlayerScripts:
+### LocalScript > StarterPlayer/StarterPlayerScripts/RagdollCliente
 ```lua
 -- RAGDOLL (cliente): aperte R
 local UIS = game:GetService("UserInputService")
@@ -412,13 +412,28 @@ end)""")
     /** Pedido que pede mais do que um modelo pronto entrega. */
     fun isComplex(n: String) = Regex("""complex|complet|grande|projeto|rpg|sobreviv|loja|inventario|arma|multiplayer|mundo|sistema|varios|fase|boss|missao|quest""").containsMatchIn(n)
 
+    private val hdrs = mapOf(
+        "Obby com lava e checkpoints" to "Script > ServerScriptService/Obby",
+        "Moedas com placar" to "Script > ServerScriptService/Moedas",
+        "Salvar progresso (DataStore)" to "Script > ServerScriptService/SalvarProgresso",
+        "Clicker / Tycoon simples" to "Script > ServerScriptService/Clicker",
+        "Rodadas de minigame (lobby e arena)" to "Script > ServerScriptService/Rodadas",
+        "Correr segurando Shift" to "LocalScript > StarterPlayer/StarterPlayerScripts/Correr",
+        "Inimigo que persegue" to "Script > ServerScriptService/Inimigo",
+        "Trampolim" to "Script > ServerScriptService/Trampolim",
+        "Ragdoll realista (física de boneco)" to "Script > ServerScriptService/Ragdoll"
+    )
+
+    fun isPlugin(n: String) = matches(n) && Regex("""\b(plugin|importador)\b""").containsMatchIn(n)
+
     fun generate(n: String): String? {
         if (!matches(n)) return null
+        if (isPlugin(n)) return "Plugin do Roblox Studio (PC ou Mac). Como usar: 1) copie este código para um arquivo chamado NovaImportador.lua; 2) ponha o arquivo na pasta de plugins do Studio (no Studio: aba Plugins > Pasta de Plugins) e reabra o Studio; 3) clique no botão Nova da aba Plugins; 4) cole o projeto copiado do app Nova e toque em Criar no jogo. O Studio vai pedir permissão para o plugin mexer em scripts: é essa a permissão que a Nova usa para criar lá. O plugin não usa internet. Dá para desfazer com Ctrl+Z.\n```lua\n${NovaRobloxPlugin.CODE}\n```"
         val g = games.firstOrNull { it.keys.containsMatchIn(n) }
         val pc = "Lembrete: o Roblox Studio só existe para PC e Mac. No celular dá para jogar, mas não para criar. Guarde este código para colar quando tiver acesso a um computador."
         if (g == null) {
             return "Faço scripts de Roblox (Luau) sem internet: $NAMES. Diga, por exemplo: criar um obby no Roblox, ou moedas com placar no Roblox. Para um jogo mais livre, coloque a chave da Claude nos Ajustes. $pc"
         }
-        return "Roblox: ${g.name}. Onde colar: ${g.where}. ${g.how} $pc\n```lua\n${g.code}\n```"
+        return "Roblox: ${g.name}. Onde colar: ${g.where}. ${g.how} Se você usa o plugin Nova Importador no PC, cole tudo abaixo nele. $pc\n${hdrs[g.name]?.let { "### $it\n" } ?: ""}```lua\n${g.code}\n```"
     }
 }

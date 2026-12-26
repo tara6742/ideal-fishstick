@@ -656,7 +656,9 @@ class MainActivity : Activity() {
             val hasKey = prefs.getString("api_key", "").orEmpty().trim().isNotEmpty()
             val rob = NovaRoblox.matches(NovaBrain.norm(request))
             val n0 = NovaBrain.norm(request)
-            val reply = if (rob && !hasKey && (NovaRoblox.isComplex(n0) || !NovaRoblox.hasTemplate(n0))) {
+            val reply = if (NovaRoblox.isPlugin(n0)) {
+                OfflineCoder.generate(request) ?: "Não consegui montar o plugin."
+            } else if (rob && !hasKey && (NovaRoblox.isComplex(n0) || !NovaRoblox.hasTemplate(n0))) {
                 FreeAi().codeRoblox(request) ?: OfflineCoder.generate(request) ?: OfflineCoder.unavailable()
             } else if (!hasKey || OfflineCoder.isImage(NovaBrain.norm(request))) {
                 OfflineCoder.generate(request) ?: OfflineCoder.unavailable()

@@ -143,7 +143,7 @@ class CommandProcessor(private val ctx: Context) {
         if (has("""\bbateria\b""")) return batteryReply()
 
         // ---- programar (a resposta vem depois, pela Claude) ----
-        if ((NovaRoblox.matches(n) && has("""^(?:criar|cria|crie|fazer|faz|faca|gerar|gera|gere|programar|programa|programe|escrever|escreva|me de|me ajuda a fazer|quero)\b""")) ||
+        if ((NovaRoblox.matches(n) && (has("""\b(?:plugin|importador)\b""") || has("""^(?:criar|cria|crie|fazer|faz|faca|gerar|gera|gere|programar|programa|programe|escrever|escreva|me de|me ajuda a fazer|quero)\b"""))) ||
             has("""^(?:programar|programa|programe)\b""") ||
             has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere|mostre|me de)\s+(?:em|usando|com)\s+(?:python|kotlin|javascript|js)\b""") ||
             has("""^(?:criar|cria|crie|escrever|escreve|escreva|fazer|faz|faca|gerar|gera|gere)\s+(?:um |uma |o |a )?(?:2048|forca|campo minado|bingo|pomodoro|flashcards?|diario|letreiro|gastos|juros)\b""") ||
