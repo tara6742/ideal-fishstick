@@ -98,6 +98,7 @@ class CommandProcessor(private val ctx: Context) {
             "traçar rotas, tocar músicas, pesquisar, mexer no volume e na lanterna e dizer a hora. " +
             "Com a acessibilidade ativada, também volto, rolo, clico em botões, digito e leio a tela. " +
             "Controlo a casa pelo Home Assistant (ligue a luz da sala, feche a cortina, ative a cena cinema) e disparo gatilhos na nuvem (dispare NOME). " +
+            "Tenho autoclicker e macros de toque para jogos como o Minecraft (gravar toque, autoclicker a cada 2 segundos, segurar 30 segundos). " +
             "Mexo na impressora 3D (status, pausar, pré-aquecer, iniciar com confirmação) e crio scripts de Roblox para o Roblox Studio. " +
             "Também faço: bom dia (resumo do dia com clima), clima, calculadora, converter unidades, timer, alarme, rotinas (crie a rotina manhã: ...), memória (saiba que...), status do sistema e modo banco. " +
             "Sou também sua secretária: diga, me lembre de pagar a luz amanhã às 9, marque dentista sexta às 14h, o que tenho hoje, ou mande mensagem para a Maria amanhã às 8 dizendo bom dia. " +
@@ -124,6 +125,9 @@ class CommandProcessor(private val ctx: Context) {
 
         // ---- v4.2 impressora 3D (Klipper/Moonraker e OctoPrint) ----
         NovaPrinter.handle(ctx, t, n, onAsync)?.let { return it }
+
+        NovaStudioLink.handle(ctx, n)?.let { return it }
+        NovaClicker.handle(ctx, n)?.let { return it }
 
         fun find(p: String): MatchResult? = Regex(p).find(n)
         fun has(p: String): Boolean = Regex(p).containsMatchIn(n)

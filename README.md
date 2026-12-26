@@ -392,3 +392,7 @@ Sem chave da Claude, pedidos grandes de Roblox vão para a IA gratuita de tercei
 
 ## v4.7 Roblox Studio (PC)
 Plugin `roblox-plugin/NovaImportador.lua`: no PC, cole o projeto copiado do Nova e ele cria os scripts nos lugares certos (com permissão do Studio e Ctrl+Z). No app: peça "plugin do Roblox Studio".
+
+## v4.8 Ponte com o Roblox Studio e autoclicker
+- **Ponte Roblox Studio**: o celular vira servidor na rede local (porta 8765, código de 6 dígitos). O plugin Nova Importador busca os projetos sozinho e também pode pedir jogos pelo PC.
+- **Autoclicker e macros**: grava toques e deslizes, repete no intervalo escolhido, segura toques longos (Minecraft) e para pelo botão PARAR. Recusa Brawl Stars e apps sensíveis. Precisa ligar a acessibilidade de novo depois de atualizar, para liberar os gestos.

@@ -104,6 +104,7 @@ class MainActivity : Activity() {
             },
             { prefs.getBoolean("websearch", true) }
         )
+        NovaChatBridge.sayFn = { msg -> runOnUiThread { if (!isDestroyed) say(msg) } }
         commands.onAsync = { msg -> runOnUiThread { if (!isDestroyed) say(msg) } }
         commands.onCode = { req -> runOnUiThread { if (!isDestroyed) coding(req) } }
 
@@ -123,6 +124,7 @@ class MainActivity : Activity() {
             ensurePermissions()
         }
         NovaAgenda.rescheduleAll(this)
+        if (NovaStudioLink.enabled(this)) NovaStudioLink.start(this)
         handleExtras(intent)
     }
 
@@ -429,6 +431,14 @@ class MainActivity : Activity() {
             text = "Impressora 3D (Klipper/Moonraker ou OctoPrint)"
             setOnClickListener { showPrinterDialog() }
         }
+        val studioBtn = Button(this).apply {
+            text = "Roblox Studio no PC (ponte automática)"
+            setOnClickListener { showStudioDialog() }
+        }
+        val clickerBtn = Button(this).apply {
+            text = "Autoclicker e macros (Minecraft e outros jogos)"
+            setOnClickListener { showClickerDialog() }
+        }
         val lookBtn = Button(this).apply {
             text = "Aparência da Nova (bola, personagens, meus sprites)"
             setOnClickListener {
@@ -446,6 +456,8 @@ class MainActivity : Activity() {
         box.addView(agendaBtn)
         box.addView(homeBtn)
         box.addView(printerBtn)
+        box.addView(studioBtn)
+        box.addView(clickerBtn)
         box.addView(lookBtn)
         box.addView(moodBtn)
         box.addView(keyInput)
@@ -671,6 +683,7 @@ class MainActivity : Activity() {
                 if (isDestroyed) return@runOnUiThread
                 val block = extractCode(reply)
                 if (rob && block != null) {
+                    if (NovaStudioLink.enabled(this)) NovaStudioLink.offer(reply)
                     say("Pronto, o projeto de Roblox está na tela. Toque em Copiar. Sem a chave, a IA gratuita pode errar: se der erro, peça de novo.")
                     showCode("lua", reply)
                 } else if (block == null) {
@@ -782,6 +795,31 @@ class MainActivity : Activity() {
                     .putString("printer_type", if (octo.isChecked) "octoprint" else "moonraker").apply()
                 Toast.makeText(this, "Salvo. Peça: status da impressora.", Toast.LENGTH_LONG).show()
             }
+            .setNegativeButton("Fechar", null).show()
+    }
+
+    private fun showStudioDialog() {
+        val on = NovaStudioLink.enabled(this)
+        val ip = NovaStudioLink.ip() ?: "(sem Wi-Fi)"
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Roblox Studio no PC")
+            .setMessage("Celular e PC na mesma rede Wi-Fi, com o Nova aberto ou a bolinha ativa.\n\nEndereço: $ip\nPorta: 8765\nCódigo: ${NovaStudioLink.code(this)}\n\nNo Studio, abra o plugin Nova Importador, digite o endereço e o código e toque em Ligar. Use só em rede de confiança. Agora está: ${if (on) "LIGADO" else "desligado"}.")
+            .setPositiveButton(if (on) "Desligar" else "Ligar") { _, _ -> NovaStudioLink.setEnabled(this, !on); Toast.makeText(this, if (on) "Desligado" else "Ligado", Toast.LENGTH_SHORT).show() }
+            .setNegativeButton("Fechar", null).show()
+    }
+
+    private fun showClickerDialog() {
+        val lay = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(40, 20, 40, 0) }
+        val iv = android.widget.EditText(this).apply { hint = "Intervalo entre cliques (milissegundos, ex.: 500)"; setText("500"); inputType = InputType.TYPE_CLASS_NUMBER }
+        val times = android.widget.EditText(this).apply { hint = "Quantas vezes (0 = até parar)"; setText("0"); inputType = InputType.TYPE_CLASS_NUMBER }
+        val clear = Button(this).apply { text = "Apagar pontos gravados"; setOnClickListener { NovaClicker.clearFromUi(this@MainActivity); Toast.makeText(this@MainActivity, "Apagado", Toast.LENGTH_SHORT).show() } }
+        lay.addView(iv); lay.addView(times); lay.addView(clear)
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Autoclicker")
+            .setMessage("1) Toque em Gravar e, em 6 segundos, abra o jogo e toque (ou arraste) onde quer agir. Repita para vários pontos.\n2) Toque em Iniciar: em 5 segundos ele começa. Para parar, toque no botão vermelho PARAR.\nPrecisa da acessibilidade ligada. Não funciona no Brawl Stars (a Supercell proíbe e bane) nem em apps de banco ou mensagens. Em servidores de Minecraft, veja se as regras permitem.")
+            .setPositiveButton("Iniciar") { _, _ ->
+                val r = NovaClicker.startFromUi(this, (iv.text.toString().toLongOrNull() ?: 500L), times.text.toString().toIntOrNull() ?: 0)
+                Toast.makeText(this, r, Toast.LENGTH_LONG).show()
+            }
+            .setNeutralButton("Gravar toque") { _, _ -> Toast.makeText(this, NovaClicker.recordFromUi(this), Toast.LENGTH_LONG).show() }
             .setNegativeButton("Fechar", null).show()
     }
 
