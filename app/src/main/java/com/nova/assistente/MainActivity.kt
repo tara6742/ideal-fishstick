@@ -655,7 +655,10 @@ class MainActivity : Activity() {
         Thread {
             val hasKey = prefs.getString("api_key", "").orEmpty().trim().isNotEmpty()
             val rob = NovaRoblox.matches(NovaBrain.norm(request))
-            val reply = if (!hasKey || OfflineCoder.isImage(NovaBrain.norm(request))) {
+            val n0 = NovaBrain.norm(request)
+            val reply = if (rob && !hasKey && (NovaRoblox.isComplex(n0) || !NovaRoblox.hasTemplate(n0))) {
+                FreeAi().codeRoblox(request) ?: OfflineCoder.generate(request) ?: OfflineCoder.unavailable()
+            } else if (!hasKey || OfflineCoder.isImage(NovaBrain.norm(request))) {
                 OfflineCoder.generate(request) ?: OfflineCoder.unavailable()
             } else try {
                 if (rob) claude.codeRoblox(request) else claude.code(request)
@@ -666,7 +669,7 @@ class MainActivity : Activity() {
                 if (isDestroyed) return@runOnUiThread
                 val block = extractCode(reply)
                 if (rob && block != null) {
-                    say("Pronto, o projeto de Roblox está na tela. Toque em Copiar.")
+                    say("Pronto, o projeto de Roblox está na tela. Toque em Copiar. Sem a chave, a IA gratuita pode errar: se der erro, peça de novo.")
                     showCode("lua", reply)
                 } else if (block == null) {
                     say(reply.take(300))

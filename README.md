@@ -386,3 +386,6 @@ Reúne a 2.9.1 (Cérebro que pesquisa quando não sabe) e a secretária, com **a
 
 ## v4.3 Roblox: projetos grandes
 Com a chave da Claude nos Ajustes, pedidos de Roblox geram projetos completos em vários scripts (módulos, servidor, cliente, RemoteEvents, DataStore) com a árvore do Explorer e passos de teste, tudo numa tela com botão Copiar. Sem chave, vêm os 8 modelos prontos.
+
+## v4.6 Roblox sem chave
+Sem chave da Claude, pedidos grandes de Roblox vão para a IA gratuita de terceiros (Pollinations), com o mesmo roteiro de projeto em vários scripts. Qualidade menor, pode errar, e o pedido vai para esse serviço. Se falhar, voltam os modelos prontos.

@@ -29,7 +29,7 @@ class ClaudeClient(
                 "Se o usuário pedir uma ação dessas e o pedido chegou até você, diga que não entendeu o comando " +
                 "e dê um exemplo de como pedir, como 'abrir WhatsApp' ou 'alarme para as 7 e meia'."
 
-        private const val ROBLOX_SYSTEM =
+        const val ROBLOX_SYSTEM =
             "Você é a Nova, programadora sênior de Roblox (Luau). O usuário não tem experiência e vai colar o código no Roblox Studio. " +
                 "Para jogos grandes, projete uma arquitetura limpa e completa, não um exemplo mínimo: " +
                 "ModuleScripts em ReplicatedStorage ou ServerStorage para a lógica e a configuração, Scripts em ServerScriptService, " +

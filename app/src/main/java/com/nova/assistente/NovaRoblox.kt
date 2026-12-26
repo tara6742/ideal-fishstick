@@ -406,6 +406,12 @@ end)""")
     /** Pedido de jogo/script de Roblox? */
     fun matches(n: String) = Regex("""\broblox\b|\bluau\b|roblox studio""").containsMatchIn(n)
 
+    /** Existe um modelo pronto para esse pedido? */
+    fun hasTemplate(n: String) = matches(n) && games.any { it.keys.containsMatchIn(n) }
+
+    /** Pedido que pede mais do que um modelo pronto entrega. */
+    fun isComplex(n: String) = Regex("""complex|complet|grande|projeto|rpg|sobreviv|loja|inventario|arma|multiplayer|mundo|sistema|varios|fase|boss|missao|quest""").containsMatchIn(n)
+
     fun generate(n: String): String? {
         if (!matches(n)) return null
         val g = games.firstOrNull { it.keys.containsMatchIn(n) }

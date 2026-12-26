@@ -76,6 +76,26 @@ class FreeAi {
         }
     }
 
+    /**
+     * Projeto de Roblox grande, sem chave, pelo mesmo serviço gratuito. Devolve null se falhar.
+     * A qualidade é menor que a da Claude e o código pode ter erros. O pedido vai para o serviço de terceiros.
+     */
+    fun codeRoblox(request: String): String? = try {
+        val messages = JSONArray()
+            .put(JSONObject().put("role", "system").put("content", ClaudeClient.ROBLOX_SYSTEM))
+            .put(JSONObject().put("role", "user").put("content", request))
+        val conn = (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; connectTimeout = 15000; readTimeout = 180000; doOutput = true
+            setRequestProperty("content-type", "application/json")
+        }
+        conn.outputStream.use { it.write(JSONObject().put("messages", messages).toString().toByteArray(Charsets.UTF_8)) }
+        val code = conn.responseCode
+        val raw = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+        conn.disconnect()
+        val r = if (code in 200..299) parse(raw) else ""
+        if (r.contains("```") && r.length > 200) r else null
+    } catch (e: Exception) { null }
+
     /** A resposta normalmente é texto puro, mas aceita também o formato JSON de chat. */
     private fun parse(raw: String): String {
         val t = raw.trim()
