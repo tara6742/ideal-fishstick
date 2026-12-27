@@ -1,7 +1,6 @@
 package com.nova.assistente
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,9 +29,8 @@ class ParsersTest {
 
     @Test fun agendaAmanhaAsNove() {
         val now = Calendar.getInstance().apply { set(2026, Calendar.JUNE, 10, 14, 0, 0); set(Calendar.MILLISECOND, 0) }
-        val r = AgendaParse.parse("amanha as 9", now)
-        assertNotNull(r)
-        val t = Calendar.getInstance().apply { timeInMillis = r!!.time }
+        val r = AgendaParse.parse("amanha as 9", now)!!
+        val t = Calendar.getInstance().apply { timeInMillis = r.time }
         assertEquals(11, t.get(Calendar.DAY_OF_MONTH))
         assertEquals(9, t.get(Calendar.HOUR_OF_DAY))
         assertTrue(r.hasTime && r.hasDate)
@@ -40,8 +38,7 @@ class ParsersTest {
 
     @Test fun agendaDaquiAMinutos() {
         val now = Calendar.getInstance().apply { set(2026, Calendar.JUNE, 10, 14, 0, 0); set(Calendar.MILLISECOND, 0) }
-        val r = AgendaParse.parse("daqui a 30 minutos", now)
-        assertNotNull(r)
-        assertEquals(now.timeInMillis + 30 * 60_000L, r!!.time)
+        val r = AgendaParse.parse("daqui a 30 minutos", now)!!
+        assertEquals(now.timeInMillis + 30 * 60_000L, r.time)
     }
 }
