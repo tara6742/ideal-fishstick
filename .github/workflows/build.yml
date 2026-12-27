@@ -22,6 +22,13 @@ jobs:
         with:
           gradle-version: 8.11.1
 
+      - name: Testes automáticos (não bloqueiam o APK)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --stacktrace 2>&1 | tee test.log
+
       - name: Compilar o APK
         shell: bash
         run: |
@@ -37,6 +44,23 @@ jobs:
         with:
           name: cerebro-apk
           path: brain/build/outputs/apk/debug/brain-debug.apk
+
+      - name: Salvar resultado dos testes
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "=== resultado dos testes ==="
+            grep -n -E "tests completed|FAILED|BUILD SUCCESSFUL|BUILD FAILED|AssertionError|expected:|Test.*>" test.log | head -60 || true
+          } > /tmp/teste.txt
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git checkout --orphan testlog
+          git rm -rf . -q
+          cp /tmp/teste.txt teste.log
+          git add teste.log
+          git commit -q -m "resultado dos testes"
+          git push -f origin testlog
 
       # Se a compilação falhar, guarda o final do log numa branch separada para o erro poder ser lido e corrigido.
       - name: Salvar o log do erro
