@@ -69,6 +69,12 @@ object NovaJarvis {
             else "Desligada. Suas perguntas não vão mais para o serviço gratuito."
         }
 
+        m("""^(ligar|desligar) (?:o )?cerebro primeiro$""")?.let {
+            val on = it.groupValues[1] == "ligar"
+            prefs(ctx).edit().putBoolean("brain_first", on).apply()
+            return if (on) "Pronto, o Cérebro é a primeira fonte que eu consulto nas perguntas." else "Certo, o Cérebro volta a ser consultado depois das minhas respostas prontas."
+        }
+
         // ---- modo banco ----
         if (m("""^(?:ativar |ligar |entrar no )?modo banco$|^vou (?:abrir|entrar n\w+|usar) (?:o )?(?:meu )?(?:banco|app do banco|aplicativo do banco)""") != null) {
             return bankMode(ctx)

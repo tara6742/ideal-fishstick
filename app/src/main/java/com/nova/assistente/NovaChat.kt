@@ -98,6 +98,17 @@ class NovaChat(
     }
 
     private fun route(q: String): String {
+        // 0) Nova Cérebro primeiro: em perguntas sobre o mundo, ele é a primeira fonte consultada
+        val isQuestion = NovaContext.looksLikeQuestion(q) || q.trim().endsWith("?")
+        if (isQuestion && prefs.getBoolean("brain_first", true) && NovaBrainLink.installed() &&
+            !Regex("\\b(voce|você|vc|seu|sua|eu|meu|minha|me|nova)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q)) {
+            val h = try { NovaBrainLink.search(q, 2).firstOrNull() } catch (e: Exception) { null }
+            if (h != null && h.coverage >= 0.6) {
+                NovaContext.remember(q, h.title)
+                return "Consultei o Cérebro: em ${h.title}, " + h.text.take(480)
+            }
+        }
+
         // 1) cérebro próprio, no celular
         brain.answer(q)?.let {
             NovaContext.remember(q, null)

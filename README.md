@@ -406,3 +406,6 @@ O app aceita um modelo .task (Qwen 2.5 0,5B ou 1,5B, Apache 2.0) baixado do Hugg
 
 ## v5.1 Conversa sem chave
 Download do modelo dentro do app (com retomada), exemplos em português no prompt da IA local, comando "ligar a IA gratuita" e dica de como ligar quando a Nova não sabe responder.
+
+## v5.2 Cérebro primeiro
+Nas perguntas sobre o mundo, o Nova Cérebro é a primeira fonte consultada (resposta só se cobrir bem a pergunta). Se não souber, segue a cadeia normal e, mais adiante, o Cérebro pesquisa. Comandos: "ligar/desligar o cérebro primeiro".
