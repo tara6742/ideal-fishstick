@@ -159,6 +159,7 @@ object NovaClicker {
                     n++
                 }
             } catch (e: Exception) {
+                NovaLog.err("clicker", e)
             } finally {
                 running = false
                 stop()

@@ -28,7 +28,7 @@ object NovaPrinter {
     private fun call(ctx: Context, method: String, path: String, body: String? = null): Pair<Int, String> {
         val c = URL(prefs(ctx).getString("printer_url", "").orEmpty().trim().trimEnd('/') + path).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 10000; c.requestMethod = method
-        val key = prefs(ctx).getString("printer_key", "").orEmpty().trim()
+        val key = NovaVault.get(prefs(ctx), "printer_key").orEmpty().trim()
         if (key.isNotEmpty()) { c.setRequestProperty("X-Api-Key", key); c.setRequestProperty("Authorization", "Bearer $key") }
         c.setRequestProperty("Content-Type", "application/json")
         return try {

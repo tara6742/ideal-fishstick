@@ -24,7 +24,7 @@ object NovaHome {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("nova", Context.MODE_PRIVATE)
     private fun norm(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase().trim()
 
-    fun configured(ctx: Context) = prefs(ctx).getString("home_url", "").orEmpty().isNotBlank() && prefs(ctx).getString("home_token", "").orEmpty().isNotBlank()
+    fun configured(ctx: Context) = prefs(ctx).getString("home_url", "").orEmpty().isNotBlank() && NovaVault.get(prefs(ctx), "home_token").orEmpty().isNotBlank()
 
     fun hooks(ctx: Context): Map<String, String> {
         val m = LinkedHashMap<String, String>()
@@ -49,7 +49,7 @@ object NovaHome {
         val c = URL(base(ctx) + path).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 10000
         c.requestMethod = method
-        c.setRequestProperty("Authorization", "Bearer " + prefs(ctx).getString("home_token", "").orEmpty().trim())
+        c.setRequestProperty("Authorization", "Bearer " + NovaVault.get(prefs(ctx), "home_token").orEmpty().trim())
         c.setRequestProperty("Content-Type", "application/json")
         return try {
             if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
@@ -239,7 +239,7 @@ object NovaHome {
     private fun callSync(ctx: Context, e: Ent, domain: String, svc: String, ok: String): String = try {
         val (c, _) = call(ctx, "POST", "/api/services/$domain/$svc", JSONObject().put("entity_id", e.id).toString())
         when { c in 200..299 -> ok; c == 401 -> "O token foi recusado."; else -> "A casa respondeu erro $c." }
-    } catch (ex: Exception) { "Não consegui falar com a casa." }
+    } catch (ex: Exception) { NovaLog.err("casa", ex); "Não consegui falar com a casa." }
 
     private fun service(ctx: Context, a: (String) -> Unit, e: Ent, domain: String, svc: String, ok: String): String {
         Thread { a(callSync(ctx, e, domain, svc, ok)) }.start()

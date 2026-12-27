@@ -90,7 +90,7 @@ object NovaOnDevice {
         return try {
             val o = LlmInference.LlmInferenceOptions.builder().setModelPath(file(ctx).absolutePath).setMaxTokens(1280).build()
             LlmInference.createFromOptions(ctx, o).also { llm = it }
-        } catch (e: Throwable) { null }
+        } catch (e: Throwable) { NovaLog.err("ia-local", e); null }
     }
 
     /** Devolve a resposta, ou null se não houver modelo ou se falhar (aí a Nova tenta outra opção). */
@@ -112,6 +112,6 @@ object NovaOnDevice {
             if (r.isEmpty()) return null
             hist.add(Pair(question, r)); while (hist.size > 6) hist.removeAt(0)
             r
-        } catch (t: Throwable) { null }
+        } catch (t: Throwable) { NovaLog.err("ia-local", t); null }
     }
 }

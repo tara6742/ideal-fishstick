@@ -39,13 +39,13 @@ class AssistantCore(private val prefs: SharedPreferences) {
     private val free = FreeAi()
     private val chat = NovaChat(prefs, brain, web, local, free) { persona() }
     private val claude = ClaudeClient(
-        { prefs.getString("api_key", "") ?: "" },
+        { NovaVault.get(prefs, "api_key") ?: "" },
         { persona() },
         { prefs.getBoolean("websearch", true) }
     )
 
     fun ask(text: String): String {
-        val key = prefs.getString("api_key", "").orEmpty().trim()
+        val key = NovaVault.get(prefs, "api_key").orEmpty().trim()
         if (key.isNotEmpty()) return claude.ask(text)
 
         return chat.ask(text)
@@ -72,7 +72,7 @@ class AssistantCore(private val prefs: SharedPreferences) {
         val bmp = grab(svc)
         setBubble(true)
 
-        val key = prefs.getString("api_key", "").orEmpty().trim()
+        val key = NovaVault.get(prefs, "api_key").orEmpty().trim()
         if (key.isNotEmpty() && bmp != null) {
             val reply = claude.describeImage(
                 encode(bmp),
@@ -127,7 +127,7 @@ class AssistantCore(private val prefs: SharedPreferences) {
      * Sem chave: reconhecimento de objetos e de texto do próprio celular, depois Marvel e Wikipédia.
      */
     fun analyzeImage(bmp: Bitmap): ScreenResult {
-        val key = prefs.getString("api_key", "").orEmpty().trim()
+        val key = NovaVault.get(prefs, "api_key").orEmpty().trim()
         if (key.isNotEmpty()) {
             val reply = claude.describeImage(
                 encode(bmp),

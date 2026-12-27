@@ -74,7 +74,7 @@ class MainActivity : Activity() {
 
     /** Com chave da API usa a Claude; sem chave usa a IA embutida do celular, se ele tiver. */
     private fun askBrain(text: String): String {
-        val key = prefs.getString("api_key", "").orEmpty().trim()
+        val key = NovaVault.get(prefs, "api_key").orEmpty().trim()
         if (key.isNotEmpty()) return claude.ask(text)
 
         // Sem chave: cérebro próprio, o que já aprendeu, internet pública, IA do celular (ver NovaChat).
@@ -97,7 +97,7 @@ class MainActivity : Activity() {
         continuous = prefs.getBoolean("continuous", false)
         commands = CommandProcessor(this)
         claude = ClaudeClient(
-            { prefs.getString("api_key", "") ?: "" },
+            { NovaVault.get(prefs, "api_key") ?: "" },
             {
                 val p = prefs.getString("personality", "").orEmpty().trim()
                 "Seu nome é ${assistantName()}." + (if (p.isNotEmpty()) " Personalidade e estilo: $p" else "")
@@ -124,6 +124,7 @@ class MainActivity : Activity() {
             ensurePermissions()
         }
         NovaAgenda.rescheduleAll(this)
+        NovaLog.init(this)
         NovaOnDevice.init(this)
         if (NovaStudioLink.enabled(this)) NovaStudioLink.start(this)
         handleExtras(intent)
@@ -367,7 +368,7 @@ class MainActivity : Activity() {
             hint = "Chave da API da Claude (opcional)"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             setSingleLine()
-            setText(prefs.getString("api_key", ""))
+            setText(NovaVault.get(prefs, "api_key"))
         }
         val nameInput = EditText(this).apply {
             hint = "Nome da assistente (padrão: Nova)"
@@ -458,14 +459,29 @@ class MainActivity : Activity() {
             text = "Vincular celulares"
             setOnClickListener { showLinkDialog() }
         }
-        box.addView(agendaBtn)
-        box.addView(homeBtn)
-        box.addView(printerBtn)
-        box.addView(studioBtn)
-        box.addView(clickerBtn)
-        box.addView(aiBtn)
-        box.addView(lookBtn)
-        box.addView(moodBtn)
+        val moreBtn = Button(this).apply {
+            text = "Recursos (agenda, casa, impressora, jogos, IA, aparência…)"
+            setOnClickListener {
+                val itens = listOf<Pair<String, () -> Unit>>(
+                    "Agenda e lembretes" to { agendaBtn.performClick() },
+                    "Casa e nuvem (Home Assistant)" to { homeBtn.performClick() },
+                    "Impressora 3D" to { printerBtn.performClick() },
+                    "Roblox Studio no PC" to { studioBtn.performClick() },
+                    "Autoclicker e macros" to { clickerBtn.performClick() },
+                    "IA no celular (sem chave)" to { aiBtn.performClick() },
+                    "Aparência (bola e personagens)" to { lookBtn.performClick() },
+                    "Humor e personalidade" to { moodBtn.performClick() },
+                    "Explorar apps" to { exploreBtn.performClick() },
+                    "Controlar outro celular" to { linkBtn.performClick() },
+                    "Evitar que o Android feche a Nova" to { pedirBateria() },
+                    "Relatório de problemas" to { showReportDialog() }
+                )
+                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_Material_Dialog_Alert).setTitle("Recursos")
+                    .setItems(itens.map { it.first }.toTypedArray()) { _, i -> itens[i].second() }
+                    .setNegativeButton("Fechar", null).show()
+            }
+        }
+        box.addView(moreBtn)
         box.addView(keyInput)
         box.addView(nameInput)
         box.addView(personaInput)
@@ -477,15 +493,13 @@ class MainActivity : Activity() {
         box.addView(accBtn)
         box.addView(permBtn)
         box.addView(bubbleBtn)
-        box.addView(exploreBtn)
-        box.addView(linkBtn)
 
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Ajustes da Nova")
             .setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton("Salvar") { _, _ ->
+                NovaVault.put(prefs, "api_key", keyInput.text.toString())
                 prefs.edit()
-                    .putString("api_key", keyInput.text.toString().trim())
                     .putBoolean("autosend", auto.isChecked)
                     .putString("assistant_name", nameInput.text.toString().trim().ifEmpty { "Nova" })
                     .putString("personality", personaInput.text.toString().trim())
@@ -671,7 +685,7 @@ class MainActivity : Activity() {
         setState(OrbView.State.THINKING)
         statusView.text = "Programando…"
         Thread {
-            val hasKey = prefs.getString("api_key", "").orEmpty().trim().isNotEmpty()
+            val hasKey = NovaVault.get(prefs, "api_key").orEmpty().trim().isNotEmpty()
             val rob = NovaRoblox.matches(NovaBrain.norm(request))
             val n0 = NovaBrain.norm(request)
             val reply = if (NovaRoblox.isPlugin(n0)) {
@@ -769,14 +783,15 @@ class MainActivity : Activity() {
         val p = getSharedPreferences("nova", MODE_PRIVATE)
         val lay = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(40, 20, 40, 0) }
         val url = android.widget.EditText(this).apply { hint = "Endereço do Home Assistant (ex.: http://192.168.0.10:8123)"; setText(p.getString("home_url", "")); inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI }
-        val tok = android.widget.EditText(this).apply { hint = "Token de acesso (fica só neste celular)"; setText(p.getString("home_token", "")); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        val tok = android.widget.EditText(this).apply { hint = "Token de acesso (fica só neste celular)"; setText(NovaVault.get(p, "home_token")); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
         val hooks = android.widget.EditText(this).apply { hint = "Gatilhos na nuvem, um por linha: nome=https://link"; setText(p.getString("home_hooks", "")); minLines = 3; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE }
         lay.addView(url); lay.addView(tok); lay.addView(hooks)
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Casa e nuvem")
             .setMessage("No Home Assistant: seu perfil > Segurança > Tokens de acesso de longa duração. Gatilhos: links de IFTTT, Make, Zapier ou webhooks do Home Assistant.")
             .setView(lay)
             .setPositiveButton("Salvar e conectar") { _, _ ->
-                p.edit().putString("home_url", url.text.toString().trim()).putString("home_token", tok.text.toString().trim())
+                NovaVault.put(p, "home_token", tok.text.toString())
+                p.edit().putString("home_url", url.text.toString().trim())
                     .putString("home_hooks", hooks.text.toString()).remove("home_ents").apply()
                 Thread {
                     val r = if (NovaHome.configured(this)) NovaHome.refresh(this) else "Salvo. Falta o endereço ou o token para a casa."
@@ -790,14 +805,15 @@ class MainActivity : Activity() {
         val p = getSharedPreferences("nova", MODE_PRIVATE)
         val lay = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(40, 20, 40, 0) }
         val url = android.widget.EditText(this).apply { hint = "Endereço (ex.: http://192.168.0.20 ou :7125 no Moonraker)"; setText(p.getString("printer_url", "")); inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI }
-        val key = android.widget.EditText(this).apply { hint = "Chave de API (OctoPrint; no Moonraker deixe vazio)"; setText(p.getString("printer_key", "")); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        val key = android.widget.EditText(this).apply { hint = "Chave de API (OctoPrint; no Moonraker deixe vazio)"; setText(NovaVault.get(p, "printer_key")); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
         val octo = android.widget.CheckBox(this).apply { text = "É OctoPrint (senão: Klipper/Moonraker, Mainsail, Fluidd)"; isChecked = p.getString("printer_type", "moonraker") == "octoprint" }
         lay.addView(url); lay.addView(key); lay.addView(octo)
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Impressora 3D")
             .setMessage("O celular precisa estar na mesma rede da impressora. Diga depois: status da impressora, pausar a impressão, preaquecer para PLA, arquivos da impressora.")
             .setView(lay)
             .setPositiveButton("Salvar") { _, _ ->
-                p.edit().putString("printer_url", url.text.toString().trim()).putString("printer_key", key.text.toString().trim())
+                NovaVault.put(p, "printer_key", key.text.toString())
+                p.edit().putString("printer_url", url.text.toString().trim())
                     .putString("printer_type", if (octo.isChecked) "octoprint" else "moonraker").apply()
                 Toast.makeText(this, "Salvo. Peça: status da impressora.", Toast.LENGTH_LONG).show()
             }
@@ -862,6 +878,30 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun pedirBateria() {
+        val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        if (pm.isIgnoringBatteryOptimizations(packageName)) {
+            Toast.makeText(this, "Já está liberado: o Android não deve fechar a Nova para economizar bateria.", Toast.LENGTH_LONG).show()
+        } else try {
+            startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:$packageName")))
+        } catch (e: Exception) {
+            startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+
+    private fun showReportDialog() {
+        val txt = NovaLog.report(this)
+        val tv = TextView(this).apply { text = txt; typeface = Typeface.MONOSPACE; textSize = 11f; setPadding(dp(14), dp(8), dp(14), dp(8)); setTextIsSelectable(true) }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Relatório de problemas")
+            .setView(ScrollView(this).apply { addView(tv) })
+            .setPositiveButton("Copiar") { _, _ ->
+                (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("relatório", txt))
+                Toast.makeText(this, "Copiado. Cole na conversa com a Claude.", Toast.LENGTH_LONG).show()
+            }
+            .setNeutralButton("Limpar") { _, _ -> NovaLog.clear(); Toast.makeText(this, "Limpo.", Toast.LENGTH_SHORT).show() }
+            .setNegativeButton("Fechar", null).show()
+    }
+
     private fun showAgendaDialog() {
         val items = NovaAgenda.upcoming(this)
         val fmt = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale("pt", "BR"))
@@ -882,6 +922,10 @@ class MainActivity : Activity() {
     }
 
     private fun handleExtras(i: Intent?) {
+        if (i != null && (i.getBooleanExtra("listen", false) || i.action == Intent.ACTION_ASSIST)) {
+            i.removeExtra("listen")
+            handler.postDelayed({ if (!isDestroyed && state == OrbView.State.IDLE) startListening() }, 700)
+        }
         val name = i?.getStringExtra("wa_name") ?: return
         val text = i.getStringExtra("wa_text").orEmpty()
         i.removeExtra("wa_name")

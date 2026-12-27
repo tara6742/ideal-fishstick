@@ -55,7 +55,7 @@ object NovaStudioLink {
                 server = s
                 while (!s.isClosed) {
                     val c = s.accept()
-                    Thread { try { handle(app, c) } catch (e: Exception) { } }.start()
+                    Thread { try { handle(app, c) } catch (e: Exception) { NovaLog.err("studio", e) } }.start()
                 }
             } catch (e: Exception) {
             } finally { server = null }
@@ -67,7 +67,7 @@ object NovaStudioLink {
     // ---------------- gerar o projeto (sem tela) ----------------
     fun generate(ctx: Context, request: String): String {
         val req = if (Regex("roblox", RegexOption.IGNORE_CASE).containsMatchIn(request)) request else "$request no Roblox"
-        val key = prefs(ctx).getString("api_key", "").orEmpty().trim()
+        val key = NovaVault.get(prefs(ctx), "api_key").orEmpty().trim()
         val n0 = NovaBrain.norm(req)
         if (key.isNotEmpty()) {
             try { return ClaudeClient({ key }, { "" }, { false }).codeRoblox(req) } catch (e: Exception) { }

@@ -409,3 +409,6 @@ Download do modelo dentro do app (com retomada), exemplos em português no promp
 
 ## v5.2 Cérebro primeiro
 Nas perguntas sobre o mundo, o Nova Cérebro é a primeira fonte consultada (resposta só se cobrir bem a pergunta). Se não souber, segue a cadeia normal e, mais adiante, o Cérebro pesquisa. Comandos: "ligar/desligar o cérebro primeiro".
+
+## v5.3 Robustez
+Relatório de problemas (travamentos e eventos, sem chaves), menu único de Recursos nos Ajustes, pedido para o Android não fechar a Nova, segredos criptografados no cofre do Android, botão nas configurações rápidas e abertura como assistente (ASSIST).
