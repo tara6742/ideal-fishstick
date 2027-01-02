@@ -179,6 +179,32 @@ object NovaJarvis {
             return if (k > 0) "Esqueci $k coisa(s)." else "Não achei isso na minha memória."
         }
 
+        // ---- aprende sozinho o que voce conta sobre voce (fica so no celular) ----
+        run {
+            val pats = listOf(
+                Regex("""^eu (?:gosto|adoro|amo|curto) (?:muito )?(?:de |do |da |dos |das )?(.+)$""") to "gosta de %s",
+                Regex("""^eu (?:odeio|detesto|nao gosto (?:de |do |da )?)(.+)$""") to "não gosta de %s",
+                Regex("""^eu moro (?:em|no|na|num|numa) (.+)$""") to "mora em %s",
+                Regex("""^meu time (?:e|eh) (?:o |a )?(.+)$""") to "torce para o %s",
+                Regex("""^eu trabalho (?:como|de|com|na|no) (.+)$""") to "trabalha com %s",
+                Regex("""^eu estudo (.+)$""") to "estuda %s",
+                Regex("""^eu tenho (?:um |uma )?(cachorro|cachorra|gato|gata|passaro|peixe|coelho) (?:chamad[oa] |que se chama |de nome )(.+)$""") to "tem um(a) %s chamado(a) %s"
+            )
+            for ((re, tpl) in pats) {
+                val mm = re.find(n) ?: continue
+                if (Regex("""senha|cpf|cartao|cvv|token|codigo|pin\b|rg\b|\bvoce\b|\bnova\b|\bvc\b""").containsMatchIn(n)) break
+                val parts = (1 until mm.groupValues.size).map { i -> orig(t, n, mm, i).trim().trimEnd('.', '!', '?') }
+                if (parts.any { it.isEmpty() || it.length > 60 }) break
+                val fact = String.format(tpl, *parts.toTypedArray())
+                val a = facts(ctx)
+                if (a.length() >= 200) break
+                for (i in 0 until a.length()) if (norm(a.getString(i)) == norm(fact)) return "Eu já sabia: você $fact."
+                val first = a.length() == 0
+                a.put(fact); prefs(ctx).edit().putString("jarvis_facts", a.toString()).apply()
+                return "Anotei: você $fact." + if (first) " Guardo só no seu celular. Para esquecer, diga: esqueça que, e a palavra, ou: esqueça tudo sobre mim." else ""
+            }
+        }
+
         // ---- rotinas ----
         m("""^(?:crie|cria|criar|nova|salve|salva) (?:a |uma )?rotina (?:chamada |de |da |do )?([a-z0-9 ]{2,25}?)[:,] ?(.+)$""")?.let {
             val name = it.groupValues[1].trim()

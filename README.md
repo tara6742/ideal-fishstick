@@ -422,3 +422,7 @@ Testes JUnit dos analisadores (calculadora, conversões, datas da agenda). O res
 - O "mais" também aprofunda respostas do Cérebro, da base estudada e da internet, mostrando o restante do texto em pedaços.
 - Só responde quando a pergunta é mesmo sobre o assunto (a chave precisa cobrir mais da metade da pergunta), para não atrapalhar outras respostas.
 - Testes: TopicsTest.
+
+## v5.6 Ei Nova e memória que aprende sozinha
+- **Ei Nova** (NovaHotword.kt): com a bolha ativa, a Nova escuta em ciclos curtos e acorda ao ouvir "ei Nova", "oi Nova", "ok Nova" ou "Nova" no começo da frase, e já executa o que vier depois. Liga e desliga em Recursos ou por voz: "ligar ei Nova" e "desligar ei Nova". Usa o reconhecedor do sistema, então gasta bateria, pode enviar áudio ao Google e pode dar um som curto a cada ciclo. Vem desligado.
+- **Memória automática**: frases como "eu gosto de café", "meu time é o Flamengo", "eu moro em Recife" ou "eu tenho um cachorro chamado Rex" são anotadas no celular e entram nas conversas. Não guarda senhas nem documentos. Para apagar: "esqueça que café" ou "esqueça tudo sobre mim".

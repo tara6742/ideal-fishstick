@@ -474,6 +474,7 @@ class MainActivity : Activity() {
                     "Humor e personalidade" to { moodBtn.performClick() },
                     "Explorar apps" to { exploreBtn.performClick() },
                     "Controlar outro celular" to { linkBtn.performClick() },
+                    "Chamar por voz: Ei Nova (liga e desliga)" to { toggleHotword() },
                     "Evitar que o Android feche a Nova" to { pedirBateria() },
                     "Relatório de problemas" to { showReportDialog() }
                 )
@@ -888,6 +889,21 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
+    }
+
+    private fun toggleHotword() {
+        val p = getSharedPreferences("nova", MODE_PRIVATE)
+        val on = !p.getBoolean("hotword", false)
+        if (on && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, "Conceda o microfone primeiro.", Toast.LENGTH_LONG).show()
+            return
+        }
+        p.edit().putBoolean("hotword", on).apply()
+        try { startService(Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_HOTWORD)) } catch (e: Exception) { }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Ei Nova")
+            .setMessage(if (on) "Ligado. Com a bolha ativa, diga: ei Nova, e o que quer. Atenção: usa o microfone e a bateria o tempo todo, o reconhecedor de voz do Google pode enviar o áudio para a internet, e pode dar um som curto a cada ciclo. Se não tiver a bolha ligada, ative-a primeiro. Para desligar, use este mesmo item."
+                else "Desligado. A Nova só escuta quando você toca.")
+            .setPositiveButton("OK", null).show()
     }
 
     private fun showReportDialog() {

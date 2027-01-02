@@ -46,6 +46,7 @@ class OverlayService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.nova.assistente.STOP_BUBBLE"
+        const val ACTION_HOTWORD = "com.nova.assistente.HOTWORD"
         private const val CHANNEL = "nova_bubble"
         private const val NOTIF_ID = 77
 
@@ -93,6 +94,7 @@ class OverlayService : Service() {
     private var recognizer: SpeechRecognizer? = null
     private var listening = false
     private var alive = true
+    private var hotword: NovaHotword? = null
     private val main = Handler(Looper.getMainLooper())
     private val hideLabel = Runnable {
         if (!listening) {
@@ -122,6 +124,10 @@ class OverlayService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_HOTWORD && running) {
+            updateHotword()
+            return START_NOT_STICKY
+        }
         if (!startAsForeground()) {
             stopSelf()
             return START_NOT_STICKY
@@ -132,6 +138,7 @@ class OverlayService : Service() {
         }
         if (root == null) addBubble()
         running = true
+        updateHotword()
         return START_NOT_STICKY
     }
 
@@ -348,7 +355,23 @@ class OverlayService : Service() {
         startListening()
     }
 
+    /** Liga ou desliga o "Ei Nova" conforme a opcao salva. */
+    private fun updateHotword() {
+        val want = prefs.getBoolean("hotword", false) &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (!want) { hotword?.stop(); hotword = null; return }
+        if (hotword == null) {
+            hotword = NovaHotword(this, { alive && !listening && !talking }) { rest ->
+                if (!alive) return@NovaHotword
+                speaker.stop()
+                if (rest.length >= 2) process(rest) else startListening()
+            }
+        }
+        hotword?.start()
+    }
+
     private fun startListening() {
+        hotword?.interrupt()
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             show("O reconhecimento de voz não está disponível.")
             hideLater()
@@ -422,6 +445,15 @@ class OverlayService : Service() {
         if (Regex("\\b(fechar|fecha|esconder|esconde|desativar|desativa|sumir|some)\\b.*\\bbolha\\b").containsMatchIn(n)) {
             say("Fechando a bolha.")
             main.postDelayed({ stopSelf() }, 2000)
+            return
+        }
+
+        Regex("^(ligar|ativar|ative|liga|desligar|desativar|desative|desliga) (?:a )?(?:escuta|chamar por voz|chamada por voz|ei nova|palavra de ativacao)(?: por nova)?$").find(n)?.let {
+            val on = !it.groupValues[1].startsWith("des")
+            prefs.edit().putBoolean("hotword", on).apply()
+            updateHotword()
+            say(if (on) "Ligado. Diga: ei Nova, e o que quer. Isso usa o microfone e a bateria o tempo todo, e o reconhecedor de voz do Google pode enviar o áudio para a internet. Para desligar, diga: desligar ei Nova."
+                else "Desligado. Só escuto quando você toca na bolha.")
             return
         }
 
@@ -584,6 +616,7 @@ class OverlayService : Service() {
     }
 
     private fun say(text: String) {
+        hotword?.interrupt()
         show(text)
         orb.state = OrbView.State.SPEAKING
         talking = true
@@ -615,6 +648,7 @@ class OverlayService : Service() {
         running = false
         main.removeCallbacksAndMessages(null)
         try { recognizer?.destroy() } catch (e: Exception) { }
+        hotword?.stop()
         try { speaker.shutdown() } catch (e: Exception) { }
         hideTyping()
         root?.let { try { wm.removeView(it) } catch (e: Exception) { } }
