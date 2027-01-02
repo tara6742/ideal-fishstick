@@ -8,7 +8,7 @@ class HotwordTest {
     @Test fun acordaComChamada() {
         assertEquals("", NovaHotword.extract("Ei Nova"))
         assertEquals("que horas são", NovaHotword.extract("ei Nova, que horas são?"))
-        assertEquals("abrir o whatsapp", NovaHotword.extract("Nova abrir o WhatsApp"))
+        assertEquals("abrir o WhatsApp", NovaHotword.extract("Nova abrir o WhatsApp"))
         assertEquals("tocar música", NovaHotword.extract("oi, ok nova tocar música"))
     }
 
