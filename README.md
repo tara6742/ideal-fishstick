@@ -412,3 +412,13 @@ Nas perguntas sobre o mundo, o Nova Cérebro é a primeira fonte consultada (res
 
 ## v5.3 Robustez
 Relatório de problemas (travamentos e eventos, sem chaves), menu único de Recursos nos Ajustes, pedido para o Android não fechar a Nova, segredos criptografados no cofre do Android, botão nas configurações rápidas e abertura como assistente (ASSIST).
+
+## v5.4 Testes automáticos
+Testes JUnit dos analisadores (calculadora, conversões, datas da agenda). O resultado fica na branch `testlog`.
+
+## v5.5 Mais assuntos e conversa que aprofunda
+- `assets/topics_pt.txt`: cerca de 120 assuntos prontos (ciência, saúde e primeiros socorros, história do mundo e do Brasil, geografia, tecnologia e segurança, economia, cultura, esportes, filosofia, matemática, meio ambiente, animais), funcionando sem internet.
+- Cada assunto tem um resumo e parágrafos de aprofundamento. Diga "mais", "conte mais" ou "aprofunde" para continuar.
+- O "mais" também aprofunda respostas do Cérebro, da base estudada e da internet, mostrando o restante do texto em pedaços.
+- Só responde quando a pergunta é mesmo sobre o assunto (a chave precisa cobrir mais da metade da pergunta), para não atrapalhar outras respostas.
+- Testes: TopicsTest.

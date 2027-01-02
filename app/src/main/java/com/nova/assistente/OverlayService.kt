@@ -104,6 +104,7 @@ class OverlayService : Service() {
 
     override fun onCreate() {
         NovaOnDevice.init(this)
+        NovaTopics.init(this)
         if (NovaStudioLink.enabled(this)) NovaStudioLink.start(this)
         super.onCreate()
         prefs = getSharedPreferences("nova", MODE_PRIVATE)

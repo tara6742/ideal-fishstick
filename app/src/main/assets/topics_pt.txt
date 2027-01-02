@@ -1,0 +1,636 @@
+# Formato: "## chave | chave" (sem acento, minusculas), resumo, e linhas "+" com o aprofundamento (diga "mais" para ouvir).
+
+## buraco negro | buracos negros
+Buraco negro é uma região do espaço onde a gravidade é tão forte que nem a luz consegue escapar. Ele se forma, em geral, quando uma estrela muito massiva morre e colapsa.
++ A fronteira de onde não há volta se chama horizonte de eventos. Passando dela, nada retorna, nem informação.
++ Em 2019, o telescópio Event Horizon Telescope mostrou a primeira imagem de um buraco negro, o do centro da galáxia M87. Em 2022 veio a do centro da nossa galáxia, o Sagitário A estrela.
++ Stephen Hawking previu que buracos negros emitem uma radiação muito fraca e, aos poucos, podem evaporar. Isso ainda não foi observado.
+
+## big bang | origem do universo | idade do universo
+O Big Bang é a teoria de que o universo surgiu há cerca de 13,8 bilhões de anos, a partir de um estado extremamente quente e denso, e vem se expandindo desde então.
++ Não foi uma explosão em um lugar do espaço: foi o próprio espaço que se expandiu.
++ Uma das principais provas é a radiação cósmica de fundo, um brilho fraco que vem de todas as direções e foi descoberta em 1965 por Arno Penzias e Robert Wilson.
++ Outra prova é que as galáxias se afastam umas das outras, como Edwin Hubble mostrou em 1929.
+
+## sistema solar
+O Sistema Solar é formado pelo Sol e tudo que gira em torno dele: oito planetas, planetas-anões como Plutão, luas, asteroides e cometas. Tem cerca de 4,6 bilhões de anos.
++ Os quatro planetas de dentro, Mercúrio, Vênus, Terra e Marte, são rochosos. Os quatro de fora, Júpiter, Saturno, Urano e Netuno, são gigantes de gás ou de gelo.
++ Entre Marte e Júpiter fica o cinturão de asteroides. Depois de Netuno fica o cinturão de Kuiper, com corpos gelados.
++ O Sol concentra mais de 99 por cento de toda a massa do sistema.
+
+## via lactea | nossa galaxia
+A Via Láctea é a galáxia onde fica o Sistema Solar. É uma galáxia espiral com centenas de bilhões de estrelas.
++ O Sol fica em um dos braços da espiral, a uns 26 mil anos-luz do centro, e dá uma volta completa na galáxia a cada cerca de 230 milhões de anos.
++ No centro há um buraco negro supermassivo, o Sagitário A estrela, com cerca de 4 milhões de vezes a massa do Sol.
++ A galáxia vizinha mais famosa é Andrômeda, que vem se aproximando e deve se fundir com a Via Láctea daqui a alguns bilhões de anos.
+
+## sol | estrela sol
+O Sol é a estrela no centro do Sistema Solar. Ele é uma bola de gás, principalmente hidrogênio e hélio, e produz energia por fusão nuclear.
++ Na fusão, núcleos de hidrogênio se juntam e formam hélio, liberando energia. A luz leva cerca de 8 minutos para chegar à Terra.
++ A superfície está a uns 5.500 graus Celsius e o núcleo, a uns 15 milhões de graus.
++ O Sol tem cerca de 4,6 bilhões de anos e deve viver mais uns 5 bilhões, até virar uma gigante vermelha e depois uma anã branca.
+
+## lua | satelite natural da terra
+A Lua é o único satélite natural da Terra. Fica a cerca de 384 mil quilômetros e mostra sempre a mesma face para nós.
++ Ela provavelmente se formou de um choque gigante entre a Terra jovem e um corpo do tamanho de Marte, há uns 4,5 bilhões de anos.
++ A Lua causa as marés, pela atração gravitacional sobre os oceanos.
++ A Apollo 11 levou os primeiros humanos até lá em 20 de julho de 1969: Neil Armstrong e Buzz Aldrin.
+
+## marte | planeta marte
+Marte é o quarto planeta a partir do Sol, o planeta vermelho por causa do óxido de ferro na superfície. É frio, seco e tem atmosfera fina de gás carbônico.
++ Tem o maior vulcão do Sistema Solar, o Monte Olimpo, com cerca de 22 quilômetros de altura, e um cânion enorme, o Valles Marineris.
++ Há sinais de que já teve rios e lagos de água líquida no passado. Robôs como Curiosity e Perseverance exploram o planeta.
++ Tem duas luas pequenas, Fobos e Deimos.
+
+## jupiter | planeta jupiter
+Júpiter é o maior planeta do Sistema Solar, um gigante de gás com mais que o dobro da massa de todos os outros planetas juntos.
++ A Grande Mancha Vermelha é uma tempestade maior que a Terra que dura há séculos.
++ Tem dezenas de luas. As quatro maiores, Io, Europa, Ganimedes e Calisto, foram vistas por Galileu em 1610. Europa tem um oceano sob o gelo e é alvo na busca por vida.
+
+## saturno | aneis de saturno
+Saturno é o segundo maior planeta e o mais famoso pelos anéis, feitos de bilhões de pedaços de gelo e rocha.
++ É tão pouco denso que, em média, flutuaria na água.
++ A lua Titã tem atmosfera densa e lagos de metano líquido. A lua Encélado lança jatos de água de um oceano interno.
+
+## exoplanetas | exoplaneta
+Exoplanetas são planetas que orbitam outras estrelas além do Sol. Já foram confirmados mais de cinco mil.
++ A maioria é achada pelo método do trânsito: o planeta passa na frente da estrela e o brilho dela cai um pouquinho. Foi assim que o telescópio Kepler achou milhares.
++ Chama-se zona habitável a faixa de distância em que a água poderia ficar líquida na superfície. O telescópio James Webb estuda as atmosferas de alguns deles.
+
+## gravidade
+Gravidade é a força de atração entre corpos com massa. Quanto maior a massa, maior a atração, e quanto mais longe, menor.
++ Newton descreveu a gravidade como uma força em 1687. Einstein, em 1915, mostrou que ela é a curvatura do espaço-tempo causada pela massa.
++ Na Lua a gravidade é cerca de um sexto da da Terra. Em órbita não há ausência de gravidade: a estação espacial está caindo ao redor da Terra o tempo todo.
+
+## relatividade | einstein | albert einstein
+Einstein criou a teoria da relatividade. A especial, de 1905, diz que a velocidade da luz é a mesma para todos e que tempo e espaço dependem do movimento. A geral, de 1915, explica a gravidade como curvatura do espaço-tempo.
++ Uma consequência famosa é E igual a m c ao quadrado: massa e energia são equivalentes.
++ Relógios em movimento rápido ou perto de grande massa andam mais devagar. Isso é corrigido nos satélites de GPS, senão a localização erraria quilômetros por dia.
++ Em 1921 Einstein ganhou o Nobel de Física pelo efeito fotoelétrico, e não pela relatividade.
+
+## fisica quantica | mecanica quantica
+A física quântica descreve o comportamento de átomos e partículas muito pequenas. Nessa escala, a energia vem em pacotes, os quanta, e as partículas se comportam ora como onda, ora como partícula.
++ O princípio da incerteza de Heisenberg diz que não dá para saber com precisão total a posição e a velocidade de uma partícula ao mesmo tempo.
++ Na superposição, um sistema pode estar em vários estados até ser medido. O gato de Schrödinger é um exemplo imaginário disso.
++ Essa teoria é a base de transistores, lasers, ressonância magnética e dos computadores quânticos.
+
+## atomo | atomos | estrutura do atomo
+O átomo é a unidade básica da matéria. Tem um núcleo com prótons, de carga positiva, e nêutrons, sem carga, e elétrons, de carga negativa, ao redor.
++ O número de prótons define o elemento químico: hidrogênio tem 1, carbono tem 6, oxigênio tem 8.
++ O átomo é quase todo vazio. Se o núcleo fosse uma bola de gude, o átomo seria um estádio.
+
+## tabela periodica | elementos quimicos
+A tabela periódica organiza os elementos químicos pelo número atômico, o número de prótons. Foi proposta por Dmitri Mendeleev em 1869.
++ As colunas reúnem elementos com comportamento parecido, como os metais alcalinos e os gases nobres.
++ Mendeleev deixou espaços vazios e previu elementos ainda desconhecidos, que foram descobertos depois.
++ Hoje são 118 elementos conhecidos.
+
+## dna | genetica | genes
+O DNA é a molécula que guarda as instruções genéticas dos seres vivos. Tem formato de dupla hélice, descoberto em 1953 por Watson e Crick, com base nos dados de Rosalind Franklin.
++ Ele é escrito com quatro letras químicas: A, T, C e G. Um gene é um trecho do DNA com a receita de uma proteína.
++ O genoma humano tem cerca de 3 bilhões de pares dessas letras e foi sequenciado por completo, em sua primeira versão, em 2003.
++ Gêmeos idênticos têm o mesmo DNA, mas o ambiente e o estilo de vida ainda os diferenciam.
+
+## evolucao | darwin | selecao natural
+A evolução é a mudança das espécies ao longo de muitas gerações. Charles Darwin propôs, em 1859, que ela ocorre por seleção natural: quem tem características mais adequadas ao ambiente tende a deixar mais descendentes.
++ Variações surgem por mutações no DNA. Quando uma variação ajuda a sobreviver, ela se torna mais comum na população.
++ As provas vêm de fósseis, de semelhanças de DNA entre espécies e de evolução observada, como bactérias que ficam resistentes a antibióticos.
++ Evolução não tem um objetivo ou direção: é o resultado de variação e sobrevivência.
+
+## celula | celulas
+A célula é a unidade básica da vida. Todo ser vivo é feito de uma ou mais células.
++ Células procariontes, como as bactérias, não têm núcleo. As eucariontes, de animais, plantas e fungos, têm núcleo.
++ As mitocôndrias produzem a energia da célula. Nas plantas, os cloroplastos fazem a fotossíntese.
++ O corpo humano tem algo como 30 trilhões de células.
+
+## fotossintese
+Fotossíntese é o processo em que plantas, algas e algumas bactérias usam a luz do sol para transformar gás carbônico e água em glicose, liberando oxigênio.
++ Acontece nos cloroplastos, graças à clorofila, o pigmento verde.
++ Boa parte do oxigênio que respiramos vem do fitoplâncton marinho, e não só das florestas.
+
+## virus | bacterias
+Vírus e bactérias causam doenças, mas são bem diferentes. Bactérias são seres vivos de uma célula só, e muitas são úteis. Vírus são bem menores, precisam invadir células para se reproduzir e nem são considerados seres vivos por muitos cientistas.
++ Antibióticos atuam contra bactérias e não funcionam contra vírus. Por isso não se deve tomar antibiótico para gripe ou resfriado.
++ Contra vírus, a principal proteção são as vacinas. Alguns vírus têm antivirais específicos.
+
+## vacinas | vacina
+Vacinas treinam o sistema imunológico para reconhecer um agente de doença sem causar a doença. Quando a pessoa encontra o agente de verdade, o corpo já sabe reagir.
++ A primeira vacina foi criada por Edward Jenner em 1796, contra a varíola. A varíola foi declarada erradicada em 1980.
++ Quando muita gente está vacinada, a doença circula menos e protege até quem não pode se vacinar. Isso se chama imunidade de rebanho.
++ No Brasil, o Programa Nacional de Imunizações do SUS é referência mundial. Para dúvidas sobre o seu calendário, procure um posto de saúde.
+
+## sistema imunologico | imunidade
+O sistema imunológico é a defesa do corpo contra vírus, bactérias e outros invasores. Envolve glóbulos brancos, anticorpos e barreiras como a pele.
++ Ele tem memória: depois de combater um agente, guarda como reconhecê-lo. É isso que as vacinas usam.
++ Quando exagera ou erra o alvo, causa alergias e doenças autoimunes.
+
+## coracao | sistema circulatorio
+O coração é um músculo que bombeia o sangue pelo corpo. Bate cerca de 100 mil vezes por dia.
++ Tem quatro câmaras: dois átrios e dois ventrículos. O lado direito manda o sangue para os pulmões, e o esquerdo manda para o resto do corpo.
++ Sangue rico em oxigênio sai pelas artérias e volta pelas veias. Cuidar do coração passa por atividade física, alimentação equilibrada, não fumar e controlar a pressão.
+
+## cerebro humano | neuronios
+O cérebro humano tem cerca de 86 bilhões de neurônios, que se comunicam por sinais elétricos e químicos, as sinapses. Pesa mais ou menos 1,4 quilo e usa cerca de 20 por cento da energia do corpo.
++ O córtex cerebral cuida de pensamento, linguagem e planejamento. O cerebelo coordena os movimentos, e o hipocampo é importante para a memória.
++ O cérebro se reorganiza a vida toda, o que se chama neuroplasticidade. Por isso aprender coisas novas e dormir bem ajudam.
++ Não é verdade que usamos só 10 por cento do cérebro: usamos todas as áreas, em momentos diferentes.
+
+## sono | dormir bem | insonia
+O sono é essencial para memória, humor, imunidade e recuperação do corpo. Adultos em geral precisam de 7 a 9 horas por noite.
++ Durante a noite alternam-se sono leve, profundo e REM, a fase em que mais sonhamos. O ciclo dura cerca de 90 minutos.
++ Ajudam: horários regulares, quarto escuro e fresco, evitar telas e cafeína perto da hora de dormir.
++ Se a insônia dura semanas ou atrapalha o dia a dia, vale falar com um médico.
+
+## agua | hidratacao | beber agua
+A água é essencial: cerca de 60 por cento do corpo adulto é água. Ela regula a temperatura, transporta nutrientes e ajuda os rins.
++ Uma regra comum é cerca de 2 litros por dia, mas a necessidade varia com o calor, o exercício e a alimentação. Urina clara é um bom sinal.
++ Sede, boca seca, cansaço e dor de cabeça podem indicar desidratação.
+
+## alimentacao saudavel | dieta equilibrada | nutricao
+Uma alimentação equilibrada tem bastante alimento in natura, como frutas, verduras, legumes, feijão, arroz e ovos, e pouco ultraprocessado.
++ O Guia Alimentar da População Brasileira recomenda preferir comida de verdade, cozinhar em casa e comer com calma, acompanhado quando possível.
++ Carboidratos, proteínas e gorduras boas são todos necessários. Dietas muito restritivas, sem acompanhamento, costumam trazer riscos. Para orientação pessoal, procure um nutricionista.
+
+## exercicio fisico | atividade fisica | musculacao
+A OMS recomenda que adultos façam pelo menos 150 minutos de atividade moderada por semana, além de exercícios de força em dois ou mais dias.
++ Exercício melhora o coração, o humor, o sono e a saúde dos ossos, e reduz o risco de várias doenças.
++ Comece aos poucos e aumente devagar. Se tiver doença ou dor no peito, converse com um médico antes.
+
+## primeiros socorros
+Em uma emergência, o primeiro passo é garantir a sua segurança e chamar ajuda: SAMU 192, Bombeiros 193.
++ Se a pessoa não responde e não respira normalmente, ligue 192 e comece a massagem cardíaca: mãos no centro do peito, empurrando forte e rápido, cerca de 100 a 120 vezes por minuto, sem parar até a ajuda chegar.
++ Em sangramento forte, pressione o local com um pano limpo. Em queimadura, água corrente fria por alguns minutos, sem gelo, pasta ou manteiga.
++ Não dê comida ou bebida a quem está desmaiado. Esta é uma orientação geral, um curso de primeiros socorros é o ideal.
+
+## engasgo | engasgar
+Se alguém engasga e não consegue falar, tossir ou respirar, ligue 192 e aplique a manobra de Heimlich em adultos: fique atrás, abrace a pessoa pela cintura, com uma mão fechada acima do umbigo, e faça compressões rápidas para dentro e para cima.
++ Em bebês, a técnica é diferente: apoie o bebê de bruços no antebraço, dê cinco batidas firmes nas costas e depois cinco compressões no peito com dois dedos.
++ Se a pessoa consegue tossir forte, incentive a tossir e não bata nas costas.
+
+## ansiedade | ataque de panico
+Ansiedade é uma reação normal do corpo a ameaças, mas pode virar transtorno quando é intensa, frequente e atrapalha a vida. Os sintomas incluem coração acelerado, aperto no peito, tensão e preocupação constante.
++ Em uma crise, ajuda respirar devagar: inspire contando até 4 e solte o ar contando até 6, várias vezes. Perceber o ambiente, nomeando coisas que você vê, também ajuda.
++ Terapia, principalmente a cognitivo-comportamental, funciona bem, e em alguns casos há remédios. Procure um psicólogo ou psiquiatra. No Brasil, o CVV atende pelo 188, 24 horas.
+
+## depressao
+Depressão é um transtorno de humor com tristeza persistente, perda de interesse, cansaço, alterações de sono e apetite, e pode trazer pensamentos de desesperança. Não é fraqueza nem falta de vontade.
++ Tem tratamento: psicoterapia, medicação quando indicada e apoio de quem está por perto. A melhora costuma levar semanas.
++ Se houver pensamentos de se machucar, procure ajuda agora: CVV 188, ou SAMU 192.
+
+## diabetes
+Diabetes é uma doença em que o corpo não produz insulina suficiente ou não consegue usá-la bem, e o açúcar fica alto no sangue. O tipo 1 é autoimune e exige insulina desde cedo. O tipo 2 é mais comum, ligado a peso, sedentarismo e genética.
++ Sinais: muita sede, muita urina, fome, cansaço e emagrecimento sem causa. O diagnóstico é por exame de sangue.
++ Alimentação equilibrada, exercício e acompanhamento médico controlam bem o tipo 2 e evitam complicações nos olhos, rins e nervos.
+
+## pressao alta | hipertensao
+Hipertensão é a pressão arterial persistentemente alta, a partir de 14 por 9 em medidas repetidas. Muitas vezes não dá sintomas, por isso é chamada de assassina silenciosa.
++ Aumenta o risco de infarto, AVC e problemas nos rins. Ajudam: menos sal, exercício, peso adequado, não fumar e moderar o álcool.
++ O tratamento com remédios é contínuo e deve ser orientado por médico.
+
+## avc | derrame
+AVC, o derrame, acontece quando o fluxo de sangue para uma parte do cérebro é interrompido por um entupimento ou por um sangramento.
++ Sinais de alerta: boca torta, fraqueza em um braço e fala enrolada. Ligue 192 na hora, porque cada minuto conta.
++ Prevenção: controlar pressão e colesterol, não fumar, se exercitar.
+
+## infarto
+O infarto acontece quando uma artéria do coração entope e parte do músculo fica sem sangue.
++ Sintomas: dor ou pressão no peito que pode irradiar para braço, mandíbula ou costas, falta de ar, suor frio e enjoo. Em mulheres e idosos pode ser menos típico.
++ Ligue 192 imediatamente. Não vá dirigindo sozinho.
+
+## dengue
+Dengue é uma doença causada por um vírus e transmitida pela picada do mosquito Aedes aegypti. Causa febre alta, dor atrás dos olhos, dor no corpo e manchas.
++ Não existe remédio específico. Beba bastante líquido e não tome aspirina nem anti-inflamatórios, pelo risco de sangramento. Use paracetamol, se orientado.
++ Sinais de alarme, como dor forte na barriga, vômitos persistentes, sangramento ou sonolência, exigem ir ao pronto atendimento.
++ Prevenção: eliminar água parada, onde o mosquito se reproduz. Já existe vacina no SUS para algumas faixas etárias.
+
+## cancer
+Câncer é o nome de um grupo de doenças em que células se multiplicam de forma descontrolada e podem invadir outros tecidos.
++ Muitos cânceres têm cura quando descobertos cedo. Exames de rotina, como mamografia e Papanicolau, salvam vidas.
++ Reduzem o risco: não fumar, proteção solar, alimentação e exercício, vacinação contra HPV e hepatite B.
+
+## antibioticos | resistencia a antibioticos
+Antibióticos combatem bactérias e não vírus. Devem ser usados só com receita e até o fim do tempo indicado.
++ O uso errado faz bactérias ficarem resistentes, e hoje isso é uma das maiores ameaças à saúde pública mundial.
++ A penicilina foi descoberta por Alexander Fleming em 1928.
+
+## aquecimento global | mudanca climatica | efeito estufa
+O aquecimento global é o aumento da temperatura média da Terra, causado principalmente pela queima de combustíveis fósseis, que libera gás carbônico e outros gases de efeito estufa.
++ O efeito estufa em si é natural e mantém o planeta habitável. O problema é o excesso. A Terra já esquentou cerca de 1,1 a 1,2 grau desde a era pré-industrial.
++ Consequências: ondas de calor, secas e chuvas extremas, derretimento de geleiras e elevação do nível do mar.
++ O Acordo de Paris, de 2015, tem como meta limitar o aquecimento a bem menos de 2 graus, e se possível a 1,5.
+
+## camada de ozonio
+A camada de ozônio é uma faixa da atmosfera que absorve boa parte da radiação ultravioleta do Sol.
++ Nos anos 1980 descobriu-se um buraco nela, causado pelos gases CFC usados em geladeiras e aerossóis.
++ O Protocolo de Montreal, de 1987, baniu esses gases, e a camada vem se recuperando. É citado como um dos maiores sucessos ambientais.
+
+## amazonia | floresta amazonica
+A Amazônia é a maior floresta tropical do mundo e cobre cerca de 60 por cento do território brasileiro, além de áreas de outros oito países. O rio Amazonas é o de maior volume de água do planeta.
++ Abriga cerca de 10 por cento das espécies conhecidas do mundo e regula o clima e as chuvas na América do Sul, com os chamados rios voadores.
++ Desmatamento e queimadas ameaçam a floresta. Pesquisadores alertam para um ponto de não retorno em que parte dela viraria savana.
+
+## energia renovavel | energia solar | energia eolica
+Energias renováveis vêm de fontes que se renovam, como sol, vento, água e biomassa. Emitem pouco ou nenhum gás de efeito estufa na geração.
++ O custo da energia solar e da eólica caiu muito na última década, e elas estão entre as fontes mais baratas de eletricidade nova.
++ O Brasil tem uma matriz elétrica em que mais de 80 por cento é renovável, com destaque para hidrelétricas, eólica e solar.
++ O desafio é o armazenamento, já que sol e vento variam ao longo do dia.
+
+## reciclagem | lixo
+Reciclar é transformar materiais usados em novos produtos. Vale para papel, vidro, metal e plástico, e reduz o uso de recursos e o lixo em aterros.
++ Antes de reciclar, vêm reduzir e reutilizar. Lave levemente as embalagens e separe o lixo seco do orgânico.
++ O lixo orgânico pode virar adubo por compostagem, inclusive em apartamento com composteira pequena.
+
+## oceanos | mares
+Os oceanos cobrem cerca de 71 por cento da Terra, guardam mais de 90 por cento da água do planeta e produzem muito do oxigênio que respiramos.
++ A parte mais profunda é a Fossa das Marianas, com quase 11 mil metros. Mais de 80 por cento do fundo do mar ainda não foi mapeado em detalhe.
++ Poluição por plástico, pesca excessiva e aquecimento ameaçam os ecossistemas marinhos, como os recifes de coral.
+
+## terremoto | placas tectonicas
+Terremotos acontecem quando as placas tectônicas, grandes blocos da crosta, se movem e liberam energia acumulada. A crosta terrestre é dividida em cerca de uma dúzia de placas grandes.
++ A magnitude é medida pela escala Richter ou, hoje, pela escala de magnitude de momento. Cada ponto a mais é cerca de 32 vezes mais energia.
++ O Brasil está no meio de uma placa, por isso tem tremores fracos e raros. O Japão e o Chile, nas bordas de placas, têm muitos.
+
+## vulcao | vulcoes
+Vulcão é uma abertura na crosta por onde sobem magma, cinzas e gases. Em geral fica perto das bordas das placas tectônicas.
++ O magma que sai vira lava. Erupções grandes lançam cinzas que podem esfriar o clima por um tempo: em 1815, o Tambora causou o ano sem verão.
++ A Pompeia romana foi soterrada pelo Vesúvio em 79 depois de Cristo.
+
+## dinossauros | extincao dos dinossauros
+Os dinossauros dominaram a Terra por cerca de 165 milhões de anos e a maioria foi extinta há 66 milhões de anos.
++ A causa principal aceita é o impacto de um asteroide de uns 10 quilômetros na região de Chicxulub, no México, somado a intensas erupções vulcânicas.
++ As aves são dinossauros que sobreviveram: vêm dos terópodes, o grupo do Tiranossauro.
++ Os primeiros dinossauros apareceram há cerca de 230 milhões de anos.
+
+## segunda guerra mundial | segunda guerra | nazismo | hitler
+A Segunda Guerra Mundial durou de 1939 a 1945 e foi o conflito mais mortal da história, com dezenas de milhões de mortos. Começou com a invasão da Polônia pela Alemanha nazista de Adolf Hitler.
++ De um lado ficaram os Aliados, como Reino Unido, União Soviética, Estados Unidos e França, e do outro o Eixo: Alemanha, Itália e Japão.
++ O Holocausto foi o assassinato sistemático de cerca de seis milhões de judeus e de milhões de outras pessoas pelo regime nazista.
++ Terminou na Europa em maio de 1945, e no Japão em setembro, após as bombas atômicas de Hiroshima e Nagasaki. O Brasil enviou a Força Expedicionária Brasileira à Itália.
+
+## primeira guerra mundial | primeira guerra
+A Primeira Guerra Mundial foi de 1914 a 1918 e envolveu as grandes potências da Europa e muitos outros países. O estopim foi o assassinato do arquiduque Francisco Ferdinando da Áustria, em Sarajevo.
++ Foi a guerra das trincheiras, e trouxe armas novas, como metralhadoras, gás e aviões. Morreram cerca de 10 milhões de soldados.
++ Terminou com o Tratado de Versalhes, de 1919, cujas duras condições para a Alemanha ajudaram a criar o cenário da guerra seguinte.
+
+## guerra fria
+A Guerra Fria foi a disputa entre Estados Unidos e União Soviética, do fim da Segunda Guerra até 1991, sem combate direto entre os dois, mas com corrida armamentista e guerras indiretas.
++ Marcos: o Muro de Berlim, construído em 1961 e derrubado em 1989, a crise dos mísseis de Cuba, em 1962, e a corrida espacial.
++ Terminou com a dissolução da União Soviética, em 1991.
+
+## revolucao francesa
+A Revolução Francesa começou em 1789, com a queda da prisão da Bastilha, e derrubou a monarquia absoluta na França.
++ Lema: liberdade, igualdade e fraternidade. A Declaração dos Direitos do Homem e do Cidadão influenciou o mundo.
++ O rei Luís XVI foi executado em 1793, seguiu-se o período do Terror, e em 1799 Napoleão Bonaparte chegou ao poder.
+
+## revolucao industrial
+A Revolução Industrial começou na Inglaterra, no século 18, e trocou o trabalho artesanal por máquinas e fábricas, com a máquina a vapor.
++ Trouxe crescimento econômico e urbanização, mas também condições duras de trabalho, inclusive de crianças, o que levou aos primeiros movimentos sindicais.
++ Uma segunda fase, no século 19, trouxe aço, eletricidade e petróleo.
+
+## egito antigo | piramides | faraos
+O Egito Antigo floresceu às margens do rio Nilo por mais de 3 mil anos. Era governado por faraós, vistos como divinos.
++ As pirâmides de Gizé foram tumbas. A de Quéops, de cerca de 2560 antes de Cristo, foi a construção mais alta do mundo por uns 3.800 anos.
++ A escrita era por hieróglifos, decifrados em 1822 por Champollion, graças à Pedra de Roseta.
++ Cleópatra, a última rainha, morreu em 30 antes de Cristo, e o Egito virou província de Roma.
+
+## roma antiga | imperio romano
+Roma começou como cidade no século 8 antes de Cristo, foi uma república e depois um império, que chegou a dominar todo o Mediterrâneo.
++ O primeiro imperador foi Augusto, em 27 antes de Cristo. A língua latina deu origem ao português, espanhol, francês e italiano.
++ O Império Romano do Ocidente caiu em 476 depois de Cristo. O do Oriente, o Bizantino, durou até 1453.
++ Legou direito, engenharia, com aquedutos e estradas, e arquitetura.
+
+## grecia antiga | democracia ateniense
+A Grécia Antiga era formada por cidades-estado independentes, como Atenas e Esparta, e criou bases da filosofia, da ciência, do teatro e da democracia.
++ Em Atenas, cidadãos votavam diretamente nas leis, mas mulheres, escravizados e estrangeiros ficavam de fora.
++ Os primeiros Jogos Olímpicos, em honra a Zeus, foram em 776 antes de Cristo.
++ Alexandre, o Grande, da Macedônia, espalhou a cultura grega até a Índia no século 4 antes de Cristo.
+
+## idade media | feudalismo
+A Idade Média europeia foi de cerca de 476, com a queda de Roma, até 1453, a queda de Constantinopla. Teve o feudalismo, em que senhores davam terras em troca de lealdade e servidão.
++ A Igreja Católica tinha enorme poder. Houve as Cruzadas, de 1096 a 1291, e a peste negra, no século 14, que matou perto de um terço da Europa.
++ Não foi só uma idade das trevas: surgiram as universidades, as catedrais góticas e avanços na agricultura.
+
+## renascimento
+O Renascimento foi um movimento cultural que começou na Itália no século 14 e valorizou a razão, o humanismo e a arte da antiguidade clássica.
++ Nomes: Leonardo da Vinci, Michelangelo, Rafael, Galileu e Maquiavel. A imprensa de Gutenberg, de cerca de 1450, espalhou as ideias.
++ Abriu caminho para a Revolução Científica e o Iluminismo.
+
+## descobrimento do brasil | descobriu o brasil | chegada dos portugueses | cabral
+Pedro Álvares Cabral chegou ao atual Brasil em 22 de abril de 1500, na região de Porto Seguro, na Bahia, numa frota portuguesa a caminho da Índia.
++ Os povos indígenas já viviam aqui há milhares de anos, com estimativa de milhões de pessoas. Por isso muitos historiadores falam em chegada, e não em descoberta.
++ O pau-brasil foi a primeira riqueza explorada, e deu nome à terra.
++ A colonização organizada começou em 1530, com as capitanias hereditárias.
+
+## escravidao no brasil | abolicao da escravatura | lei aurea
+O Brasil recebeu cerca de 4,8 milhões de africanos escravizados, mais do que qualquer outro país das Américas. A escravidão durou mais de 300 anos.
++ Houve resistência, como o Quilombo dos Palmares e seu líder Zumbi. O Dia da Consciência Negra é em 20 de novembro, data da morte de Zumbi.
++ Leis graduais vieram antes: a proibição do tráfico, em 1850, a Lei do Ventre Livre, em 1871, e a dos Sexagenários, em 1885.
++ A Lei Áurea, assinada pela princesa Isabel em 13 de maio de 1888, aboliu a escravidão, mas sem apoio nenhum aos libertos, com efeitos que duram até hoje. O Brasil foi o último país das Américas a abolir.
+
+## independencia do brasil | dom pedro i | sete de setembro
+O Brasil declarou a independência de Portugal em 7 de setembro de 1822, com o grito do Ipiranga de Dom Pedro I, filho do rei de Portugal.
++ Em janeiro de 1822, no dia do Fico, o príncipe decidiu ficar no Brasil, contra ordens de Lisboa. Portugal só reconheceu a independência em 1825.
++ Dom Pedro I foi o primeiro imperador. Em 1831 ele abdicou, e seu filho Pedro II assumiu, aos cinco anos, governando por 58 anos.
+
+## proclamacao da republica | marechal deodoro
+A República foi proclamada em 15 de novembro de 1889 pelo marechal Deodoro da Fonseca, e o imperador Dom Pedro II foi exilado na Europa.
++ O Império perdeu apoio de militares, de fazendeiros, após a abolição, e da Igreja. A mudança foi feita sem grande participação popular.
++ O período seguinte é conhecido como República Velha, dominada pelas elites de São Paulo e Minas, a política do café com leite.
+
+## getulio vargas | era vargas | estado novo
+Getúlio Vargas governou o Brasil de 1930 a 1945, e voltou pelo voto de 1951 a 1954. Chegou ao poder com a Revolução de 1930.
++ Criou a CLT, em 1943, com salário mínimo, carteira de trabalho e férias. Fundou a Petrobras e a Companhia Siderúrgica Nacional.
++ Em 1937 deu um golpe e instalou o Estado Novo, ditadura com censura e perseguição. Em 1954, pressionado, se suicidou.
+
+## ditadura militar | golpe de 1964 | ai 5
+A ditadura militar brasileira durou de 1964, com o golpe contra o presidente João Goulart, a 1985.
++ Em 1968, o Ato Institucional número 5 fechou o Congresso, endureceu a censura e permitiu prisões sem julgamento. Houve tortura e mortes e desaparecimentos de opositores, como apurou a Comissão Nacional da Verdade.
++ Houve um período de forte crescimento econômico, o milagre, mas com aumento da dívida e da desigualdade.
++ A campanha das Diretas Já, em 1984, pediu eleições diretas. O primeiro civil voltou à presidência em 1985.
+
+## constituicao de 1988 | constituicao cidada
+A Constituição de 1988, chamada de Constituição Cidadã, é a lei máxima do Brasil em vigor, promulgada em 5 de outubro de 1988, após a ditadura.
++ Garantiu direitos e liberdades, criou o SUS, a saúde como direito de todos, e reconheceu direitos dos povos indígenas.
++ O voto é obrigatório de 18 a 70 anos, e facultativo aos 16 e 17 e após os 70.
+
+## copa do mundo | copa do mundo de futebol
+A Copa do Mundo de futebol masculino acontece a cada quatro anos e começou em 1930, no Uruguai.
++ O Brasil é o país com mais títulos, cinco: 1958, 1962, 1970, 1994 e 2002. É também o único a ter jogado todas as edições.
++ Em 2022, no Catar, a Argentina de Messi foi campeã. A Copa de 2026 foi sediada por Estados Unidos, Canadá e México, a primeira com 48 seleções.
++ Pelé é o único a ganhar três Copas como jogador.
+
+## pele | rei pele
+Pelé, Edson Arantes do Nascimento, nasceu em 1940 e é considerado um dos maiores jogadores da história. Ganhou as Copas de 1958, aos 17 anos, 1962 e 1970.
++ Fez mais de mil gols na carreira e brilhou no Santos. Morreu em dezembro de 2022.
+
+## olimpiadas | jogos olimpicos
+Os Jogos Olímpicos modernos foram criados em 1896 por Pierre de Coubertin, em Atenas, e acontecem a cada quatro anos, com edições de verão e de inverno.
++ O Rio de Janeiro sediou em 2016, a primeira vez na América do Sul. Em 2024, Paris sediou; a próxima é Los Angeles, em 2028.
++ A bandeira tem cinco anéis, que representam os continentes unidos.
+
+## formula 1 | ayrton senna
+A Fórmula 1 é a principal categoria do automobilismo mundial, desde 1950.
++ Ayrton Senna, brasileiro, foi tricampeão em 1988, 1990 e 1991, e morreu em 1994 em Ímola. Os outros brasileiros campeões foram Emerson Fittipaldi, duas vezes, e Nelson Piquet, três.
+
+## xadrez
+O xadrez é jogado em um tabuleiro de 64 casas, com 16 peças para cada jogador. O objetivo é dar xeque-mate no rei adversário.
++ Nasceu na Índia, por volta do século 6, como chaturanga. O computador Deep Blue venceu o campeão Garry Kasparov em 1997.
++ Hoje as IAs, como o Stockfish, superam de longe qualquer humano. Para evoluir, estude aberturas básicas, táticas e finais simples.
+
+## internet | historia da internet
+A internet é a rede mundial de computadores. Nasceu da ARPANET, um projeto militar americano de 1969.
++ A web, as páginas que navegamos, foi criada por Tim Berners-Lee em 1989 no CERN. Ela é só uma parte da internet.
++ Protocolos como o TCP/IP permitem que redes diferentes conversem. No Brasil, ela chegou ao público em meados dos anos 1990.
+
+## inteligencia artificial | machine learning | aprendizado de maquina
+Inteligência artificial é a área que faz computadores realizarem tarefas que normalmente exigem inteligência humana, como entender linguagem, reconhecer imagens e tomar decisões.
++ Hoje a maior parte vem do aprendizado de máquina: em vez de programar regras, o sistema aprende padrões a partir de muitos exemplos.
++ Modelos de linguagem, como o Claude, aprendem a prever texto a partir de enormes quantidades de dados. Podem errar e inventar coisas, então vale conferir informações importantes.
++ Há debates sobre empregos, direitos autorais, vieses e segurança, e vários países criam leis sobre o tema.
+
+## blockchain | bitcoin | criptomoedas
+Blockchain é um registro digital de transações, dividido em blocos encadeados e copiado em muitos computadores, de modo que é muito difícil alterar.
++ O Bitcoin, criado em 2009 por uma pessoa ou grupo com o nome Satoshi Nakamoto, foi a primeira criptomoeda. Tem um limite de 21 milhões de unidades.
++ O preço das criptomoedas oscila muito e golpes são comuns. Isto é informação educativa, não recomendação de investimento.
+
+## senhas | senha segura | seguranca digital
+Uma boa senha é longa, única para cada serviço e difícil de adivinhar. Tamanho vale mais que complicação: uma frase com quatro ou cinco palavras aleatórias é forte.
++ Use um gerenciador de senhas e ative a verificação em duas etapas, de preferência por aplicativo autenticador, e não por SMS.
++ Nunca envie códigos recebidos por mensagem para ninguém. Nenhum banco ou empresa pede isso.
+
+## golpes | phishing | golpe do pix | fraude
+Phishing e outros golpes tentam enganar a pessoa para que entregue dados ou dinheiro, com mensagens de urgência, prêmios ou ameaças.
++ Sinais: link estranho, pedido de código ou senha, pressa, oferta boa demais. Desconfie, e confirme por outro canal, como ligar no número oficial.
++ No golpe do falso parente, alguém se passa por um familiar com número novo pedindo Pix: ligue para a pessoa antes de pagar.
++ Se cair, avise o banco na hora, registre boletim de ocorrência, e use o Mecanismo Especial de Devolução do Pix.
+
+## wifi | roteador
+O Wi-Fi é a rede sem fio que conecta aparelhos ao roteador. A banda de 2,4 gigahertz alcança mais longe, e a de 5 gigahertz é mais rápida de perto.
++ Se a internet está lenta, reinicie o roteador, aproxime-se dele e veja se muitos aparelhos estão usando a rede.
++ Use senha forte na rede, com criptografia WPA2 ou WPA3, e troque a senha padrão do roteador.
+
+## bateria do celular | bateria
+Baterias de celular são de íon de lítio e duram mais se ficarem entre 20 e 80 por cento, sem calor extremo.
++ Para economizar: reduzir brilho, desligar localização e dados de apps que não usa, e ativar o modo de economia.
++ Calor faz mais mal que qualquer outra coisa. Não deixe o celular no sol ou no carro quente.
+
+## linguagem de programacao | programacao | aprender a programar
+Programar é escrever instruções que o computador executa. Há muitas linguagens: Python é ótima para começar, JavaScript roda nos sites, Kotlin e Java são muito usadas no Android, e C e Rust em sistemas.
++ Comece com um projeto pequeno que você queira de verdade, como uma calculadora ou um jogo simples, e pratique todo dia um pouco.
++ Aprender a ler erros e a procurar soluções é metade do trabalho. Pode me pedir exemplos de código.
+
+## computador quantico
+Computadores quânticos usam qubits, que podem estar em superposição de 0 e 1, e explorar efeitos quânticos para certos cálculos.
++ Não substituem o computador comum: prometem vantagem em problemas específicos, como simular moléculas e quebrar certas criptografias.
++ Ainda são máquinas experimentais, com muitos erros, e exigem temperaturas próximas do zero absoluto.
+
+## inflacao
+Inflação é o aumento geral e contínuo dos preços, que reduz o poder de compra do dinheiro. No Brasil é medida pelo IPCA, do IBGE.
++ Pode vir de demanda alta, de custos maiores, como energia e câmbio, ou de expectativas. O Banco Central combate a inflação elevando a taxa Selic.
++ O Plano Real, de 1994, acabou com a hiperinflação, que chegou a quase 2.500 por cento ao ano em 1993.
+
+## juros | taxa selic | juros compostos
+Juros são o preço do dinheiro no tempo. A taxa Selic é a taxa básica de juros do Brasil, definida pelo Copom do Banco Central.
++ Nos juros compostos, os juros do período viram base do período seguinte. Por isso as dívidas de cartão de crédito crescem tão rápido, com taxas que passam de 400 por cento ao ano.
++ Regra prática: evite o rotativo do cartão e pague sempre a fatura total.
+
+## investimentos | renda fixa | tesouro direto | bolsa de valores
+Investimentos de renda fixa, como Tesouro Direto e CDB, têm regras de rendimento mais previsíveis. Os de renda variável, como ações, oscilam e podem dar prejuízo.
++ Antes de investir, costuma-se montar uma reserva de emergência de 3 a 6 meses de gastos em algo de liquidez diária e baixo risco.
++ Diversificar diminui o risco, e investir para o longo prazo costuma ser mais seguro. Isto é educação financeira, não recomendação. Para decisões, consulte um profissional certificado.
+
+## orcamento | economizar dinheiro | educacao financeira
+Uma regra simples de orçamento é a 50, 30, 20: cerca de 50 por cento da renda em necessidades, 30 em desejos e 20 em poupança e dívidas.
++ Anote os gastos por um mês para ver para onde o dinheiro vai, e corte primeiro as assinaturas que você não usa.
++ Pague as dívidas de juros mais altos primeiro, e poupe logo que o salário cair.
+
+## pib | produto interno bruto
+O PIB é a soma de tudo que um país produz em bens e serviços durante um período. Mede o tamanho da economia.
++ PIB per capita divide pelo número de habitantes, e dá uma ideia melhor da renda média, mas não mostra a desigualdade.
++ O Brasil está entre as dez maiores economias do mundo.
+
+## democracia | separacao dos poderes
+Democracia é o regime em que o poder vem do povo, que escolhe seus governantes por eleições livres, com direitos e liberdades protegidos.
++ No Brasil, vale a separação dos poderes de Montesquieu: Executivo governa, Legislativo faz as leis e Judiciário julga.
++ Democracia também significa respeito às minorias, imprensa livre e instituições independentes, e não só o voto.
+
+## onu | nacoes unidas
+A ONU, Organização das Nações Unidas, foi criada em 1945, após a Segunda Guerra, para promover a paz, a cooperação e os direitos humanos. Tem 193 países membros.
++ O Conselho de Segurança tem cinco membros permanentes com poder de veto: Estados Unidos, Rússia, China, Reino Unido e França.
++ Em 1948 adotou a Declaração Universal dos Direitos Humanos. Agências como a OMS, a UNESCO e o UNICEF fazem parte do sistema.
+
+## brasil | geografia do brasil
+O Brasil é o maior país da América do Sul e o quinto maior do mundo, com mais de 8,5 milhões de quilômetros quadrados e cerca de 213 milhões de habitantes.
++ Tem 26 estados e o Distrito Federal, e a capital é Brasília, inaugurada em 1960. Divide-se em cinco regiões: Norte, Nordeste, Centro-Oeste, Sudeste e Sul.
++ Tem seis biomas: Amazônia, Cerrado, Mata Atlântica, Caatinga, Pampa e Pantanal, que é a maior planície alagável do mundo.
++ Faz fronteira com todos os países da América do Sul, menos Chile e Equador.
+
+## lingua portuguesa | portugues
+O português é falado por cerca de 260 milhões de pessoas, em países como Brasil, Portugal, Angola e Moçambique. Vem do latim.
++ O Acordo Ortográfico, de 1990, começou a valer no Brasil em 2009 e unificou a escrita.
++ O português brasileiro recebeu muitas palavras de línguas indígenas, como abacaxi e jabuti, e africanas, como samba e caçula.
+
+## folclore brasileiro | saci | curupira | boitata
+O folclore brasileiro mistura culturas indígenas, africanas e europeias. O Saci-Pererê é um menino de uma perna só que faz travessuras, e o Curupira protege as matas, com os pés virados para trás.
++ A Iara, ou mãe-d'água, canta para atrair quem passa perto do rio, e o Boitatá é a cobra de fogo que protege os campos. A Mula sem cabeça e o Boto fazem parte das lendas.
++ O Dia do Folclore é comemorado em 22 de agosto.
+
+## carnaval | samba
+O Carnaval é a maior festa popular do Brasil, com desfiles de escolas de samba, blocos e bailes. Acontece antes da Quaresma.
++ O samba nasceu da cultura afro-brasileira, principalmente na Bahia e no Rio de Janeiro, no começo do século 20. "Pelo Telefone", de 1917, é considerado o primeiro samba gravado.
++ O samba de roda do Recôncavo Baiano e o frevo de Recife são reconhecidos pela UNESCO como patrimônio imaterial da humanidade.
+
+## musica brasileira | bossa nova | mpb
+A música brasileira é riquíssima: samba, choro, baião, forró, frevo, axé, sertanejo, funk e muito mais.
++ A bossa nova surgiu no fim dos anos 1950, com João Gilberto, Tom Jobim e Vinicius de Moraes. "Garota de Ipanema" é uma das músicas mais tocadas do mundo.
++ O Tropicalismo, em 1967, com Caetano Veloso e Gilberto Gil, misturou o popular com o experimental.
+
+## machado de assis | dom casmurro | bras cubas
+Machado de Assis, 1839 a 1908, é considerado o maior escritor brasileiro e fundou a Academia Brasileira de Letras, em 1897.
++ Obras: Memórias Póstumas de Brás Cubas, Dom Casmurro e Quincas Borba. O humor irônico e a análise da sociedade marcam seu estilo.
++ Em Dom Casmurro, o debate sobre se Capitu traiu ou não Bentinho continua até hoje.
++ Era neto de escravizados libertos e nasceu pobre no Rio de Janeiro.
+
+## shakespeare | romeu e julieta | hamlet
+William Shakespeare, 1564 a 1616, é o maior dramaturgo da língua inglesa. Escreveu cerca de 37 peças.
++ Tragédias: Hamlet, Otelo, Macbeth e Rei Lear. Comédias: Sonho de uma Noite de Verão. Romeu e Julieta é uma tragédia de amor.
++ Frases como "ser ou não ser" viraram parte da cultura universal.
+
+## filosofia | socrates | platao | aristoteles
+Filosofia significa amor à sabedoria e busca entender perguntas sobre o ser, o conhecimento, a moral e a política. Começou na Grécia Antiga.
++ Sócrates, que não deixou escritos, perguntava até expor contradições. Seu aluno Platão fundou a Academia, e o aluno dele, Aristóteles, fundou o Liceu e foi mestre de Alexandre, o Grande.
++ Mais tarde vieram nomes como Descartes, com o penso, logo existo, Kant, Nietzsche e, no Brasil, pensadores como Paulo Freire, na educação.
+
+## estoicismo | estoicos
+O estoicismo é uma filosofia da Grécia e de Roma que ensina a separar o que depende de nós, como nossas escolhas e reações, do que não depende, como os fatos externos.
++ Nomes: Zenão, fundador, Sêneca, Epicteto e o imperador Marco Aurélio, que escreveu as Meditações.
++ Na prática, serve para lidar com estresse: foque no que você controla e aceite o resto com calma.
+
+## psicologia | freud | psicanalise
+Psicologia é o estudo científico da mente e do comportamento. Tem várias abordagens, como a cognitivo-comportamental, a humanista e a psicanálise.
++ Sigmund Freud criou a psicanálise, com ideias sobre o inconsciente. Hoje parte das teorias dele é criticada, mas teve muita influência.
++ A terapia cognitivo-comportamental é a com mais evidência científica para ansiedade e depressão.
+
+## matematica | pi | numero pi
+Pi é a razão entre o comprimento de uma circunferência e seu diâmetro, cerca de 3,14159. É irracional: tem infinitas casas decimais sem repetição.
++ Comemora-se o Dia do Pi em 14 de março, 3 14 nos Estados Unidos.
++ Arquimedes já calculava aproximações há mais de dois mil anos.
+
+## numeros primos | numero primo
+Número primo é o que só é divisível por 1 e por ele mesmo: 2, 3, 5, 7, 11. O 2 é o único primo par.
++ Euclides provou, há mais de dois mil anos, que existem infinitos primos.
++ A segurança de muitas senhas e compras online usa a dificuldade de fatorar números enormes em primos.
+
+## teorema de pitagoras | pitagoras
+O teorema de Pitágoras vale para triângulos retângulos: o quadrado da hipotenusa é igual à soma dos quadrados dos catetos, ou seja, a ao quadrado mais b ao quadrado igual a c ao quadrado.
++ Exemplo: catetos de 3 e 4 dão hipotenusa 5.
++ Os babilônios já conheciam a relação antes de Pitágoras. Serve para calcular distâncias na construção, no mapeamento e em jogos.
+
+## probabilidade | estatistica
+Probabilidade mede a chance de algo acontecer, de 0, impossível, a 1, certo. Em um dado comum, a chance de cair 6 é 1 em 6.
++ Eventos independentes se multiplicam: duas caras seguidas em moeda têm chance de um quarto. Moeda não tem memória: depois de cinco caras, a próxima ainda é meio a meio.
++ Correlação não é causalidade: duas coisas andarem juntas não prova que uma causa a outra.
+
+## como estudar melhor | tecnicas de estudo | memorizar
+Estudar melhor envolve técnicas com evidência científica: recuperação ativa, ou seja, se testar em vez de só reler, e repetição espaçada ao longo dos dias.
++ Técnica Pomodoro: 25 minutos de foco e 5 de pausa. Explicar em voz alta o que aprendeu, como se ensinasse, revela o que falta entender.
++ Dormir bem depois de estudar consolida a memória, e exercício físico também ajuda a aprender.
+
+## produtividade | foco | procrastinacao
+Para ganhar foco, divida a tarefa em passos pequenos e comece pelo primeiro, mesmo que por só cinco minutos. A procrastinação, em geral, vem de evitar um desconforto, e não de preguiça.
++ Escolha as três tarefas mais importantes do dia. Tire notificações e deixe o celular longe na hora do trabalho profundo.
++ Pausas e sono adequado rendem mais do que horas extras cansadas.
+
+## cafe | cafeina
+A cafeína é um estimulante que bloqueia a adenosina, substância que dá sonolência. Uma xícara de café tem cerca de 80 a 100 miligramas.
++ Até uns 400 miligramas por dia, cerca de quatro xícaras, é considerado seguro para a maioria dos adultos. A cafeína leva umas cinco a seis horas para cair pela metade, e por isso atrapalha o sono se tomada à tarde.
++ O Brasil é o maior produtor de café do mundo há mais de 150 anos.
+
+## chocolate | cacau
+O chocolate vem do cacau, uma planta nativa da região amazônica e da América Central. Maias e astecas já o consumiam como bebida amarga.
++ Chocolate amargo, com mais cacau, tem menos açúcar e mais antioxidantes. É seguro para humanos, mas tóxico para cães e gatos.
++ O Brasil está entre os maiores produtores de cacau, principalmente na Bahia e no Pará.
+
+## pizza | culinaria italiana
+A pizza moderna nasceu em Nápoles, na Itália, e a margherita, de 1889, homenageia a rainha Margarida, com as cores da bandeira: tomate, mozarela e manjericão.
++ A pizza napolitana é patrimônio imaterial da humanidade. No Brasil, São Paulo tem tradição enorme, e o dia da pizza é 10 de julho.
+
+## feijoada | culinaria brasileira
+A feijoada é um prato brasileiro de feijão-preto cozido com carnes de porco e boi, servido com arroz, couve, farofa e laranja.
++ Uma lenda diz que nasceu nas senzalas, mas historiadores apontam que tem raízes em cozidos portugueses. Virou prato nacional.
++ Outros pratos típicos: moqueca capixaba e baiana, pão de queijo, baião de dois, acarajé e tacacá.
+
+## pao de queijo
+O pão de queijo é típico de Minas Gerais, feito com polvilho de mandioca, queijo, ovos, leite e óleo. É naturalmente sem glúten.
++ A receita do polvilho vem do aproveitamento da mandioca, planta que os povos indígenas já cultivavam.
+
+## cachorros | caes | adestramento
+Os cães foram domesticados a partir de lobos há mais de 15 mil anos e são chamados de melhor amigo do homem.
++ Para adestrar, use reforço positivo: recompense o comportamento certo na hora, com petisco ou carinho, e seja consistente. Punição e gritos costumam atrapalhar.
++ Vacinas anuais, vermífugo e passeios diários são a base do cuidado. Chocolate, uva, cebola e xilitol são perigosos para cães.
+
+## gatos
+Os gatos convivem com humanos há cerca de 10 mil anos, desde o início da agricultura, quando caçavam ratos nos depósitos de grãos.
++ O ronronar pode indicar contentamento, mas também é usado em dor ou estresse. Gatos dormem 12 a 16 horas por dia.
++ Precisam de arranhador, água fresca e caixa de areia limpa. Castração e vacinação aumentam a expectativa de vida.
+
+## abelhas | polinizacao
+Abelhas são polinizadoras essenciais: ajudam na reprodução de cerca de três quartos das culturas agrícolas do mundo.
++ Uma colmeia tem uma rainha, operárias e zangões. As operárias se comunicam com a dança do requebrado, que indica a direção das flores.
++ O Brasil tem centenas de espécies de abelhas sem ferrão, como a jataí. Agrotóxicos e perda de habitat ameaçam as abelhas.
+
+## baleias | golfinhos
+Baleias e golfinhos são mamíferos marinhos: respiram ar, amamentam os filhotes e são de sangue quente.
++ A baleia-azul é o maior animal que já existiu, com até 30 metros e 150 toneladas. O coração dela é do tamanho de um carro pequeno.
++ Baleias jubarte visitam o litoral brasileiro, principalmente a Bahia, para ter os filhotes de julho a novembro.
++ Golfinhos usam ecolocalização e assobios para se comunicar.
+
+## tubarao | tubaroes
+Tubarões existem há mais de 400 milhões de anos, antes das árvores. Têm esqueleto de cartilagem, e não de ossos.
++ A grande maioria das espécies não é perigosa para humanos. Mata-se cerca de cem milhões de tubarões por ano, e muitas espécies estão ameaçadas.
++ O tubarão-baleia é o maior peixe do mundo e se alimenta de plâncton.
+
+## chuva | ciclo da agua | nuvens
+A chuva faz parte do ciclo da água: o Sol evapora a água de rios e mares, o vapor sobe e esfria, forma nuvens e cai como chuva.
++ O cheiro de terra molhada se chama petricor. Raios são descargas elétricas entre nuvem e solo, e o trovão é o som do ar aquecido de repente.
++ Durante a tempestade, evite abrigo sob árvores e fique longe de água e de aparelhos ligados na tomada.
+
+## estacoes do ano | solsticio | equinocio
+As estações acontecem porque o eixo da Terra é inclinado cerca de 23,5 graus, e não porque a Terra fica mais perto ou mais longe do Sol.
++ Quando é verão no Brasil, é inverno no hemisfério Norte. Nos solstícios temos o dia mais longo ou mais curto do ano, e nos equinócios, dia e noite de igual duração.
++ Perto do Equador, as estações são pouco marcadas, e há mais a divisão entre época seca e chuvosa.
+
+## eclipse | eclipse solar | eclipse lunar
+Eclipse solar acontece quando a Lua passa entre o Sol e a Terra e cobre o Sol. Eclipse lunar é quando a Terra fica entre o Sol e a Lua e a Lua escurece.
++ Nunca olhe direto para um eclipse solar sem óculos especiais apropriados, pois pode causar cegueira permanente.
++ O eclipse lunar total deixa a Lua avermelhada, a chamada lua de sangue, pela luz que atravessa a atmosfera da Terra.
+
+## luz | velocidade da luz | arco iris
+A luz viaja a cerca de 300 mil quilômetros por segundo no vácuo, a maior velocidade possível no universo. Um ano-luz é a distância que a luz percorre em um ano, cerca de 9,5 trilhões de quilômetros.
++ A luz branca é feita de todas as cores. No arco-íris, gotas de chuva separam a luz do Sol por refração e reflexão, e vemos de vermelho a violeta.
++ O céu é azul porque a atmosfera espalha mais a luz azul.
+
+## eletricidade | energia eletrica
+Eletricidade é o fluxo de cargas elétricas, em geral elétrons, por um condutor. A unidade de corrente é o ampère, a de tensão é o volt, e a de potência é o watt.
++ Nas casas brasileiras a tensão é de 127 ou 220 volts, conforme a região. Em choque elétrico, não toque na vítima antes de desligar a energia.
++ Economize: lâmpadas de LED, tomadas desligadas de aparelhos em espera e chuveiro em modo verão.
+
+## carro eletrico | veiculos eletricos
+Carros elétricos usam motor elétrico e bateria no lugar de combustível. Não emitem gases pelo escapamento, e têm menos peças móveis.
++ O impacto ambiental depende de como a eletricidade é gerada e de como se produz a bateria, mas ao longo da vida costumam emitir bem menos que os a combustão.
++ O Brasil tem fortes híbridos com etanol, combustível renovável feito da cana-de-açúcar.
+
+## historia dos jogos | videogame | video game
+Os videogames começaram nos anos 1950 e 1960, com experimentos como o Tennis for Two. O Pong, de 1972, da Atari, popularizou os jogos.
++ O Nintendo, com Mario, em 1985, e a Sega renovaram o mercado. O PlayStation, de 1994, e o Xbox, de 2001, trouxeram o 3D para as casas.
++ Hoje, os celulares são a maior plataforma, e os jogos independentes ganham espaço. Minecraft, lançado em 2011, é um dos jogos mais vendidos da história.
+
+## minecraft
+Minecraft é um jogo de blocos criado por Markus Persson, o Notch, lançado por completo em 2011 e hoje da Microsoft. É um dos jogos mais vendidos da história.
++ Nos modos sobrevivência e criativo, o jogador coleta recursos, constrói e enfrenta monstros. O Ender Dragon é o chefe final.
++ Tem mods e servidores, e serve até em escolas para ensinar programação e arquitetura.
+
+## roblox
+Roblox é uma plataforma onde qualquer pessoa cria e joga jogos feitos por outros usuários, programados na linguagem Luau, pelo programa Roblox Studio.
++ Existem milhões de jogos criados pela comunidade, como Adopt Me e Brookhaven. Os criadores ganham com a moeda Robux.
++ O Roblox Studio só roda em computador. Eu posso gerar scripts para você colar lá.

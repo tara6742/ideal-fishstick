@@ -126,6 +126,7 @@ class MainActivity : Activity() {
         NovaAgenda.rescheduleAll(this)
         NovaLog.init(this)
         NovaOnDevice.init(this)
+        NovaTopics.init(this)
         if (NovaStudioLink.enabled(this)) NovaStudioLink.start(this)
         handleExtras(intent)
     }

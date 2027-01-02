@@ -98,6 +98,8 @@ class NovaChat(
     }
 
     private fun route(q: String): String {
+        // aprofundar o assunto anterior ("mais", "conte mais")
+        NovaTopics.more(q)?.let { return it }
         // 0) Nova Cérebro primeiro: em perguntas sobre o mundo, ele é a primeira fonte consultada
         val isQuestion = NovaContext.looksLikeQuestion(q) || q.trim().endsWith("?")
         if (isQuestion && prefs.getBoolean("brain_first", true) && NovaBrainLink.installed() &&
@@ -105,8 +107,15 @@ class NovaChat(
             val h = try { NovaBrainLink.search(q, 2).firstOrNull() } catch (e: Exception) { null }
             if (h != null && h.coverage >= 0.6) {
                 NovaContext.remember(q, h.title)
+                NovaTopics.setText(h.title, h.text, 480)
                 return "Consultei o Cérebro: em ${h.title}, " + h.text.take(480)
             }
+        }
+
+        // 0b) assuntos prontos do celular, com aprofundamento
+        NovaTopics.answer(q)?.let {
+            NovaContext.remember(q, null)
+            return it
         }
 
         // 1) cérebro próprio, no celular
@@ -133,6 +142,7 @@ class NovaChat(
             val h = hits.firstOrNull()
             if (h != null && h.coverage >= 0.6) {
                 NovaContext.remember(q, h.title)
+                NovaTopics.setText(h.title, h.text, 480)
                 return "Do que estudei, em ${h.title}: " + h.text.take(480)
             }
         }
@@ -143,6 +153,7 @@ class NovaChat(
             if (h != null && h.coverage >= 0.6) {
                 NovaContext.remember(q, h.title)
                 NovaMood.learned()
+                NovaTopics.setText(h.title, h.text, 480)
                 return "O Cérebro pesquisou e achou, em ${h.title}: " + h.text.take(480)
             }
         }
@@ -155,6 +166,7 @@ class NovaChat(
                 if (title != null) {
                     NovaContext.remember(q, title)
                     learn.save(NovaContext.guess(q).ifBlank { title }, title, web.lastText.orEmpty())
+                    web.lastText?.let { NovaTopics.setText(title, it, 300) }
                 }
                 if (!prefs.getBoolean("web_notice", false)) {
                     prefs.edit().putBoolean("web_notice", true).apply()
