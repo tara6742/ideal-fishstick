@@ -21,19 +21,22 @@ class NovaHotword(
     private val onWake: (String) -> Unit
 ) {
     companion object {
-        private val PREFIXED = Regex("""(?:^|\s)(?:ei|hey|oi|ola|ok|opa|fala|e ai|eae)\s+nova\b\s*(.*)$""")
-        private val BARE = Regex("""^nova\b\s*(.*)$""")
+        private val PREFIXED = Regex("""(?:^|[\s,.!?])(?:ei|hey|oi|ola|ok|opa|fala|e ai|eae)[\s,]+nova\b[\s,.:;!?-]*(.*)$""", RegexOption.DOT_MATCHES_ALL)
+        private val BARE = Regex("""^[\s,.!?]*nova\b[\s,.:;!?-]*(.*)$""", RegexOption.DOT_MATCHES_ALL)
 
         fun norm(s: String): String =
             Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
                 .replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
 
-        /** Se o texto chama a Nova, devolve o que veio depois do nome (pode ser vazio). */
+        /** Se o texto chama a Nova, devolve o que veio depois do nome, com a grafia original (pode ser vazio). */
         fun extract(text: String): String? {
-            val n = norm(text)
-            PREFIXED.find(n)?.let { return it.groupValues[1].trim() }
-            BARE.find(n)?.let { return it.groupValues[1].trim() }
-            return null
+            val plain = Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+            // mesmo tamanho do original (letras acentuadas compostas viram uma letra so), entao o indice vale para o texto original
+            val same = plain.length == text.length
+            val m = PREFIXED.find(plain) ?: BARE.find(plain) ?: return null
+            val r = m.groups[1]?.range ?: return ""
+            val rest = if (same) text.substring(r) else m.groupValues[1]
+            return rest.trim().trimEnd('.', '!', '?', ',')
         }
     }
 
