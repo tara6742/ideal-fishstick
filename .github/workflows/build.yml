@@ -51,7 +51,7 @@ jobs:
         run: |
           {
             echo "=== resultado dos testes ==="
-            grep -n -E "^e: |tests completed|FAILED|BUILD SUCCESSFUL|BUILD FAILED|AssertionError|expected:|Test.*>" test.log | head -60 || true
+            grep -n -E "^e: |tests completed|FAILED|BUILD SUCCESSFUL|BUILD FAILED|AssertionError|expected:|Test.*>|Exception|Error:|Test.kt" test.log | head -60 || true
           } > /tmp/teste.txt
           git config user.name "build-bot"
           git config user.email "build-bot@users.noreply.github.com"
